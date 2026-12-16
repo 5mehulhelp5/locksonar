@@ -158,7 +158,6 @@ final class FeedValidator
         'contains_string',
         'not_contains_string',
         'sha256',
-        'regex',
     ];
 
     /** @var array<string, string> */
@@ -636,10 +635,6 @@ final class FeedValidator
         } elseif ($matchType === 'sha256') {
             if (preg_match('/^[0-9a-f]{64}$/', $expectedValue) !== 1) {
                 $errors[] = sprintf('%s.expected_value must be a 64-character lowercase SHA-256 hex digest.', $path);
-            }
-        } elseif ($matchType === 'regex') {
-            if (@preg_match($expectedValue, '') === false) {
-                $errors[] = sprintf('%s.expected_value must be a valid PCRE regular expression.', $path);
             }
         }
     }

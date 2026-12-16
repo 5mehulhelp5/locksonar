@@ -115,7 +115,7 @@
                 },
                 "match_type": {
                     "type": "string",
-                    "enum": ["contains_string", "not_contains_string", "sha256", "regex"]
+                    "enum": ["contains_string", "not_contains_string", "sha256"]
                 },
                 "expected_value": {
                     "type": "string",

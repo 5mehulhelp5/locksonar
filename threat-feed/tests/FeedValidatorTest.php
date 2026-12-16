@@ -77,6 +77,26 @@ final class FeedValidatorTest extends TestCase
             self::assertNotEmpty($errors, sprintf('Expected unsafe path "%s" to be rejected.', $unsafePath));
             self::assertStringContainsString('relative_path is unsafe', implode("\n", $errors));
         }
+
+        // Verify 'regex' match_type is strictly rejected (ReDoS prevention & 1:1 alignment with CodeFingerprintVerifier)
+        $regexFeed = $this->buildValidFeed();
+        /** @var list<array<string, mixed>> $advisories */
+        $advisories = $regexFeed['advisories'];
+        /** @var list<array<string, mixed>> $branchRules */
+        $branchRules = $advisories[0]['branch_rules'];
+        $branchRules[0]['file_fingerprints'] = [
+            [
+                'relative_path' => 'vendor/magento/framework/Filter/Template.php',
+                'match_type' => 'regex',
+                'expected_value' => '/(a+)+$/',
+            ],
+        ];
+        $advisories[0]['branch_rules'] = $branchRules;
+        $regexFeed['advisories'] = $advisories;
+
+        $regexErrors = $validator->validate($regexFeed);
+        self::assertNotEmpty($regexErrors);
+        self::assertStringContainsString('match_type must be one of: contains_string, not_contains_string, sha256', implode("\n", $regexErrors));
     }
 
     public function testRejectsProhibitedCommandsInMitigationsAndPostPatchHygiene(): void

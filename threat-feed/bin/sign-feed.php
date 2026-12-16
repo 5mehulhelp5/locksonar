@@ -27,6 +27,8 @@ exit((static function (): int {
     $outPath = trim($options['out']);
     $previousPath = is_string($options['previous'] ?? null) ? trim($options['previous']) : null;
 
+    $privateKeyRaw = '';
+    $privateKeyHex = '';
     try {
         if (!is_file($feedPath) || !is_readable($feedPath)) {
             throw new RuntimeException(sprintf('Feed file is not readable: %s', $feedPath));
@@ -40,10 +42,13 @@ exit((static function (): int {
             throw new RuntimeException(sprintf('Failed to read feed file: %s', $feedPath));
         }
 
-        $privateKeyRaw = file_get_contents($keyPath);
-        if ($privateKeyRaw === false) {
+        $loadedKey = file_get_contents($keyPath);
+        if ($loadedKey === false) {
             throw new RuntimeException(sprintf('Failed to read private key file: %s', $keyPath));
         }
+        $privateKeyRaw = $loadedKey;
+        $privateKeyHex = trim($privateKeyRaw);
+        unset($loadedKey);
 
         $validator = new FeedValidator();
         $errors = $validator->validateJson($rawFeed);
@@ -71,7 +76,7 @@ exit((static function (): int {
         }
 
         $signer = new Ed25519Signer();
-        $signatureHex = $signer->sign($rawFeed, trim($privateKeyRaw));
+        $signatureHex = $signer->sign($rawFeed, $privateKeyHex);
 
         $outDir = dirname($outPath);
         if (!is_dir($outDir) && !mkdir($outDir, 0755, true) && !is_dir($outDir)) {
@@ -89,5 +94,12 @@ exit((static function (): int {
         fwrite(STDERR, 'Error: ' . $exception->getMessage() . "\n");
 
         return 1;
+    } finally {
+        if ($privateKeyHex !== '') {
+            sodium_memzero($privateKeyHex);
+        }
+        if ($privateKeyRaw !== '') {
+            sodium_memzero($privateKeyRaw);
+        }
     }
 })());

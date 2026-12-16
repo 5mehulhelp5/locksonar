@@ -12,6 +12,7 @@ auth.json
 magento-env/src/
 !magento-env/.gitkeep
 .pm-worktrees/
+.playwright-mcp/
 
 # Composer & PHP tooling
 vendor/
