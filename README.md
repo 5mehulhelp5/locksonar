@@ -69,11 +69,11 @@ docker compose exec -T php php /var/www/html/bin/magento locksonar:status --form
 
 ## Project Structure & Tests
 
-- `magento-module/` — `Kadvora_LockSonar` Magento 2 module (`kadvora/module-locksonar`).
+- `magento-module/` — `Kadvora_LockSonar` Magento 2 module ([`kadvora/module-locksonar`](https://github.com/kadvora/module-locksonar) read-only Composer mirror).
 - `threat-feed/` — Multi-source advisory collector, schema validator, and Ed25519 signer.
 - `demo/` — Zero-backend interactive browser demo deployed to [GitHub Pages](https://kadvora.github.io/locksonar/).
 - `docker/` & `scripts/` — Local PHP 8.4, Nginx, MariaDB, OpenSearch, Valkey, and Mailpit stack.
-- `.github/workflows/` — Automated PHP 8.1 / 8.4 CI matrix, scheduled signed feed pipeline, and GitHub Pages demo deployment.
+- `.github/workflows/` — Automated PHP 8.1 / 8.4 CI matrix, scheduled signed feed pipeline, GitHub Pages demo deployment, and Composer mirror subtree split.
 
 ```bash
 docker compose exec -T php composer --working-dir=/var/www/locksonar/magento-module test

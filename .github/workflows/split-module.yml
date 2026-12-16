@@ -1,0 +1,72 @@
+name: Split Magento Module Mirror (Packagist)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'magento-module/**'
+      - '.github/workflows/split-module.yml'
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: split-module
+  cancel-in-progress: false
+
+jobs:
+  split:
+    name: Sync magento-module to kadvora/module-locksonar
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout full history
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ github.event_name == 'release' && github.event.release.tag_name || 'main' }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Validate magento-module/composer.json
+        working-directory: magento-module
+        run: composer validate --strict --no-check-publish
+
+      - name: Split and push magento-module subtree
+        env:
+          DEPLOY_KEY: ${{ secrets.MODULE_SPLIT_DEPLOY_KEY }}
+          EVENT_NAME: ${{ github.event_name }}
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+          MIRROR_REPO: git@github.com:kadvora/module-locksonar.git
+        run: |
+          set -euo pipefail
+
+          if [[ -z "${DEPLOY_KEY}" ]]; then
+            echo "::error::MODULE_SPLIT_DEPLOY_KEY secret is not configured."
+            exit 1
+          fi
+
+          SSH_DIR="$(mktemp -d)"
+          trap 'rm -rf "${SSH_DIR}"' EXIT
+
+          printf '%s\n' "${DEPLOY_KEY}" > "${SSH_DIR}/id_ed25519"
+          chmod 600 "${SSH_DIR}/id_ed25519"
+          ssh-keyscan -t ed25519 github.com > "${SSH_DIR}/known_hosts" 2>/dev/null
+          chmod 600 "${SSH_DIR}/known_hosts"
+
+          export GIT_SSH_COMMAND="ssh -i ${SSH_DIR}/id_ed25519 -o UserKnownHostsFile=${SSH_DIR}/known_hosts -o StrictHostKeyChecking=yes -o IdentitiesOnly=yes"
+
+          SPLIT_SHA="$(git subtree split --prefix=magento-module HEAD)"
+          echo "Split commit SHA: ${SPLIT_SHA}"
+
+          if [[ "${EVENT_NAME}" == "release" && -n "${RELEASE_TAG}" ]]; then
+            echo "Pushing main and tag ${RELEASE_TAG} to ${MIRROR_REPO}..."
+            git push "${MIRROR_REPO}" "${SPLIT_SHA}:refs/heads/main"
+            git push "${MIRROR_REPO}" "${SPLIT_SHA}:refs/tags/${RELEASE_TAG}"
+          else
+            echo "Pushing main branch to ${MIRROR_REPO}..."
+            git push "${MIRROR_REPO}" "${SPLIT_SHA}:refs/heads/main"
+          fi
