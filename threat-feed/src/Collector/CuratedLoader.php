@@ -10,12 +10,14 @@ use RuntimeException;
 final class CuratedLoader
 {
     /**
-     * Loads Ring 1 curated feed datasets from disk (branches.json, advisories.json, third-party.json).
+     * Loads Ring 1 curated feed datasets from disk (branches.json, advisories.json, third-party.json,
+     * plus optional watchlist.json of Composer packages queried against Packagist and OSV).
      *
      * @return array{
      *     branches: array<string, array<string, mixed>>,
      *     advisories: list<array<string, mixed>>,
-     *     third_party_advisories: list<array<string, mixed>>
+     *     third_party_advisories: list<array<string, mixed>>,
+     *     watchlist_packages: list<string>
      * }
      */
     public function load(string $curatedDir): array
@@ -25,6 +27,27 @@ final class CuratedLoader
         $branchesRaw = $this->readJsonFile($dir . '/branches.json');
         $advisoriesRaw = $this->readJsonFile($dir . '/advisories.json');
         $thirdPartyRaw = $this->readJsonFile($dir . '/third-party.json');
+
+        $watchlistPackages = [];
+        $watchlistPath = $dir . '/watchlist.json';
+        if (is_file($watchlistPath)) {
+            $watchlistRaw = $this->readJsonFile($watchlistPath);
+            if (!array_is_list($watchlistRaw)) {
+                throw new RuntimeException('curated/watchlist.json must contain a JSON array of package names.');
+            }
+            $seenWatchlist = [];
+            foreach ($watchlistRaw as $pkg) {
+                if (!is_string($pkg)) {
+                    throw new RuntimeException('Every entry in curated/watchlist.json must be a package name string.');
+                }
+                $normalized = strtolower(trim($pkg));
+                if ($normalized !== '' && !isset($seenWatchlist[$normalized])) {
+                    $seenWatchlist[$normalized] = true;
+                    $watchlistPackages[] = $normalized;
+                }
+            }
+            sort($watchlistPackages, SORT_STRING);
+        }
 
         $branches = [];
         foreach ($branchesRaw as $branchKey => $branchValue) {
@@ -62,6 +85,7 @@ final class CuratedLoader
             'branches' => $branches,
             'advisories' => $advisories,
             'third_party_advisories' => $thirdPartyAdvisories,
+            'watchlist_packages' => $watchlistPackages,
         ];
     }
 

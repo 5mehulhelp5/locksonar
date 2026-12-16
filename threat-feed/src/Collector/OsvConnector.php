@@ -93,7 +93,10 @@ final class OsvConnector
         }
 
         $cves = $this->extractCves($rawId, $vuln['aliases'] ?? []);
-        [$range, $fixedVersion] = $this->extractVersionBounds($packageName, $vuln['affected'] ?? []);
+        [$range, $fixedVersion, $hasUpperBound] = $this->extractVersionBounds($packageName, $vuln['affected'] ?? []);
+        if ($range === null) {
+            return null;
+        }
         [$severity, $cvssScore] = $this->extractSeverityAndCvss($vuln);
         $referenceUrls = $this->extractHttpsReferences($vuln['references'] ?? []);
         if ($referenceUrls === []) {
@@ -105,7 +108,7 @@ final class OsvConnector
             : sprintf('Security advisory %s affecting %s', $rawId, $packageName);
 
         $safeTitle = $this->sanitizeDeploymentAgnosticText($summary);
-        $remediationStatus = $fixedVersion !== null ? 'UPGRADE_REQUIRED' : 'MITIGATION_ONLY';
+        $remediationStatus = $hasUpperBound ? 'UPGRADE_REQUIRED' : 'MITIGATION_ONLY';
 
         $safeId = preg_replace('/[^A-Za-z0-9_-]/', '-', $rawId) ?? '';
         $normalizedId = 'LSN-OSV-' . ($safeId !== '' ? $safeId : 'UNKNOWN');
@@ -169,12 +172,13 @@ final class OsvConnector
     }
 
     /**
-     * @return array{0: string, 1: ?string}
+     * @return array{0: ?string, 1: ?string, 2: bool}
      */
     private function extractVersionBounds(string $packageName, mixed $affectedList): array
     {
         $ranges = [];
         $fixedVersion = null;
+        $hasUpperBound = false;
 
         if (is_array($affectedList)) {
             foreach ($affectedList as $affected) {
@@ -192,8 +196,14 @@ final class OsvConnector
                     if (!is_array($rangeItem) || !is_array($rangeItem['events'] ?? null)) {
                         continue;
                     }
+                    $rangeType = is_string($rangeItem['type'] ?? null) ? strtoupper(trim($rangeItem['type'])) : '';
+                    if ($rangeType === 'GIT') {
+                        continue;
+                    }
+
                     $introduced = null;
                     $fixed = null;
+                    $lastAffected = null;
                     foreach ($rangeItem['events'] as $event) {
                         if (!is_array($event)) {
                             continue;
@@ -204,6 +214,11 @@ final class OsvConnector
                         if (is_string($event['fixed'] ?? null) && $event['fixed'] !== '') {
                             $fixed = $event['fixed'];
                             $fixedVersion = $fixed;
+                            $hasUpperBound = true;
+                        }
+                        if (is_string($event['last_affected'] ?? null) && $event['last_affected'] !== '') {
+                            $lastAffected = $event['last_affected'];
+                            $hasUpperBound = true;
                         }
                     }
 
@@ -211,6 +226,10 @@ final class OsvConnector
                         $ranges[] = sprintf('>=%s,<%s', $introduced, $fixed);
                     } elseif ($fixed !== null) {
                         $ranges[] = sprintf('<%s', $fixed);
+                    } elseif ($introduced !== null && $introduced !== '0' && $lastAffected !== null) {
+                        $ranges[] = sprintf('>=%s,<=%s', $introduced, $lastAffected);
+                    } elseif ($lastAffected !== null) {
+                        $ranges[] = sprintf('<=%s', $lastAffected);
                     } elseif ($introduced !== null && $introduced !== '0') {
                         $ranges[] = sprintf('>=%s', $introduced);
                     }
@@ -218,9 +237,11 @@ final class OsvConnector
             }
         }
 
-        $rangeString = $ranges !== [] ? implode('||', array_unique($ranges)) : '*';
+        if ($ranges === []) {
+            return [null, null, false];
+        }
 
-        return [$rangeString, $fixedVersion];
+        return [implode('||', array_unique($ranges)), $fixedVersion, $hasUpperBound];
     }
 
     /**

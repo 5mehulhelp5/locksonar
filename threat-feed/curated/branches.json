@@ -4,19 +4,24 @@
         "support_status": "active",
         "eol_date": "2029-04-30",
         "isolated_patch_chain": [
-            "2.4.9_2026-07_isolated",
-            "2.4.9_2026-08_isolated",
-            "2.4.9_2026-09_isolated"
+            "2.4.9_APSB26-73",
+            "2.4.9_APSB26-92",
+            "2.4.9_APSB26-146",
+            "2.4.9_APSB26-138",
+            "2.4.9_APSB26-153"
         ]
     },
     "2.4.8": {
-        "latest_base_release": "2.4.8-p3",
+        "latest_base_release": "2.4.8-p5",
         "support_status": "active",
         "eol_date": "2028-04-30",
         "isolated_patch_chain": [
-            "2.4.8_2026-07_isolated",
-            "2.4.8_2026-08_isolated",
-            "2.4.8_2026-09_isolated"
+            "2.4.8_APSB25-88",
+            "2.4.8_APSB26-73",
+            "2.4.8_APSB26-92",
+            "2.4.8_APSB26-146",
+            "2.4.8_APSB26-138",
+            "2.4.8_APSB26-153"
         ]
     },
     "2.4.7": {
@@ -24,14 +29,27 @@
         "support_status": "security_only",
         "eol_date": "2027-04-30",
         "isolated_patch_chain": [
-            "2.4.7_2026-07_isolated",
-            "2.4.7_2026-08_isolated"
+            "2.4.7_APSB24-40",
+            "2.4.7_APSB25-88",
+            "2.4.7_APSB26-73",
+            "2.4.7_APSB26-92",
+            "2.4.7_APSB26-146",
+            "2.4.7_APSB26-138",
+            "2.4.7_APSB26-153"
         ]
     },
     "2.4.6": {
         "latest_base_release": "2.4.6-p12",
         "support_status": "eol",
         "eol_date": "2026-04-30",
-        "isolated_patch_chain": []
+        "isolated_patch_chain": [
+            "2.4.6_APSB24-40",
+            "2.4.6_APSB25-88",
+            "2.4.6_APSB26-73",
+            "2.4.6_APSB26-92",
+            "2.4.6_APSB26-146",
+            "2.4.6_APSB26-138",
+            "2.4.6_APSB26-153"
+        ]
     }
 }

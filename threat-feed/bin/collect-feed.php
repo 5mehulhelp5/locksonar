@@ -76,11 +76,20 @@ exit((static function (): int {
 
         if (!$isOffline) {
             $packages = [];
-            foreach ($curated['third_party_advisories'] as $entry) {
-                if (is_string($entry['composer_package'] ?? null) && $entry['composer_package'] !== '') {
-                    $packages[$entry['composer_package']] = $entry['composer_package'];
+            foreach ($curated['watchlist_packages'] as $watchPkg) {
+                if ($watchPkg !== '') {
+                    $packages[$watchPkg] = $watchPkg;
                 }
             }
+            foreach ($curated['third_party_advisories'] as $entry) {
+                if (is_string($entry['composer_package'] ?? null) && $entry['composer_package'] !== '') {
+                    $normalized = strtolower(trim($entry['composer_package']));
+                    if ($normalized !== '') {
+                        $packages[$normalized] = $normalized;
+                    }
+                }
+            }
+            ksort($packages, SORT_STRING);
             $packageList = array_values($packages);
 
             $httpClient = new CurlHttpClient(10, 5);

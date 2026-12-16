@@ -41,37 +41,40 @@ final class PackagistAdvisoryConnector
         }
 
         ksort($cleanPackages, SORT_STRING);
-        $queryParts = [];
-        foreach ($cleanPackages as $pkg) {
-            $queryParts[] = 'packages[]=' . rawurlencode($pkg);
-        }
-
-        $url = $this->endpoint . '?' . implode('&', $queryParts);
-        $raw = $this->httpClient->get($url, ['Accept' => 'application/json']);
-
-        try {
-            $decoded = json_decode($raw, true, 512, JSON_THROW_ON_ERROR);
-        } catch (JsonException $exception) {
-            throw new RuntimeException('Failed to decode Packagist advisories JSON: ' . $exception->getMessage(), 0, $exception);
-        }
-
-        if (!is_array($decoded) || !isset($decoded['advisories']) || !is_array($decoded['advisories'])) {
-            return [];
-        }
-
         $results = [];
-        foreach ($decoded['advisories'] as $packageName => $entries) {
-            if (!is_string($packageName) || !is_array($entries)) {
+
+        foreach (array_chunk(array_values($cleanPackages), 20) as $chunk) {
+            $queryParts = [];
+            foreach ($chunk as $pkg) {
+                $queryParts[] = 'packages[]=' . rawurlencode($pkg);
+            }
+
+            $url = $this->endpoint . '?' . implode('&', $queryParts);
+            $raw = $this->httpClient->get($url, ['Accept' => 'application/json']);
+
+            try {
+                $decoded = json_decode($raw, true, 512, JSON_THROW_ON_ERROR);
+            } catch (JsonException $exception) {
+                throw new RuntimeException('Failed to decode Packagist advisories JSON: ' . $exception->getMessage(), 0, $exception);
+            }
+
+            if (!is_array($decoded) || !isset($decoded['advisories']) || !is_array($decoded['advisories'])) {
                 continue;
             }
-            $normalizedPackage = strtolower(trim($packageName));
-            foreach ($entries as $entry) {
-                if (!is_array($entry)) {
+
+            foreach ($decoded['advisories'] as $packageName => $entries) {
+                if (!is_string($packageName) || !is_array($entries)) {
                     continue;
                 }
-                $normalized = $this->normalizeEntry($normalizedPackage, $entry);
-                if ($normalized !== null) {
-                    $results[] = $normalized;
+                $normalizedPackage = strtolower(trim($packageName));
+                foreach ($entries as $entry) {
+                    if (!is_array($entry)) {
+                        continue;
+                    }
+                    $normalized = $this->normalizeEntry($normalizedPackage, $entry);
+                    if ($normalized !== null) {
+                        $results[] = $normalized;
+                    }
                 }
             }
         }
@@ -117,6 +120,7 @@ final class PackagistAdvisoryConnector
             : '*';
 
         $fixedVersion = $this->extractUpperBoundVersion($affectedVersions);
+        $hasUpperBound = $fixedVersion !== null || preg_match('/<=[0-9]/', $affectedVersions) === 1;
         $severity = $this->normalizeSeverity(is_string($entry['severity'] ?? null) ? $entry['severity'] : 'medium');
         $cvssScore = $this->defaultCvssForSeverity($severity);
 
@@ -130,7 +134,13 @@ final class PackagistAdvisoryConnector
         ksort($referenceUrls, SORT_STRING);
 
         $safeId = preg_replace('/[^A-Za-z0-9_-]/', '-', $advisoryId) ?? '';
-        $normalizedId = 'LSN-PKSA-' . ($safeId !== '' ? $safeId : 'UNKNOWN');
+        if ($safeId === '') {
+            $normalizedId = 'LSN-PKSA-UNKNOWN';
+        } elseif (str_starts_with(strtoupper($safeId), 'PKSA-')) {
+            $normalizedId = 'LSN-' . $safeId;
+        } else {
+            $normalizedId = 'LSN-PKSA-' . $safeId;
+        }
 
         return [
             'id' => $normalizedId,
@@ -143,7 +153,7 @@ final class PackagistAdvisoryConnector
             'actively_exploited' => false,
             'vulnerable_version_range' => $affectedVersions,
             'fixed_version' => $fixedVersion,
-            'remediation_status' => $fixedVersion !== null ? 'UPGRADE_REQUIRED' : 'MITIGATION_ONLY',
+            'remediation_status' => $hasUpperBound ? 'UPGRADE_REQUIRED' : 'MITIGATION_ONLY',
             'mitigations' => [
                 [
                     'layer' => 'waf',

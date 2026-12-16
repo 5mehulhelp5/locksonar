@@ -110,7 +110,7 @@ final class CollectorsTest extends TestCase
         $results = $connector->fetchForPackages(['guzzlehttp/guzzle']);
 
         self::assertCount(1, $results);
-        self::assertSame('LSN-PKSA-PKSA-1234-5678', $results[0]['id']);
+        self::assertSame('LSN-PKSA-1234-5678', $results[0]['id']);
         self::assertSame('guzzlehttp/guzzle', $results[0]['composer_package']);
         self::assertSame(['CVE-2026-77802'], $results[0]['cves']);
         self::assertSame('CRITICAL', $results[0]['severity']);

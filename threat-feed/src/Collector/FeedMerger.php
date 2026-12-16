@@ -138,7 +138,7 @@ final class FeedMerger
     ): array {
         $merged = [];
         $seenIds = [];
-        $seenPackageCves = [];
+        $seenPackageIdentifiers = [];
 
         // Ring 1: Curated entries take absolute precedence.
         foreach ($curatedThirdParty as $entry) {
@@ -154,9 +154,9 @@ final class FeedMerger
             $package = is_string($enriched['composer_package'] ?? null)
                 ? strtolower($enriched['composer_package'])
                 : '';
-            foreach ($this->extractCveList($enriched['cves'] ?? []) as $cve) {
-                if ($package !== '') {
-                    $seenPackageCves[$package . '|' . $cve] = true;
+            if ($package !== '') {
+                foreach ($this->extractAdvisoryIdentifiers($enriched) as $identifier) {
+                    $seenPackageIdentifiers[$package . '|' . $identifier] = true;
                 }
             }
         }
@@ -172,19 +172,19 @@ final class FeedMerger
             $package = is_string($entry['composer_package'] ?? null)
                 ? strtolower($entry['composer_package'])
                 : '';
-            $cves = $this->extractCveList($entry['cves'] ?? []);
+            $identifiers = $this->extractAdvisoryIdentifiers($entry);
 
-            $duplicateByCve = false;
+            $duplicateByIdentifier = false;
             if ($package !== '') {
-                foreach ($cves as $cve) {
-                    if (isset($seenPackageCves[$package . '|' . $cve])) {
-                        $duplicateByCve = true;
+                foreach ($identifiers as $identifier) {
+                    if (isset($seenPackageIdentifiers[$package . '|' . $identifier])) {
+                        $duplicateByIdentifier = true;
                         break;
                     }
                 }
             }
 
-            if ($duplicateByCve) {
+            if ($duplicateByIdentifier) {
                 continue;
             }
 
@@ -193,8 +193,8 @@ final class FeedMerger
             $seenIds[$id] = true;
 
             if ($package !== '') {
-                foreach ($cves as $cve) {
-                    $seenPackageCves[$package . '|' . $cve] = true;
+                foreach ($identifiers as $identifier) {
+                    $seenPackageIdentifiers[$package . '|' . $identifier] = true;
                 }
             }
         }
@@ -233,6 +233,43 @@ final class FeedMerger
         }
 
         return $entry;
+    }
+
+    /**
+     * Extracts canonical CVE and GHSA identifiers from an advisory entry for cross-source deduplication.
+     *
+     * @param array<string, mixed> $entry
+     * @return list<string>
+     */
+    private function extractAdvisoryIdentifiers(array $entry): array
+    {
+        $ids = [];
+        foreach ($this->extractCveList($entry['cves'] ?? []) as $cve) {
+            $ids[$cve] = $cve;
+        }
+
+        $haystacks = [];
+        if (is_string($entry['id'] ?? null)) {
+            $haystacks[] = $entry['id'];
+        }
+        if (is_array($entry['reference_urls'] ?? null)) {
+            foreach ($entry['reference_urls'] as $url) {
+                if (is_string($url)) {
+                    $haystacks[] = $url;
+                }
+            }
+        }
+
+        foreach ($haystacks as $text) {
+            if (preg_match_all('/\bGHSA-[a-z0-9]{4}-[a-z0-9]{4}-[a-z0-9]{4}\b/i', $text, $matches) > 0) {
+                foreach ($matches[0] as $ghsa) {
+                    $canonical = strtoupper($ghsa);
+                    $ids[$canonical] = $canonical;
+                }
+            }
+        }
+
+        return array_values($ids);
     }
 
     /**
