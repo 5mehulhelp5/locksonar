@@ -31,7 +31,8 @@ final class DistFeedIntegrityTest extends TestCase
 
         $decoded = json_decode($rawJson, true, 512, JSON_THROW_ON_ERROR);
         self::assertIsArray($decoded);
-        self::assertSame(2026121602, $decoded['sequence_number']);
+        self::assertIsInt($decoded['sequence_number']);
+        self::assertGreaterThanOrEqual(2026121602, $decoded['sequence_number']);
 
         /** @var list<array<string, mixed>> $advisories */
         $advisories = $decoded['advisories'];

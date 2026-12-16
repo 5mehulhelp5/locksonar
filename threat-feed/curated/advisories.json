@@ -8,10 +8,9 @@
         "title": "Stored Cross-Site Scripting and CMS Directive Bypass in Magento_Cms",
         "target_type": "core",
         "editions": [
-            "open_source",
-            "mage_os",
-            "adobe_commerce",
-            "adobe_commerce_cloud"
+            "magento-open-source",
+            "mage-os",
+            "adobe-commerce"
         ],
         "components": [
             "magento/module-cms",
@@ -103,10 +102,9 @@
         "title": "Pre-Authentication Template Injection Leading to Remote Code Execution in Email and Template Filter",
         "target_type": "core",
         "editions": [
-            "open_source",
-            "mage_os",
-            "adobe_commerce",
-            "adobe_commerce_cloud"
+            "magento-open-source",
+            "mage-os",
+            "adobe-commerce"
         ],
         "components": [
             "magento/framework",
@@ -208,10 +206,9 @@
         "title": "Two-Factor Authentication Verification Bypass via Token Replay in Magento_TwoFactorAuth",
         "target_type": "core",
         "editions": [
-            "open_source",
-            "mage_os",
-            "adobe_commerce",
-            "adobe_commerce_cloud"
+            "magento-open-source",
+            "mage-os",
+            "adobe-commerce"
         ],
         "components": [
             "magento/module-two-factor-auth"
@@ -309,10 +306,9 @@
         "title": "Actively Exploited Guest Checkout Session Forgery and Quote Takeover (Mitigation Only)",
         "target_type": "core",
         "editions": [
-            "open_source",
-            "mage_os",
-            "adobe_commerce",
-            "adobe_commerce_cloud"
+            "magento-open-source",
+            "mage-os",
+            "adobe-commerce"
         ],
         "components": [
             "magento/module-checkout",

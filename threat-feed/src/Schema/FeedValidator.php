@@ -129,7 +129,16 @@ final class FeedValidator
     private const TARGET_TYPES = ['core', 'core_module', 'framework', 'metapackage'];
 
     /** @var list<string> */
-    private const EDITIONS = ['open_source', 'mage_os', 'adobe_commerce', 'adobe_commerce_cloud'];
+    private const EDITIONS = [
+        'magento-open-source',
+        'mage-os',
+        'adobe-commerce',
+        'adobe-commerce-cloud',
+        'open_source',
+        'mage_os',
+        'adobe_commerce',
+        'adobe_commerce_cloud',
+    ];
 
     /** @var list<string> */
     private const VENDOR_PRIORITIES = ['P1', 'P2', 'P3', 'P4', 'NONE'];

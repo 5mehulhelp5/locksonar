@@ -281,7 +281,16 @@
                     "minItems": 1,
                     "items": {
                         "type": "string",
-                        "enum": ["open_source", "mage_os", "adobe_commerce", "adobe_commerce_cloud"]
+                        "enum": [
+                            "magento-open-source",
+                            "mage-os",
+                            "adobe-commerce",
+                            "adobe-commerce-cloud",
+                            "open_source",
+                            "mage_os",
+                            "adobe_commerce",
+                            "adobe_commerce_cloud"
+                        ]
                     }
                 },
                 "components": {
