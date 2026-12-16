@@ -1,0 +1,386 @@
+[
+    {
+        "id": "LSN-2026-0120",
+        "advisory_id": "APSB26-120",
+        "cves": [
+            "CVE-2026-61102"
+        ],
+        "title": "Stored Cross-Site Scripting and CMS Directive Bypass in Magento_Cms",
+        "target_type": "core",
+        "editions": [
+            "open_source",
+            "mage_os",
+            "adobe_commerce",
+            "adobe_commerce_cloud"
+        ],
+        "components": [
+            "magento/module-cms",
+            "magento/framework"
+        ],
+        "affected_modules": [
+            "Magento_Cms"
+        ],
+        "severity": "IMPORTANT",
+        "cvss_score": 7.5,
+        "vendor_priority": "P2",
+        "threat_intel": {
+            "actively_exploited": false,
+            "actively_exploited_since": null,
+            "public_exploit": false,
+            "cisa_kev": false
+        },
+        "remediation_status": "PATCH_AVAILABLE",
+        "branch_rules": [
+            {
+                "branch": "2.4.9",
+                "requires_base_version": "2.4.9",
+                "patch_chain_id": "2.4.9_2026-07_isolated",
+                "patch_identifiers": [
+                    "MDVA-61102",
+                    "ACSD-61102",
+                    "VULN-61102"
+                ],
+                "sequence_order": 1,
+                "prerequisites": [],
+                "file_fingerprints": [
+                    {
+                        "relative_path": "vendor/magento/module-cms/Model/Template/Filter.php",
+                        "match_type": "contains_string",
+                        "expected_value": "validateCmsDirectiveContext"
+                    }
+                ]
+            },
+            {
+                "branch": "2.4.8",
+                "requires_base_version": "2.4.8-p3",
+                "patch_chain_id": "2.4.8_2026-07_isolated",
+                "patch_identifiers": [
+                    "MDVA-61102",
+                    "ACSD-61102",
+                    "VULN-61102"
+                ],
+                "sequence_order": 1,
+                "prerequisites": [],
+                "file_fingerprints": [
+                    {
+                        "relative_path": "vendor/magento/module-cms/Model/Template/Filter.php",
+                        "match_type": "contains_string",
+                        "expected_value": "validateCmsDirectiveContext"
+                    }
+                ]
+            }
+        ],
+        "mitigations": [
+            {
+                "layer": "admin_config",
+                "description": "Enforce strict Content Security Policy (CSP) in restrict mode on Admin and checkout routes and limit CMS authoring permissions to trusted roles."
+            },
+            {
+                "layer": "waf",
+                "description": "Block requests attempting to inject nested template directives or script handlers into CMS block and page payloads."
+            }
+        ],
+        "ineffective_workarounds": [
+            "Disabling the WYSIWYG editor alone does not prevent crafted directive payloads submitted via Admin forms or REST APIs."
+        ],
+        "post_patch_hygiene": {
+            "required_if_exposed": false,
+            "steps": [
+                "Audit recently modified CMS pages and blocks for unexpected directive tags or inline script elements."
+            ]
+        },
+        "official_urls": [
+            "https://helpx.adobe.com/security/products/magento/apsb26-120.html"
+        ],
+        "published_at": "2026-07-14T16:00:00Z"
+    },
+    {
+        "id": "LSN-2026-0146",
+        "advisory_id": "APSB26-146",
+        "cves": [
+            "CVE-2026-75650"
+        ],
+        "title": "Pre-Authentication Template Injection Leading to Remote Code Execution in Email and Template Filter",
+        "target_type": "core",
+        "editions": [
+            "open_source",
+            "mage_os",
+            "adobe_commerce",
+            "adobe_commerce_cloud"
+        ],
+        "components": [
+            "magento/framework",
+            "magento/module-email"
+        ],
+        "affected_modules": [
+            "Magento_Email",
+            "Magento_Framework"
+        ],
+        "severity": "CRITICAL",
+        "cvss_score": 10.0,
+        "vendor_priority": "P1",
+        "threat_intel": {
+            "actively_exploited": true,
+            "actively_exploited_since": "2026-08-14",
+            "public_exploit": true,
+            "cisa_kev": true
+        },
+        "remediation_status": "PATCH_AVAILABLE",
+        "branch_rules": [
+            {
+                "branch": "2.4.9",
+                "requires_base_version": "2.4.9",
+                "patch_chain_id": "2.4.9_2026-08_isolated",
+                "patch_identifiers": [
+                    "MDVA-75650",
+                    "ACSD-75650",
+                    "VULN-75650"
+                ],
+                "sequence_order": 2,
+                "prerequisites": [
+                    "2.4.9_2026-07_isolated"
+                ],
+                "file_fingerprints": [
+                    {
+                        "relative_path": "vendor/magento/framework/Filter/Template.php",
+                        "match_type": "contains_string",
+                        "expected_value": "sanitizeStyleSheet"
+                    }
+                ]
+            },
+            {
+                "branch": "2.4.8",
+                "requires_base_version": "2.4.8-p3",
+                "patch_chain_id": "2.4.8_2026-08_isolated",
+                "patch_identifiers": [
+                    "MDVA-75650",
+                    "ACSD-75650",
+                    "VULN-75650"
+                ],
+                "sequence_order": 2,
+                "prerequisites": [
+                    "2.4.8_2026-07_isolated"
+                ],
+                "file_fingerprints": [
+                    {
+                        "relative_path": "vendor/magento/framework/Filter/Template.php",
+                        "match_type": "contains_string",
+                        "expected_value": "sanitizeStyleSheet"
+                    }
+                ]
+            }
+        ],
+        "mitigations": [
+            {
+                "layer": "waf",
+                "description": "Block incoming HTTP requests containing suspicious template directive tokens (such as double-brace var/inlinecss expressions) in customer-supplied fields, REST endpoints, and GraphQL mutations."
+            },
+            {
+                "layer": "network",
+                "description": "Restrict outbound egress traffic from PHP application nodes to prevent reverse shells and unauthorized payload staging."
+            }
+        ],
+        "ineffective_workarounds": [
+            "Changing the Admin URL or restricting Admin IP access does not mitigate pre-authentication exploitation through storefront endpoints.",
+            "Disabling transactional email delivery does not prevent template filter evaluation on untrusted input paths."
+        ],
+        "post_patch_hygiene": {
+            "required_if_exposed": true,
+            "steps": [
+                "Inspect the admin_user database table for unauthorized or recently created administrator accounts.",
+                "Review email_template and core_config_data tables for injected template directives or malicious payment script hooks.",
+                "Rotate encryption keys, API integration tokens, and database credentials if anomalous template filter activity is observed in logs.",
+                "Audit webroot and var directories for unauthorized PHP files or unexpected web shells."
+            ]
+        },
+        "official_urls": [
+            "https://helpx.adobe.com/security/products/magento/apsb26-146.html",
+            "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
+        ],
+        "published_at": "2026-08-12T17:00:00Z"
+    },
+    {
+        "id": "LSN-2026-0153",
+        "advisory_id": "APSB26-153",
+        "cves": [
+            "CVE-2026-81204"
+        ],
+        "title": "Two-Factor Authentication Verification Bypass via Token Replay in Magento_TwoFactorAuth",
+        "target_type": "core",
+        "editions": [
+            "open_source",
+            "mage_os",
+            "adobe_commerce",
+            "adobe_commerce_cloud"
+        ],
+        "components": [
+            "magento/module-two-factor-auth"
+        ],
+        "affected_modules": [
+            "Magento_TwoFactorAuth"
+        ],
+        "severity": "HIGH",
+        "cvss_score": 8.4,
+        "vendor_priority": "P2",
+        "threat_intel": {
+            "actively_exploited": false,
+            "actively_exploited_since": null,
+            "public_exploit": false,
+            "cisa_kev": false
+        },
+        "remediation_status": "PATCH_AVAILABLE",
+        "branch_rules": [
+            {
+                "branch": "2.4.9",
+                "requires_base_version": "2.4.9",
+                "patch_chain_id": "2.4.9_2026-09_isolated",
+                "patch_identifiers": [
+                    "MDVA-81204",
+                    "ACSD-81204",
+                    "VULN-81204"
+                ],
+                "sequence_order": 3,
+                "prerequisites": [
+                    "2.4.9_2026-07_isolated",
+                    "2.4.9_2026-08_isolated"
+                ],
+                "file_fingerprints": [
+                    {
+                        "relative_path": "vendor/magento/module-two-factor-auth/Model/Tfa.php",
+                        "match_type": "contains_string",
+                        "expected_value": "invalidateConsumedTokenWindow"
+                    }
+                ]
+            },
+            {
+                "branch": "2.4.8",
+                "requires_base_version": "2.4.8-p3",
+                "patch_chain_id": "2.4.8_2026-09_isolated",
+                "patch_identifiers": [
+                    "MDVA-81204",
+                    "ACSD-81204",
+                    "VULN-81204"
+                ],
+                "sequence_order": 3,
+                "prerequisites": [
+                    "2.4.8_2026-07_isolated",
+                    "2.4.8_2026-08_isolated"
+                ],
+                "file_fingerprints": [
+                    {
+                        "relative_path": "vendor/magento/module-two-factor-auth/Model/Tfa.php",
+                        "match_type": "contains_string",
+                        "expected_value": "invalidateConsumedTokenWindow"
+                    }
+                ]
+            }
+        ],
+        "mitigations": [
+            {
+                "layer": "network",
+                "description": "Restrict Admin panel access strictly to corporate VPN or allowlisted static IP ranges at the reverse proxy or firewall layer."
+            },
+            {
+                "layer": "monitoring",
+                "description": "Alert on repeated Admin 2FA verification requests or concurrent sessions originating from distinct IP addresses for the same administrator account."
+            }
+        ],
+        "ineffective_workarounds": [
+            "Increasing Admin password complexity does not stop replay of an intercepted short-lived 2FA verification token."
+        ],
+        "post_patch_hygiene": {
+            "required_if_exposed": true,
+            "steps": [
+                "Invalidate all active Admin sessions and force re-authentication across all administrator accounts.",
+                "Audit Admin action logs for unexpected role changes, API key issuance, or configuration edits."
+            ]
+        },
+        "official_urls": [
+            "https://helpx.adobe.com/security/products/magento/apsb26-153.html"
+        ],
+        "published_at": "2026-09-08T16:30:00Z"
+    },
+    {
+        "id": "LSN-2026-0199",
+        "advisory_id": "LSN-ZERO-2026-01",
+        "cves": [
+            "CVE-2026-90411"
+        ],
+        "title": "Actively Exploited Guest Checkout Session Forgery and Quote Takeover (Mitigation Only)",
+        "target_type": "core",
+        "editions": [
+            "open_source",
+            "mage_os",
+            "adobe_commerce",
+            "adobe_commerce_cloud"
+        ],
+        "components": [
+            "magento/module-checkout",
+            "magento/module-quote"
+        ],
+        "affected_modules": [
+            "Magento_Checkout",
+            "Magento_Quote"
+        ],
+        "severity": "CRITICAL",
+        "cvss_score": 9.8,
+        "vendor_priority": "P1",
+        "threat_intel": {
+            "actively_exploited": true,
+            "actively_exploited_since": "2026-12-10",
+            "public_exploit": true,
+            "cisa_kev": false
+        },
+        "remediation_status": "MITIGATION_ONLY",
+        "branch_rules": [
+            {
+                "branch": "2.4.9",
+                "requires_base_version": "2.4.9",
+                "patch_chain_id": "",
+                "patch_identifiers": [],
+                "sequence_order": 0,
+                "prerequisites": [],
+                "file_fingerprints": []
+            },
+            {
+                "branch": "2.4.8",
+                "requires_base_version": "2.4.8-p3",
+                "patch_chain_id": "",
+                "patch_identifiers": [],
+                "sequence_order": 0,
+                "prerequisites": [],
+                "file_fingerprints": []
+            }
+        ],
+        "mitigations": [
+            {
+                "layer": "waf",
+                "description": "Enforce strict rate limiting and schema validation on /rest/*/V1/guest-carts/*/payment-information and /rest/*/V1/guest-carts/*/billing-address endpoints, rejecting payloads with unexpected nested extension_attributes keys."
+            },
+            {
+                "layer": "webserver",
+                "description": "Configure Nginx or Apache request filtering to reject oversized JSON bodies (>64 KB) and duplicate masked_quote_id headers on guest checkout REST routes."
+            },
+            {
+                "layer": "admin_config",
+                "description": "Enable Google reCAPTCHA v3 on checkout payment submission and enforce Strict CSP on checkout routes to limit secondary script execution."
+            }
+        ],
+        "ineffective_workarounds": [
+            "Enabling Full Page Cache or Varnish does not protect dynamic guest-cart REST API endpoints that bypass page caching.",
+            "Hiding the Admin URL has no effect because exploitation occurs exclusively against public guest checkout endpoints."
+        ],
+        "post_patch_hygiene": {
+            "required_if_exposed": true,
+            "steps": [
+                "Review recent guest orders and quote_mask records for anomalous billing address overrides or mismatched payment totals.",
+                "Inspect checkout layout updates and core_config_data HTML head/footer fields for unauthorized skimming scripts.",
+                "Monitor WAF and webserver access logs for bursts of 400/500 responses on /V1/guest-carts/ endpoints."
+            ]
+        },
+        "official_urls": [
+            "https://locksonar.kadvora.dev/advisories/LSN-2026-0199"
+        ],
+        "published_at": "2026-12-11T09:00:00Z"
+    }
+]

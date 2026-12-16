@@ -1,0 +1,353 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Kadvora\LockSonar\ThreatFeed\Collector;
+
+use JsonException;
+use RuntimeException;
+
+final class OsvConnector
+{
+    public const DEFAULT_ENDPOINT = 'https://api.osv.dev/v1/query';
+
+    private HttpClientInterface $httpClient;
+    private string $endpoint;
+
+    public function __construct(HttpClientInterface $httpClient, string $endpoint = self::DEFAULT_ENDPOINT)
+    {
+        $this->httpClient = $httpClient;
+        $this->endpoint = $endpoint;
+    }
+
+    /**
+     * Queries OSV for the provided Packagist package names and returns normalized third-party advisories.
+     *
+     * @param list<string> $packages
+     * @return list<array<string, mixed>>
+     */
+    public function fetchForPackages(array $packages): array
+    {
+        $advisories = [];
+
+        foreach ($packages as $package) {
+            $normalizedPackage = strtolower(trim($package));
+            if ($normalizedPackage === '') {
+                continue;
+            }
+
+            $raw = $this->httpClient->postJson($this->endpoint, [
+                'package' => [
+                    'name' => $normalizedPackage,
+                    'ecosystem' => 'Packagist',
+                ],
+            ]);
+
+            try {
+                $decoded = json_decode($raw, true, 512, JSON_THROW_ON_ERROR);
+            } catch (JsonException $exception) {
+                throw new RuntimeException(
+                    sprintf('Failed to decode OSV response for %s: %s', $normalizedPackage, $exception->getMessage()),
+                    0,
+                    $exception
+                );
+            }
+
+            if (!is_array($decoded) || !isset($decoded['vulns']) || !is_array($decoded['vulns'])) {
+                continue;
+            }
+
+            foreach ($decoded['vulns'] as $vuln) {
+                if (!is_array($vuln)) {
+                    continue;
+                }
+                $normalized = $this->normalizeVulnerability($normalizedPackage, $vuln);
+                if ($normalized !== null) {
+                    $advisories[] = $normalized;
+                }
+            }
+        }
+
+        usort(
+            $advisories,
+            static function (array $a, array $b): int {
+                $idA = is_string($a['id'] ?? null) ? $a['id'] : '';
+                $idB = is_string($b['id'] ?? null) ? $b['id'] : '';
+
+                return strcmp($idA, $idB);
+            }
+        );
+
+        return $advisories;
+    }
+
+    /**
+     * @param array<mixed> $vuln
+     * @return array<string, mixed>|null
+     */
+    private function normalizeVulnerability(string $packageName, array $vuln): ?array
+    {
+        $rawId = is_string($vuln['id'] ?? null) ? trim($vuln['id']) : '';
+        if ($rawId === '') {
+            return null;
+        }
+
+        $cves = $this->extractCves($rawId, $vuln['aliases'] ?? []);
+        [$range, $fixedVersion] = $this->extractVersionBounds($packageName, $vuln['affected'] ?? []);
+        [$severity, $cvssScore] = $this->extractSeverityAndCvss($vuln);
+        $referenceUrls = $this->extractHttpsReferences($vuln['references'] ?? []);
+        if ($referenceUrls === []) {
+            $referenceUrls = ['https://osv.dev/vulnerability/' . rawurlencode($rawId)];
+        }
+
+        $summary = is_string($vuln['summary'] ?? null) && trim($vuln['summary']) !== ''
+            ? trim($vuln['summary'])
+            : sprintf('Security advisory %s affecting %s', $rawId, $packageName);
+
+        $safeTitle = $this->sanitizeDeploymentAgnosticText($summary);
+        $remediationStatus = $fixedVersion !== null ? 'UPGRADE_REQUIRED' : 'MITIGATION_ONLY';
+
+        $safeId = preg_replace('/[^A-Za-z0-9_-]/', '-', $rawId) ?? '';
+        $normalizedId = 'LSN-OSV-' . ($safeId !== '' ? $safeId : 'UNKNOWN');
+
+        return [
+            'id' => $normalizedId,
+            'composer_package' => $packageName,
+            'magento_module_name' => '',
+            'cves' => $cves,
+            'title' => $safeTitle,
+            'severity' => $severity,
+            'cvss_score' => $cvssScore,
+            'actively_exploited' => false,
+            'vulnerable_version_range' => $range,
+            'fixed_version' => $fixedVersion,
+            'remediation_status' => $remediationStatus,
+            'mitigations' => [
+                [
+                    'layer' => 'waf',
+                    'description' => sprintf(
+                        'Monitor and restrict untrusted input reaching endpoints handled by %s until a remediated release is validated through your standard deployment workflow.',
+                        $packageName
+                    ),
+                ],
+            ],
+            'post_patch_hygiene' => [
+                'required_if_exposed' => $severity === 'CRITICAL',
+                'steps' => [
+                    'Review application and web server access logs for anomalous requests targeting affected functionality.',
+                ],
+            ],
+            'reference_urls' => $referenceUrls,
+        ];
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function extractCves(string $rawId, mixed $aliases): array
+    {
+        $candidates = [$rawId];
+        if (is_array($aliases)) {
+            foreach ($aliases as $alias) {
+                if (is_string($alias)) {
+                    $candidates[] = $alias;
+                }
+            }
+        }
+
+        $cves = [];
+        foreach ($candidates as $candidate) {
+            $upper = strtoupper(trim($candidate));
+            if (preg_match('/^CVE-\d{4}-\d{4,}$/', $upper) === 1) {
+                $cves[$upper] = $upper;
+            }
+        }
+
+        ksort($cves, SORT_STRING);
+
+        return array_values($cves);
+    }
+
+    /**
+     * @return array{0: string, 1: ?string}
+     */
+    private function extractVersionBounds(string $packageName, mixed $affectedList): array
+    {
+        $ranges = [];
+        $fixedVersion = null;
+
+        if (is_array($affectedList)) {
+            foreach ($affectedList as $affected) {
+                if (!is_array($affected)) {
+                    continue;
+                }
+                $pkg = is_array($affected['package'] ?? null) ? $affected['package'] : [];
+                $name = is_string($pkg['name'] ?? null) ? strtolower(trim($pkg['name'])) : '';
+                if ($name !== '' && $name !== $packageName) {
+                    continue;
+                }
+
+                $affectedRanges = is_array($affected['ranges'] ?? null) ? $affected['ranges'] : [];
+                foreach ($affectedRanges as $rangeItem) {
+                    if (!is_array($rangeItem) || !is_array($rangeItem['events'] ?? null)) {
+                        continue;
+                    }
+                    $introduced = null;
+                    $fixed = null;
+                    foreach ($rangeItem['events'] as $event) {
+                        if (!is_array($event)) {
+                            continue;
+                        }
+                        if (is_string($event['introduced'] ?? null) && $event['introduced'] !== '') {
+                            $introduced = $event['introduced'];
+                        }
+                        if (is_string($event['fixed'] ?? null) && $event['fixed'] !== '') {
+                            $fixed = $event['fixed'];
+                            $fixedVersion = $fixed;
+                        }
+                    }
+
+                    if ($introduced !== null && $introduced !== '0' && $fixed !== null) {
+                        $ranges[] = sprintf('>=%s,<%s', $introduced, $fixed);
+                    } elseif ($fixed !== null) {
+                        $ranges[] = sprintf('<%s', $fixed);
+                    } elseif ($introduced !== null && $introduced !== '0') {
+                        $ranges[] = sprintf('>=%s', $introduced);
+                    }
+                }
+            }
+        }
+
+        $rangeString = $ranges !== [] ? implode('||', array_unique($ranges)) : '*';
+
+        return [$rangeString, $fixedVersion];
+    }
+
+    /**
+     * @param array<mixed> $vuln
+     * @return array{0: string, 1: float}
+     */
+    private function extractSeverityAndCvss(array $vuln): array
+    {
+        $severity = null;
+        $cvss = null;
+
+        if (is_array($vuln['database_specific'] ?? null)) {
+            $dbSpecific = $vuln['database_specific'];
+            if (is_string($dbSpecific['severity'] ?? null)) {
+                $severity = $this->normalizeSeverityLabel($dbSpecific['severity']);
+            }
+            if (is_int($dbSpecific['cvss_score'] ?? null) || is_float($dbSpecific['cvss_score'] ?? null)) {
+                $score = (float) $dbSpecific['cvss_score'];
+                if ($score >= 0.0 && $score <= 10.0) {
+                    $cvss = $score;
+                }
+            }
+        }
+
+        if ($cvss === null && is_array($vuln['severity'] ?? null)) {
+            foreach ($vuln['severity'] as $sevEntry) {
+                if (!is_array($sevEntry) || !is_string($sevEntry['score'] ?? null)) {
+                    continue;
+                }
+                if (is_numeric($sevEntry['score'])) {
+                    $score = (float) $sevEntry['score'];
+                    if ($score >= 0.0 && $score <= 10.0) {
+                        $cvss = $score;
+                        break;
+                    }
+                }
+            }
+        }
+
+        if ($severity === null) {
+            if ($cvss !== null) {
+                $severity = $this->severityFromCvss($cvss);
+            } else {
+                $severity = 'MEDIUM';
+            }
+        }
+
+        if ($cvss === null) {
+            $cvss = $this->defaultCvssForSeverity($severity);
+        }
+
+        return [$severity, $cvss];
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function extractHttpsReferences(mixed $references): array
+    {
+        if (!is_array($references)) {
+            return [];
+        }
+
+        $urls = [];
+        foreach ($references as $ref) {
+            if (!is_array($ref) || !is_string($ref['url'] ?? null)) {
+                continue;
+            }
+            $url = trim($ref['url']);
+            if (preg_match('/^https:\/\/\S+$/', $url) === 1) {
+                $urls[$url] = $url;
+            }
+        }
+
+        ksort($urls, SORT_STRING);
+
+        return array_values($urls);
+    }
+
+    private function normalizeSeverityLabel(string $label): string
+    {
+        return match (strtoupper(trim($label))) {
+            'CRITICAL' => 'CRITICAL',
+            'HIGH' => 'HIGH',
+            'IMPORTANT' => 'IMPORTANT',
+            'MODERATE' => 'MODERATE',
+            'MEDIUM' => 'MEDIUM',
+            'LOW' => 'LOW',
+            default => 'MEDIUM',
+        };
+    }
+
+    private function severityFromCvss(float $score): string
+    {
+        if ($score >= 9.0) {
+            return 'CRITICAL';
+        }
+        if ($score >= 7.0) {
+            return 'HIGH';
+        }
+        if ($score >= 4.0) {
+            return 'MEDIUM';
+        }
+
+        return 'LOW';
+    }
+
+    private function defaultCvssForSeverity(string $severity): float
+    {
+        return match ($severity) {
+            'CRITICAL' => 9.1,
+            'HIGH' => 7.5,
+            'IMPORTANT' => 7.0,
+            'MODERATE', 'MEDIUM' => 5.3,
+            'LOW' => 3.1,
+            default => 5.0,
+        };
+    }
+
+    private function sanitizeDeploymentAgnosticText(string $text): string
+    {
+        $sanitized = preg_replace(
+            '/\b(?:composer\s+update|composer\s+require|patch\s+-p1|git\s+apply|setup:upgrade)\b/i',
+            '[redacted-command]',
+            $text
+        );
+
+        return is_string($sanitized) && trim($sanitized) !== '' ? trim($sanitized) : 'Security advisory';
+    }
+}

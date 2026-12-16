@@ -1,0 +1,101 @@
+[
+    {
+        "id": "LSN-3P-2026-0042",
+        "composer_package": "vendor-example/module-cache-warmer",
+        "magento_module_name": "VendorExample_CacheWarmer",
+        "cves": [
+            "CVE-2026-44120"
+        ],
+        "title": "Unauthenticated SSRF and Arbitrary File Read in VendorExample CacheWarmer Endpoint",
+        "severity": "CRITICAL",
+        "cvss_score": 9.8,
+        "actively_exploited": true,
+        "vulnerable_version_range": "<1.11.12",
+        "fixed_version": "1.11.12",
+        "remediation_status": "UPGRADE_REQUIRED",
+        "mitigations": [
+            {
+                "layer": "webserver",
+                "description": "Deny external HTTP access to /cachewarmer/crawler/* controller routes at Nginx or Apache unless originating from localhost."
+            },
+            {
+                "layer": "waf",
+                "description": "Block requests containing internal metadata IP addresses (169.254.169.254, 127.0.0.1) or file:// URI schemes in query parameters."
+            }
+        ],
+        "post_patch_hygiene": {
+            "required_if_exposed": true,
+            "steps": [
+                "Rotate cloud instance IAM credentials and application secrets if external requests reached cache warmer endpoints.",
+                "Review web server logs for requests targeting /cachewarmer/ routes with internal hostnames or local file paths."
+            ]
+        },
+        "reference_urls": [
+            "https://locksonar.kadvora.dev/advisories/LSN-3P-2026-0042"
+        ]
+    },
+    {
+        "id": "LSN-3P-2026-0058",
+        "composer_package": "amasty/shopby",
+        "magento_module_name": "Amasty_Shopby",
+        "cves": [
+            "CVE-2026-58910"
+        ],
+        "title": "SQL Injection via Unsanitized Layered Navigation Filter Parameters in Amasty Improved Layered Navigation",
+        "severity": "HIGH",
+        "cvss_score": 8.1,
+        "actively_exploited": false,
+        "vulnerable_version_range": "<2.25.0",
+        "fixed_version": "2.25.0",
+        "remediation_status": "UPGRADE_REQUIRED",
+        "mitigations": [
+            {
+                "layer": "waf",
+                "description": "Enable strict SQL injection inspection rules on storefront category and layered navigation filter query parameters."
+            },
+            {
+                "layer": "monitoring",
+                "description": "Alert on unusual database error spikes or slow queries originating from layered navigation catalog collection endpoints."
+            }
+        ],
+        "post_patch_hygiene": {
+            "required_if_exposed": false,
+            "steps": [
+                "Audit database slow query logs and application exception logs for malformed filter parameter payloads."
+            ]
+        },
+        "reference_urls": [
+            "https://locksonar.kadvora.dev/advisories/LSN-3P-2026-0058"
+        ]
+    },
+    {
+        "id": "LSN-3P-2026-0061",
+        "composer_package": "predis/predis",
+        "magento_module_name": "",
+        "cves": [
+            "CVE-2026-61044"
+        ],
+        "title": "RESP Protocol Desynchronization via Unvalidated Inline Command Arguments in Predis",
+        "severity": "HIGH",
+        "cvss_score": 7.5,
+        "actively_exploited": false,
+        "vulnerable_version_range": "<2.3.1",
+        "fixed_version": "2.3.1",
+        "remediation_status": "UPGRADE_REQUIRED",
+        "mitigations": [
+            {
+                "layer": "network",
+                "description": "Ensure Redis/Valkey cache and session backends are strictly isolated on private internal networks with authentication enabled."
+            }
+        ],
+        "post_patch_hygiene": {
+            "required_if_exposed": false,
+            "steps": [
+                "Review Redis/Valkey ACL logs for unexpected administrative commands or unauthorized key modifications."
+            ]
+        },
+        "reference_urls": [
+            "https://locksonar.kadvora.dev/advisories/LSN-3P-2026-0061"
+        ]
+    }
+]

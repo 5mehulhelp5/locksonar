@@ -11,6 +11,7 @@ auth.json
 # Magento live testbed (managed via scripts/install-magento.sh)
 magento-env/src/
 !magento-env/.gitkeep
+.pm-worktrees/
 
 # Composer & PHP tooling
 vendor/

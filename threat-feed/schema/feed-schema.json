@@ -1,0 +1,434 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://locksonar.kadvora.dev/schemas/feed-v1.schema.json",
+    "title": "LockSonar Threat Intelligence Feed v1",
+    "description": "Strict schema for signed LockSonar threat intelligence feeds (Ring 1 curated + Ring 2 automated collectors).",
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+        "schema_version",
+        "feed_id",
+        "generated_at",
+        "sequence_number",
+        "branches",
+        "advisories",
+        "third_party_advisories"
+    ],
+    "properties": {
+        "schema_version": {
+            "type": "string",
+            "const": "1.0.0"
+        },
+        "feed_id": {
+            "type": "string",
+            "const": "locksonar-community-v1"
+        },
+        "generated_at": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?Z$"
+        },
+        "sequence_number": {
+            "type": "integer",
+            "minimum": 1
+        },
+        "branches": {
+            "type": "object",
+            "minProperties": 1,
+            "additionalProperties": false,
+            "patternProperties": {
+                "^\\d+\\.\\d+\\.\\d+$": {
+                    "$ref": "#/$defs/branch"
+                }
+            }
+        },
+        "advisories": {
+            "type": "array",
+            "items": {
+                "$ref": "#/$defs/advisory"
+            }
+        },
+        "third_party_advisories": {
+            "type": "array",
+            "items": {
+                "$ref": "#/$defs/thirdPartyAdvisory"
+            }
+        }
+    },
+    "$defs": {
+        "severity": {
+            "type": "string",
+            "enum": ["CRITICAL", "HIGH", "IMPORTANT", "MODERATE", "MEDIUM", "LOW"]
+        },
+        "remediationStatus": {
+            "type": "string",
+            "enum": ["PATCH_AVAILABLE", "MITIGATION_ONLY", "UPGRADE_REQUIRED", "UNDER_INVESTIGATION"]
+        },
+        "cveId": {
+            "type": "string",
+            "pattern": "^CVE-\\d{4}-\\d{4,}$"
+        },
+        "httpsUrl": {
+            "type": "string",
+            "pattern": "^https://\\S+$"
+        },
+        "mitigation": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["layer", "description"],
+            "properties": {
+                "layer": {
+                    "type": "string",
+                    "enum": ["waf", "webserver", "admin_config", "network", "application_config", "monitoring"]
+                },
+                "description": {
+                    "type": "string",
+                    "minLength": 1
+                }
+            }
+        },
+        "postPatchHygiene": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["required_if_exposed", "steps"],
+            "properties": {
+                "required_if_exposed": {
+                    "type": "boolean"
+                },
+                "steps": {
+                    "type": "array",
+                    "items": {
+                        "type": "string",
+                        "minLength": 1
+                    }
+                }
+            }
+        },
+        "fileFingerprint": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["relative_path", "match_type", "expected_value"],
+            "properties": {
+                "relative_path": {
+                    "type": "string",
+                    "minLength": 1,
+                    "pattern": "^(?!/)(?!.*\\\\)(?!.*(?:^|/)\\.\\.(?:/|$))[A-Za-z0-9._/@+-]+$"
+                },
+                "match_type": {
+                    "type": "string",
+                    "enum": ["contains_string", "not_contains_string", "sha256", "regex"]
+                },
+                "expected_value": {
+                    "type": "string",
+                    "minLength": 1
+                }
+            }
+        },
+        "branchRule": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+                "branch",
+                "requires_base_version",
+                "patch_chain_id",
+                "patch_identifiers",
+                "sequence_order",
+                "prerequisites",
+                "file_fingerprints"
+            ],
+            "properties": {
+                "branch": {
+                    "type": "string",
+                    "pattern": "^\\d+\\.\\d+\\.\\d+$"
+                },
+                "requires_base_version": {
+                    "type": "string",
+                    "minLength": 1
+                },
+                "patch_chain_id": {
+                    "type": ["string", "null"]
+                },
+                "patch_identifiers": {
+                    "type": "array",
+                    "items": {
+                        "type": "string",
+                        "minLength": 1
+                    }
+                },
+                "sequence_order": {
+                    "type": ["integer", "null"],
+                    "minimum": 0
+                },
+                "prerequisites": {
+                    "type": "array",
+                    "items": {
+                        "type": "string",
+                        "minLength": 1
+                    }
+                },
+                "file_fingerprints": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/$defs/fileFingerprint"
+                    }
+                }
+            }
+        },
+        "branch": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+                "latest_base_release",
+                "support_status",
+                "eol_date",
+                "isolated_patch_chain"
+            ],
+            "properties": {
+                "latest_base_release": {
+                    "type": "string",
+                    "minLength": 1
+                },
+                "support_status": {
+                    "type": "string",
+                    "enum": ["active", "security_only", "eol"]
+                },
+                "eol_date": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                },
+                "isolated_patch_chain": {
+                    "type": "array",
+                    "items": {
+                        "type": "string",
+                        "minLength": 1
+                    }
+                }
+            }
+        },
+        "threatIntel": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+                "actively_exploited",
+                "actively_exploited_since",
+                "public_exploit",
+                "cisa_kev"
+            ],
+            "properties": {
+                "actively_exploited": {
+                    "type": "boolean"
+                },
+                "actively_exploited_since": {
+                    "type": ["string", "null"],
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                },
+                "public_exploit": {
+                    "type": "boolean"
+                },
+                "cisa_kev": {
+                    "type": "boolean"
+                }
+            }
+        },
+        "advisory": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+                "id",
+                "advisory_id",
+                "cves",
+                "title",
+                "target_type",
+                "editions",
+                "components",
+                "affected_modules",
+                "severity",
+                "cvss_score",
+                "vendor_priority",
+                "threat_intel",
+                "remediation_status",
+                "branch_rules",
+                "mitigations",
+                "ineffective_workarounds",
+                "post_patch_hygiene",
+                "official_urls",
+                "published_at"
+            ],
+            "properties": {
+                "id": {
+                    "type": "string",
+                    "minLength": 1
+                },
+                "advisory_id": {
+                    "type": "string",
+                    "minLength": 1
+                },
+                "cves": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/$defs/cveId"
+                    }
+                },
+                "title": {
+                    "type": "string",
+                    "minLength": 1
+                },
+                "target_type": {
+                    "type": "string",
+                    "enum": ["core", "core_module", "framework", "metapackage"]
+                },
+                "editions": {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                        "type": "string",
+                        "enum": ["open_source", "mage_os", "adobe_commerce", "adobe_commerce_cloud"]
+                    }
+                },
+                "components": {
+                    "type": "array",
+                    "items": {
+                        "type": "string",
+                        "minLength": 1
+                    }
+                },
+                "affected_modules": {
+                    "type": "array",
+                    "items": {
+                        "type": "string",
+                        "minLength": 1
+                    }
+                },
+                "severity": {
+                    "$ref": "#/$defs/severity"
+                },
+                "cvss_score": {
+                    "type": "number",
+                    "minimum": 0.0,
+                    "maximum": 10.0
+                },
+                "vendor_priority": {
+                    "type": "string",
+                    "enum": ["P1", "P2", "P3", "P4", "NONE"]
+                },
+                "threat_intel": {
+                    "$ref": "#/$defs/threatIntel"
+                },
+                "remediation_status": {
+                    "$ref": "#/$defs/remediationStatus"
+                },
+                "branch_rules": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/$defs/branchRule"
+                    }
+                },
+                "mitigations": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/$defs/mitigation"
+                    }
+                },
+                "ineffective_workarounds": {
+                    "type": "array",
+                    "items": {
+                        "type": "string",
+                        "minLength": 1
+                    }
+                },
+                "post_patch_hygiene": {
+                    "$ref": "#/$defs/postPatchHygiene"
+                },
+                "official_urls": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/$defs/httpsUrl"
+                    }
+                },
+                "published_at": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?Z$"
+                }
+            }
+        },
+        "thirdPartyAdvisory": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+                "id",
+                "composer_package",
+                "magento_module_name",
+                "cves",
+                "title",
+                "severity",
+                "cvss_score",
+                "actively_exploited",
+                "vulnerable_version_range",
+                "fixed_version",
+                "remediation_status",
+                "mitigations",
+                "post_patch_hygiene",
+                "reference_urls"
+            ],
+            "properties": {
+                "id": {
+                    "type": "string",
+                    "minLength": 1
+                },
+                "composer_package": {
+                    "type": "string",
+                    "pattern": "^[a-z0-9](?:[_.-]?[a-z0-9]+)*/[a-z0-9](?:(?:[_.]|-{1,2})?[a-z0-9]+)*$"
+                },
+                "magento_module_name": {
+                    "type": "string",
+                    "pattern": "^(?:|[A-Z][A-Za-z0-9]+_[A-Z][A-Za-z0-9]+)$"
+                },
+                "cves": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/$defs/cveId"
+                    }
+                },
+                "title": {
+                    "type": "string",
+                    "minLength": 1
+                },
+                "severity": {
+                    "$ref": "#/$defs/severity"
+                },
+                "cvss_score": {
+                    "type": "number",
+                    "minimum": 0.0,
+                    "maximum": 10.0
+                },
+                "actively_exploited": {
+                    "type": "boolean"
+                },
+                "vulnerable_version_range": {
+                    "type": "string",
+                    "minLength": 1
+                },
+                "fixed_version": {
+                    "type": ["string", "null"]
+                },
+                "remediation_status": {
+                    "$ref": "#/$defs/remediationStatus"
+                },
+                "mitigations": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/$defs/mitigation"
+                    }
+                },
+                "post_patch_hygiene": {
+                    "$ref": "#/$defs/postPatchHygiene"
+                },
+                "reference_urls": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/$defs/httpsUrl"
+                    }
+                }
+            }
+        }
+    }
+}
