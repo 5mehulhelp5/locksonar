@@ -1,0 +1,30 @@
+# Environment & secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.sig.tmp
+threat-feed/keys/private.key
+auth.json
+
+# Magento live testbed (managed via scripts/install-magento.sh)
+magento-env/src/
+!magento-env/.gitkeep
+
+# Composer & PHP tooling
+vendor/
+composer.phar
+.phpunit.result.cache
+.phpunit.cache/
+.phpstan.cache/
+coverage/
+
+# Node / IDE / OS
+node_modules/
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+*.log
+var/
