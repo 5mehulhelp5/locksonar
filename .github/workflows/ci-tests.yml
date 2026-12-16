@@ -1,0 +1,87 @@
+name: CI Tests & Static Analysis
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  threat-feed:
+    name: Threat Feed (PHP ${{ matrix.php }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['8.1', '8.4']
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup PHP ${{ matrix.php }}
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: curl, json, sodium
+          coverage: none
+
+      - name: Install threat-feed dependencies
+        working-directory: threat-feed
+        run: composer install --no-interaction --prefer-dist --no-progress
+
+      - name: Run PHPUnit (threat-feed)
+        working-directory: threat-feed
+        run: composer test
+
+      - name: Run PHPStan (threat-feed)
+        working-directory: threat-feed
+        run: composer phpstan
+
+      - name: Verify signed dist feed artifact
+        working-directory: threat-feed
+        run: |
+          php bin/verify-feed.php \
+            --feed=dist/feed-v1.json \
+            --sig=dist/feed-v1.json.sig \
+            --public=dist/feed-v1.pub
+
+  magento-module:
+    name: Magento Module (PHP ${{ matrix.php }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['8.1', '8.4']
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup PHP ${{ matrix.php }}
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: curl, json, sodium, dom, simplexml, mbstring, intl, bcmath, soap, xsl
+          coverage: none
+
+      - name: Configure public Mage-OS mirror for Magento Framework resolution
+        working-directory: magento-module
+        run: |
+          composer config repositories.mage-os composer https://mirror.mage-os.org/
+          composer install --no-interaction --prefer-dist --no-progress
+
+      - name: Run PHPUnit (magento-module)
+        working-directory: magento-module
+        run: composer test
+
+      - name: Run PHPStan (magento-module)
+        working-directory: magento-module
+        run: composer phpstan
+
+      - name: Validate PHP syntax across Adminhtml controllers, blocks, view models, and templates
+        working-directory: magento-module
+        run: |
+          find Block Controller ViewModel view/adminhtml/templates -type f \( -name '*.php' -o -name '*.phtml' \) -print0 \
+            | xargs -0 -n1 php -l
