@@ -25,12 +25,12 @@ docker compose exec -T opensearch curl -sf http://localhost:9200/_cluster/health
 docker compose exec -T valkey valkey-cli ping
 
 echo "==> 4. Storefront HTTP Check"
-STOREFRONT_CODE="$(curl -s -o /dev/null -w "%{http_code}" "http://127.0.0.1:${MAGENTO_PORT}/")"
+STOREFRONT_CODE="$(curl -sL -o /dev/null -w "%{http_code}" "http://localhost:${MAGENTO_PORT}/")"
 echo "Storefront HTTP status: ${STOREFRONT_CODE}"
 test "${STOREFRONT_CODE}" = "200"
 
 echo "==> 5. Admin Login Page HTTP Check"
-ADMIN_CODE="$(curl -sL -o /dev/null -w "%{http_code}" "http://127.0.0.1:${MAGENTO_PORT}/${BACKEND_FRONTNAME}")"
+ADMIN_CODE="$(curl -sL -o /dev/null -w "%{http_code}" "http://localhost:${MAGENTO_PORT}/${BACKEND_FRONTNAME}")"
 echo "Admin HTTP status: ${ADMIN_CODE}"
 test "${ADMIN_CODE}" = "200"
 
