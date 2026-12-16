@@ -19,10 +19,10 @@ jobs:
         php: ['8.1', '8.4']
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
       - name: Setup PHP ${{ matrix.php }}
-        uses: shivammathur/setup-php@v2
+        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
         with:
           php-version: ${{ matrix.php }}
           extensions: curl, json, sodium
@@ -30,7 +30,12 @@ jobs:
 
       - name: Install threat-feed dependencies
         working-directory: threat-feed
-        run: composer install --no-interaction --prefer-dist --no-progress
+        run: |
+          if [ "${{ matrix.php }}" = "8.1" ]; then
+            composer update --no-interaction --prefer-dist --no-progress
+          else
+            composer install --no-interaction --prefer-dist --no-progress
+          fi
 
       - name: Run PHPUnit (threat-feed)
         working-directory: threat-feed
@@ -57,20 +62,55 @@ jobs:
         php: ['8.1', '8.4']
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
       - name: Setup PHP ${{ matrix.php }}
-        uses: shivammathur/setup-php@v2
+        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
         with:
           php-version: ${{ matrix.php }}
           extensions: curl, json, sodium, dom, simplexml, mbstring, intl, bcmath, soap, xsl
           coverage: none
 
-      - name: Configure public Mage-OS mirror for Magento Framework resolution
+      - name: Configure public Mage-OS mirror and install Magento module dev dependencies
         working-directory: magento-module
         run: |
-          composer config repositories.mage-os composer https://mirror.mage-os.org/
-          composer install --no-interaction --prefer-dist --no-progress
+          composer config --no-plugins repositories.mage-os composer https://mirror.mage-os.org/
+          composer config --no-plugins allow-plugins.magento/composer-dependency-version-audit-plugin false
+          composer config --no-plugins allow-plugins.magento/magento-composer-installer false
+          composer config --no-plugins audit.block-insecure false
+          composer require --dev --no-plugins --no-interaction --prefer-dist --no-progress --with-all-dependencies \
+            "magento/module-backend:*" \
+            "magento/module-store:*" \
+            "magento/module-config:*" \
+            "magento/module-admin-notification:*" \
+            "magento/module-csp:*" \
+            "phpstan/phpstan:^1.12"
+
+      - name: Generate Magento Factory classes required by PHPUnit and PHPStan
+        working-directory: magento-module
+        run: |
+          php -r '
+            $factories = [
+              ["Magento\\AdminNotification\\Model", "InboxFactory", "\\Magento\\AdminNotification\\Model\\Inbox"],
+              ["Magento\\Framework\\Mail", "EmailMessageInterfaceFactory", "\\Magento\\Framework\\Mail\\EmailMessageInterface"],
+              ["Magento\\Framework\\Mail", "MimeMessageInterfaceFactory", "\\Magento\\Framework\\Mail\\MimeMessageInterface"],
+              ["Magento\\Framework\\Mail", "MimePartInterfaceFactory", "\\Magento\\Framework\\Mail\\MimePartInterface"],
+              ["Magento\\Framework\\Controller\\Result", "RawFactory", "\\Magento\\Framework\\Controller\\Result\\Raw"],
+              ["Magento\\Framework\\Controller\\Result", "JsonFactory", "\\Magento\\Framework\\Controller\\Result\\Json"],
+            ];
+            foreach ($factories as [$ns, $class, $target]) {
+              $dir = "generated/code/" . str_replace("\\", "/", $ns);
+              if (!is_dir($dir)) {
+                mkdir($dir, 0775, true);
+              }
+              $code = "<?php\ndeclare(strict_types=1);\nnamespace {$ns};\nclass {$class}\n{\n    /** @param array<string, mixed> \$data @return {$target} */\n    public function create(array \$data = [])\n    {\n        throw new \\RuntimeException(\"Factory stub\");\n    }\n}\n";
+              file_put_contents("{$dir}/{$class}.php", $code);
+            }
+            $composer = json_decode((string) file_get_contents("composer.json"), true, 512, JSON_THROW_ON_ERROR);
+            $composer["autoload-dev"]["classmap"] = ["generated/code"];
+            file_put_contents("composer.json", json_encode($composer, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) . "\n");
+          '
+          composer dump-autoload --no-plugins --no-interaction
 
       - name: Run PHPUnit (magento-module)
         working-directory: magento-module

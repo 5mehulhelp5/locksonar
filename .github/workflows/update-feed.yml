@@ -18,10 +18,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
       - name: Setup PHP 8.4
-        uses: shivammathur/setup-php@v2
+        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
         with:
           php-version: '8.4'
           extensions: curl, json, sodium
@@ -41,11 +41,14 @@ jobs:
             --previous=/tmp/feed-v1.previous.json
 
       - name: Sign feed with Ed25519 secret key
-        if: ${{ secrets.LOCKSONAR_FEED_PRIVATE_KEY != '' }}
         working-directory: threat-feed
         env:
           LOCKSONAR_FEED_PRIVATE_KEY: ${{ secrets.LOCKSONAR_FEED_PRIVATE_KEY }}
         run: |
+          if [ -z "$LOCKSONAR_FEED_PRIVATE_KEY" ]; then
+            echo "LOCKSONAR_FEED_PRIVATE_KEY secret is not configured. Skipping signature publication." >&2
+            exit 1
+          fi
           TMP_KEY="$(mktemp)"
           trap 'rm -f "$TMP_KEY" /tmp/feed-v1.previous.json' EXIT
           chmod 600 "$TMP_KEY"
@@ -55,12 +58,6 @@ jobs:
             --key="$TMP_KEY" \
             --out=dist/feed-v1.json.sig \
             --previous=/tmp/feed-v1.previous.json
-
-      - name: Fail if Ed25519 signing secret is missing
-        if: ${{ secrets.LOCKSONAR_FEED_PRIVATE_KEY == '' }}
-        run: |
-          echo "LOCKSONAR_FEED_PRIVATE_KEY secret is not configured. Skipping signature publication." >&2
-          exit 1
 
       - name: Cryptographically verify signed feed and schema
         working-directory: threat-feed
