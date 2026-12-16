@@ -11,7 +11,8 @@ use RuntimeException;
 final class CurlHttpClient implements HttpClientInterface
 {
     private const MAX_TIMEOUT_SECONDS = 10;
-    private const DEFAULT_USER_AGENT = 'LockSonar-ThreatFeed/1.0 (+https://locksonar.kadvora.dev)';
+    private const MAX_RESPONSE_BYTES = 20971520; // 20 MB
+    private const DEFAULT_USER_AGENT = 'LockSonar-ThreatFeed/1.0 (+https://github.com/kadvora/locksonar)';
 
     private int $timeoutSeconds;
     private int $connectTimeoutSeconds;
@@ -65,30 +66,58 @@ final class CurlHttpClient implements HttpClientInterface
      */
     private function request(string $method, string $url, ?string $body, array $headers): string
     {
-        if (!str_starts_with($url, 'https://')) {
-            throw new InvalidArgumentException(sprintf('Refusing non-HTTPS URL: %s', $url));
+        $trimmedUrl = trim($url);
+        if (!str_starts_with($trimmedUrl, 'https://')) {
+            throw new InvalidArgumentException(sprintf('Refusing non-HTTPS URL: %s', $trimmedUrl));
         }
 
-        $handle = curl_init($url);
+        $handle = curl_init($trimmedUrl);
         if ($handle === false) {
-            throw new RuntimeException(sprintf('Failed to initialize cURL handle for %s', $url));
+            throw new RuntimeException(sprintf('Failed to initialize cURL handle for %s', $trimmedUrl));
         }
 
         $formattedHeaders = [];
         foreach ($headers as $name => $value) {
-            $formattedHeaders[] = sprintf('%s: %s', $name, $value);
+            $cleanName = trim(str_replace(["\r", "\n"], '', $name));
+            $cleanValue = trim(str_replace(["\r", "\n"], '', $value));
+            if ($cleanName !== '') {
+                $formattedHeaders[] = sprintf('%s: %s', $cleanName, $cleanValue);
+            }
         }
 
+        $responseBody = '';
+        $sizeLimitExceeded = false;
+        $maxBytes = self::MAX_RESPONSE_BYTES;
+
         $options = [
-            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_RETURNTRANSFER => false,
             CURLOPT_TIMEOUT => $this->timeoutSeconds,
             CURLOPT_CONNECTTIMEOUT => $this->connectTimeoutSeconds,
             CURLOPT_SSL_VERIFYPEER => true,
             CURLOPT_SSL_VERIFYHOST => 2,
             CURLOPT_FOLLOWLOCATION => false,
+            CURLOPT_MAXREDIRS => 0,
             CURLOPT_USERAGENT => self::DEFAULT_USER_AGENT,
             CURLOPT_HTTPHEADER => $formattedHeaders,
+            CURLOPT_WRITEFUNCTION => static function (
+                mixed $ch,
+                string $chunk
+            ) use (&$responseBody, &$sizeLimitExceeded, $maxBytes): int {
+                $chunkLen = strlen($chunk);
+                if (strlen($responseBody) + $chunkLen > $maxBytes) {
+                    $sizeLimitExceeded = true;
+                    return 0;
+                }
+                $responseBody .= $chunk;
+                return $chunkLen;
+            },
         ];
+
+        if (defined('CURLOPT_PROTOCOLS_STR')) {
+            $options[CURLOPT_PROTOCOLS_STR] = 'https';
+        } elseif (defined('CURLOPT_PROTOCOLS')) {
+            $options[CURLOPT_PROTOCOLS] = CURLPROTO_HTTPS;
+        }
 
         if ($method === 'POST') {
             $options[CURLOPT_POST] = true;
@@ -97,18 +126,26 @@ final class CurlHttpClient implements HttpClientInterface
 
         curl_setopt_array($handle, $options);
 
-        $response = curl_exec($handle);
-        if (!is_string($response)) {
-            $error = curl_error($handle);
-            $errno = curl_errno($handle);
-            throw new RuntimeException(sprintf('HTTPS %s request to %s failed (cURL #%d): %s', $method, $url, $errno, $error));
-        }
-
+        $executed = curl_exec($handle);
+        $error = curl_error($handle);
+        $errno = curl_errno($handle);
         $statusCode = (int) curl_getinfo($handle, CURLINFO_RESPONSE_CODE);
-        if ($statusCode < 200 || $statusCode >= 300) {
-            throw new RuntimeException(sprintf('HTTPS %s request to %s returned HTTP %d.', $method, $url, $statusCode));
+        unset($handle);
+
+        if ($sizeLimitExceeded) {
+            throw new RuntimeException(
+                sprintf('HTTPS %s response from %s exceeded %d bytes.', $method, $trimmedUrl, self::MAX_RESPONSE_BYTES)
+            );
         }
 
-        return $response;
+        if ($executed === false || $error !== '') {
+            throw new RuntimeException(sprintf('HTTPS %s request to %s failed (cURL #%d): %s', $method, $trimmedUrl, $errno, $error));
+        }
+
+        if ($statusCode < 200 || $statusCode >= 300) {
+            throw new RuntimeException(sprintf('HTTPS %s request to %s returned HTTP %d.', $method, $trimmedUrl, $statusCode));
+        }
+
+        return $responseBody;
     }
 }

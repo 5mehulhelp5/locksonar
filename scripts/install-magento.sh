@@ -104,6 +104,9 @@ docker compose exec -T php bash -lc "
   php /var/www/html/bin/magento config:set web/secure/use_in_adminhtml 0
   php /var/www/html/bin/magento config:set admin/security/session_lifetime 86400
   php /var/www/html/bin/magento config:set admin/security/admin_account_sharing 1
+  php /var/www/html/bin/magento config:set locksonar/feed/feed_url http://feed/feed-v1.json
+  php /var/www/html/bin/magento config:set locksonar/feed/signature_url http://feed/feed-v1.json.sig
+  php /var/www/html/bin/magento config:set locksonar/feed/allow_private_network 1
   php /var/www/html/bin/magento deploy:mode:set developer
   php /var/www/html/bin/magento indexer:reindex
   php /var/www/html/bin/magento cache:flush
