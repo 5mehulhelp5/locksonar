@@ -5,8 +5,7 @@ on:
     - cron: '0 */6 * * *'
   workflow_dispatch:
 
-permissions:
-  contents: write
+permissions: {}
 
 concurrency:
   group: locksonar-update-feed
@@ -16,6 +15,9 @@ jobs:
   update-feed:
     name: Collect, Validate, Sign & Verify Feed
     runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
     steps:
       - name: Checkout repository
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4

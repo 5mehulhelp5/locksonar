@@ -5,7 +5,7 @@
 *.pem
 *.key
 *.sig.tmp
-threat-feed/keys/private.key
+threat-feed/keys/
 auth.json
 
 # Magento live testbed (managed via scripts/install-magento.sh)
