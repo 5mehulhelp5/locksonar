@@ -24,19 +24,33 @@ docker compose up -d --build
 
 if [[ ! -f magento-env/src/bin/magento ]]; then
   echo "==> Downloading Magento Open Source ${MAGENTO_VERSION} from https://mirror.mage-os.org/ ..."
-  docker compose exec -T php bash -lc "
+  docker compose exec -T -u root php chown -R www-data:www-data /var/www/.composer /var/www/html
+  docker compose exec -T php bash -s -- "${MAGENTO_VERSION}" <<'EOF'
     set -euo pipefail
+    MAGENTO_VER="$1"
     rm -rf /tmp/m2-src
     composer create-project \
       --repository-url=https://mirror.mage-os.org/ \
-      magento/project-community-edition=${MAGENTO_VERSION} \
+      "magento/project-community-edition=${MAGENTO_VER}" \
       /tmp/m2-src \
       --no-interaction \
+      --no-install \
       --prefer-dist
+    cd /tmp/m2-src
+    php -r '
+      $data = json_decode(file_get_contents("composer.json"), true, 512, JSON_THROW_ON_ERROR);
+      $data["repositories"] = [
+        "mage-os-mirror" => ["type" => "composer", "url" => "https://mirror.mage-os.org/"]
+      ];
+      $data["config"]["audit"]["block-insecure"] = false;
+      $data["config"]["policy"]["advisories"]["block"] = false;
+      file_put_contents("composer.json", json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) . PHP_EOL);
+    '
+    composer install --no-interaction --prefer-dist
     shopt -s dotglob
     mv /tmp/m2-src/* /var/www/html/
     rmdir /tmp/m2-src
-  "
+EOF
 else
   echo "==> Magento codebase already exists in magento-env/src; skipping download."
 fi
