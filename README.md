@@ -8,11 +8,14 @@
 
 Passive, strictly read-only security monitoring, patch verification, and PCI-DSS 4.0 posture checks for **Magento Open Source**, **Mage-OS**, and **Adobe Commerce**.
 
+[![Live Interactive Demo](https://img.shields.io/badge/Live%20Demo-Interactive%20Sandbox-0284C7?logo=githubpages&logoColor=white)](https://kadvora.github.io/locksonar/)
 [![CI](https://github.com/kadvora/locksonar/actions/workflows/ci-tests.yml/badge.svg)](https://github.com/kadvora/locksonar/actions/workflows/ci-tests.yml)
 [![PHP 8.1–8.5](https://img.shields.io/badge/PHP-8.1%E2%80%938.5-777BB4?logo=php&logoColor=white)](magento-module/composer.json)
 [![Magento 2.4.6–2.4.9+](https://img.shields.io/badge/Magento%20%2F%20Mage--OS-2.4.6%E2%80%932.4.9%2B-EE672F)](magento-module/composer.json)
 [![Strictly Read-Only](https://img.shields.io/badge/Mode-Strictly%20Read--Only-0F766E)](#safety-guarantees)
 [![License: MIT](https://img.shields.io/badge/License-MIT-1E293B)](LICENSE)
+
+[**Launch Live Interactive Demo →**](https://kadvora.github.io/locksonar/)
 
 </div>
 
@@ -68,8 +71,9 @@ docker compose exec -T php php /var/www/html/bin/magento locksonar:status --form
 
 - `magento-module/` — `Kadvora_LockSonar` Magento 2 module (`kadvora/module-locksonar`).
 - `threat-feed/` — Multi-source advisory collector, schema validator, and Ed25519 signer.
+- `demo/` — Zero-backend interactive browser demo deployed to [GitHub Pages](https://kadvora.github.io/locksonar/).
 - `docker/` & `scripts/` — Local PHP 8.4, Nginx, MariaDB, OpenSearch, Valkey, and Mailpit stack.
-- `.github/workflows/` — Automated PHP 8.1 / 8.4 CI matrix and scheduled signed feed pipeline.
+- `.github/workflows/` — Automated PHP 8.1 / 8.4 CI matrix, scheduled signed feed pipeline, and GitHub Pages demo deployment.
 
 ```bash
 docker compose exec -T php composer --working-dir=/var/www/locksonar/magento-module test

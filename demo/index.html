@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none';">
+    <title>LockSonar Interactive Demo — Passive Security &amp; PCI-DSS 4.0 Monitor for Magento</title>
+    <meta name="description" content="Explore LockSonar in action: passive, strictly read-only vulnerability monitoring, isolated patch verification, PCI-DSS 4.0 posture checks, and multi-channel alerts for Magento Open Source, Mage-OS, and Adobe Commerce.">
+    <link rel="canonical" href="https://kadvora.github.io/locksonar/">
+    <link rel="icon" type="image/svg+xml" href="assets/locksonar-icon.svg">
+
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="LockSonar — Interactive Security Monitor Demo for Magento &amp; Mage-OS">
+    <meta property="og:description" content="Inspect live vulnerability findings, Ed25519-verified threat intelligence, PCI-DSS 4.0 checks, printable executive reports, and Telegram/Email/Webhook alerts in a safe read-only sandbox.">
+    <meta property="og:url" content="https://kadvora.github.io/locksonar/">
+    <meta property="og:image" content="https://kadvora.github.io/locksonar/assets/social-preview.png">
+    <meta property="og:image:width" content="1280">
+    <meta property="og:image:height" content="640">
+
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="LockSonar — Interactive Security Monitor Demo">
+    <meta name="twitter:description" content="Passive, strictly read-only vulnerability monitoring and PCI-DSS 4.0 posture checks for Magento 2, Mage-OS, and Adobe Commerce.">
+    <meta name="twitter:image" content="https://kadvora.github.io/locksonar/assets/social-preview.png">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+    <a class="ls-skip-link" href="#main-workspace">Skip to main workspace</a>
+
+    <!-- Compact Interactive Demo Context Bar -->
+    <div class="demo-bar" role="region" aria-label="Interactive demo controls">
+        <div class="demo-bar-inner">
+            <div class="demo-bar-meta">
+                <span class="demo-pill">INTERACTIVE DEMO</span>
+                <span class="demo-bar-text">Client-side read-only snapshot built from real LockSonar scan data.</span>
+            </div>
+            <div class="demo-bar-controls">
+                <div class="demo-scenario-switch" role="group" aria-label="Store security scenario">
+                    <button type="button"
+                            class="demo-scenario-btn is-active"
+                            data-role="scenario-btn"
+                            data-scenario="exposed"
+                            aria-pressed="true">
+                        <span class="demo-dot demo-dot-fail" aria-hidden="true"></span>
+                        <span>Exposed Store (2.4.9)</span>
+                    </button>
+                    <button type="button"
+                            class="demo-scenario-btn"
+                            data-role="scenario-btn"
+                            data-scenario="hardened"
+                            aria-pressed="false">
+                        <span class="demo-dot demo-dot-pass" aria-hidden="true"></span>
+                        <span>Hardened Store (Protected)</span>
+                    </button>
+                </div>
+                <a class="demo-repo-link"
+                   href="https://github.com/kadvora/locksonar"
+                   target="_blank"
+                   rel="noopener noreferrer">
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                        <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/>
+                    </svg>
+                    <span>View on GitHub</span>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="demo-shell">
+        <div class="locksonar-dashboard" id="locksonar-app">
+            <!-- LockSonar Primary Topbar -->
+            <header class="ls-topbar">
+                <div class="ls-topbar-brand">
+                    <svg class="ls-brand-mark"
+                         xmlns="http://www.w3.org/2000/svg"
+                         viewBox="0 0 64 64"
+                         width="40"
+                         height="40"
+                         fill="none"
+                         aria-hidden="true">
+                        <path d="M 12.5 30 V 20.5 A 8.5 8.5 0 0 1 29.5 20.5 V 30" stroke="#F8FAFC" stroke-width="4.8" stroke-linecap="round" />
+                        <path fill-rule="evenodd" d="M 12 29.5 H 30 A 7 7 0 0 1 37 36.5 V 49.5 A 7 7 0 0 1 30 56.5 H 12 A 7 7 0 0 1 5 49.5 V 36.5 A 7 7 0 0 1 12 29.5 Z M 23 47.0 A 5.8 5.8 0 1 0 19 47.0 V 48.6 A 2 2 0 0 0 23 48.6 Z" fill="#F8FAFC" />
+                        <circle cx="21" cy="41.5" r="3" fill="#14B8A6" />
+                        <path d="M 38.2 18.7 A 28.5 28.5 0 0 1 49.5 41.0" stroke="#14B8A6" stroke-width="4.4" stroke-linecap="round" />
+                        <path d="M 38.9 9.1 A 37 37 0 0 1 57.9 44.1" stroke="#38BDF8" stroke-width="4.4" stroke-linecap="round" />
+                    </svg>
+                    <div class="ls-topbar-title">
+                        <div class="ls-brand-row">
+                            <h1 class="ls-brand-heading">LockSonar Security Monitor</h1>
+                            <span class="ls-chip ls-chip-readonly">PASSIVE READ-ONLY</span>
+                            <span class="ls-chip ls-chip-neutral" data-role="store-label">Acme Commerce Store</span>
+                        </div>
+                        <p class="ls-topbar-sub" data-role="ls-last-snapshot">Loading passive security snapshot...</p>
+                    </div>
+                </div>
+                <nav class="ls-workspace-tabs" role="tablist" aria-label="LockSonar views">
+                    <button type="button"
+                            class="ls-tab-btn is-active"
+                            role="tab"
+                            id="tab-dashboard"
+                            aria-selected="true"
+                            aria-controls="panel-dashboard"
+                            data-role="workspace-tab"
+                            data-tab="dashboard">
+                        Dashboard
+                    </button>
+                    <button type="button"
+                            class="ls-tab-btn"
+                            role="tab"
+                            id="tab-executive"
+                            aria-selected="false"
+                            aria-controls="panel-executive"
+                            data-role="workspace-tab"
+                            data-tab="executive">
+                        Executive Report
+                    </button>
+                    <button type="button"
+                            class="ls-tab-btn"
+                            role="tab"
+                            id="tab-alerts"
+                            aria-selected="false"
+                            aria-controls="panel-alerts"
+                            data-role="workspace-tab"
+                            data-tab="alerts">
+                        Alert Previews
+                    </button>
+                </nav>
+            </header>
+
+            <!-- Floating Toast Notification -->
+            <div class="ls-toast-viewport" aria-live="polite" aria-atomic="true">
+                <div class="ls-toast" data-role="ls-toast" role="status" hidden>
+                    <div class="ls-toast-accent" aria-hidden="true"></div>
+                    <div class="ls-toast-content">
+                        <strong class="ls-toast-title" data-role="ls-toast-title"></strong>
+                        <span class="ls-toast-detail" data-role="ls-toast-detail"></span>
+                    </div>
+                    <button type="button"
+                            class="ls-toast-close"
+                            data-role="ls-toast-close"
+                            aria-label="Dismiss notification">&times;</button>
+                    <div class="ls-toast-progress" data-role="ls-toast-progress" aria-hidden="true"></div>
+                </div>
+            </div>
+
+            <main id="main-workspace">
+                <!-- Loading / Error Fallback -->
+                <div class="ls-panel ls-load-state" data-role="load-state">
+                    <p>Loading LockSonar threat snapshot and signed feed proof...</p>
+                </div>
+
+                <!-- TAB 1: SECURITY DASHBOARD -->
+                <div id="panel-dashboard"
+                     class="ls-dashboard-content"
+                     role="tabpanel"
+                     aria-labelledby="tab-dashboard"
+                     data-role="tab-panel"
+                     data-panel="dashboard"
+                     hidden>
+
+                    <!-- KPI Grid -->
+                    <section class="ls-kpi-grid" aria-label="Security overview metrics">
+                        <article class="ls-kpi-card" data-role="kpi-global-card">
+                            <div class="ls-kpi-head">
+                                <span class="ls-kpi-label">Global Security State</span>
+                                <span class="ls-badge" data-role="kpi-overall-badge">—</span>
+                            </div>
+                            <div class="ls-kpi-metric">
+                                <span class="ls-kpi-number" data-role="kpi-active-count">0</span>
+                                <span class="ls-kpi-unit">Active Exposure(s)</span>
+                            </div>
+                            <div class="ls-kpi-meta" data-role="kpi-global-meta"></div>
+                        </article>
+
+                        <article class="ls-kpi-card">
+                            <div class="ls-kpi-head">
+                                <span class="ls-kpi-label">Detected Environment</span>
+                                <span class="ls-badge ls-badge-info" data-role="kpi-php-badge">PHP</span>
+                            </div>
+                            <div class="ls-kpi-title" data-role="kpi-env-title">—</div>
+                            <div class="ls-kpi-meta" data-role="kpi-env-meta"></div>
+                        </article>
+
+                        <article class="ls-kpi-card">
+                            <div class="ls-kpi-head">
+                                <span class="ls-kpi-label">Feed &amp; Ed25519 Proof</span>
+                                <div class="ls-badge-group">
+                                    <span class="ls-badge ls-badge-pass" data-role="kpi-sig-badge">VALID</span>
+                                    <span class="ls-badge ls-badge-info" data-role="kpi-fresh-badge">FRESH</span>
+                                </div>
+                            </div>
+                            <div class="ls-kpi-title" data-role="kpi-feed-title">—</div>
+                            <div class="ls-kpi-meta" data-role="kpi-feed-meta"></div>
+                        </article>
+
+                        <article class="ls-kpi-card ls-kpi-actions-card">
+                            <div class="ls-kpi-head">
+                                <span class="ls-kpi-label">Posture &amp; On-Demand Scan</span>
+                                <span class="ls-badge" data-role="kpi-pci-badge">PCI 0/6</span>
+                            </div>
+                            <div class="ls-kpi-metric">
+                                <span class="ls-kpi-number" data-role="kpi-pci-count">0 / 6</span>
+                                <span class="ls-kpi-unit" data-role="kpi-pci-unit">controls</span>
+                            </div>
+                            <div class="ls-quick-action-buttons">
+                                <button type="button"
+                                        class="ls-btn ls-btn-primary ls-btn-block"
+                                        data-role="ls-run-scan">
+                                    <span class="ls-btn-spinner" aria-hidden="true"></span>
+                                    <span data-role="ls-btn-label">Run Scan Now</span>
+                                </button>
+                            </div>
+                        </article>
+                    </section>
+
+                    <!-- 1-Click Export Bar -->
+                    <section class="ls-export-bar" aria-label="One-click report exports">
+                        <div class="ls-export-label">
+                            <strong>1-Click Evidence &amp; Engineering Export</strong>
+                            <span>Deployment-agnostic briefs ready for Jira, GitLab, GitHub, or client audits.</span>
+                        </div>
+                        <div class="ls-export-actions">
+                            <button type="button"
+                                    class="ls-btn ls-btn-secondary"
+                                    data-role="ls-copy-brief-md">
+                                Copy Technical Brief (Markdown)
+                            </button>
+                            <button type="button"
+                                    class="ls-btn ls-btn-secondary"
+                                    data-role="ls-copy-brief-json">
+                                Copy Technical Brief (JSON)
+                            </button>
+                            <button type="button"
+                                    class="ls-btn ls-btn-slate"
+                                    data-role="ls-open-executive">
+                                Open Printable Executive &amp; PCI-DSS Report
+                            </button>
+                        </div>
+                    </section>
+
+                    <!-- Prioritized Vulnerabilities & Isolated Patches -->
+                    <section class="ls-panel" aria-labelledby="findings-heading">
+                        <div class="ls-panel-header">
+                            <div>
+                                <h2 id="findings-heading">Prioritized Vulnerabilities &amp; Isolated Patches</h2>
+                                <p>Sorted by real risk priority by default (active exposure, active exploitation, severity, and CVSS). Click any column header to re-sort, including chronological patch order.</p>
+                            </div>
+                            <span class="ls-count-pill" data-role="ls-findings-count">0 findings</span>
+                        </div>
+
+                        <div class="ls-protected-box" data-role="protected-empty-box" hidden>
+                            <strong>No Active Vulnerability Exposures Detected</strong>
+                            <p>All tracked core advisories, isolated security patches, and third-party extension advisories match a protected state for this snapshot.</p>
+                        </div>
+
+                        <div data-role="findings-table-section">
+                            <div class="ls-table-toolbar" role="toolbar" aria-label="Filter and search findings">
+                                <div class="ls-filter-group" data-role="filter-group">
+                                    <button type="button" class="ls-filter-btn is-active" data-role="ls-filter" data-filter="all" aria-pressed="true">
+                                        <span>All</span>
+                                        <span class="ls-filter-count" data-count="all">0</span>
+                                    </button>
+                                    <button type="button" class="ls-filter-btn" data-role="ls-filter" data-filter="active" aria-pressed="false">
+                                        <span>Active Exposure</span>
+                                        <span class="ls-filter-count" data-count="active">0</span>
+                                    </button>
+                                    <button type="button" class="ls-filter-btn" data-role="ls-filter" data-filter="critical" aria-pressed="false">
+                                        <span>Critical / Exploited</span>
+                                        <span class="ls-filter-count" data-count="critical">0</span>
+                                    </button>
+                                    <button type="button" class="ls-filter-btn" data-role="ls-filter" data-filter="core" aria-pressed="false">
+                                        <span>Core Magento</span>
+                                        <span class="ls-filter-count" data-count="core">0</span>
+                                    </button>
+                                    <button type="button" class="ls-filter-btn" data-role="ls-filter" data-filter="third_party" aria-pressed="false">
+                                        <span>Third-Party</span>
+                                        <span class="ls-filter-count" data-count="third_party">0</span>
+                                    </button>
+                                    <button type="button" class="ls-filter-btn" data-role="ls-filter" data-filter="mitigated" aria-pressed="false">
+                                        <span>Mitigated</span>
+                                        <span class="ls-filter-count" data-count="mitigated">0</span>
+                                    </button>
+                                </div>
+                                <div class="ls-toolbar-controls">
+                                    <div class="ls-search-wrap">
+                                        <label class="ls-sr-only" for="ls-findings-search">Search findings by CVE, advisory, package, or title</label>
+                                        <input id="ls-findings-search"
+                                               type="search"
+                                               class="ls-search-input"
+                                               data-role="ls-search"
+                                               placeholder="Filter by CVE, APSB, package, title..."
+                                               autocomplete="off">
+                                        <button type="button"
+                                                class="ls-search-clear"
+                                                data-role="ls-search-clear"
+                                                aria-label="Clear search"
+                                                hidden>&times;</button>
+                                    </div>
+                                    <div class="ls-sort-indicator">
+                                        <span>Sorted by:</span>
+                                        <strong data-role="ls-sort-label">Risk Priority (Highest first)</strong>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="ls-table-wrap">
+                                <table class="ls-table">
+                                    <thead>
+                                        <tr>
+                                            <th scope="col" class="ls-col-order" aria-sort="none">
+                                                <button type="button"
+                                                        class="ls-sort-btn"
+                                                        data-role="ls-sort"
+                                                        data-sort-key="seq"
+                                                        data-sort-label="Patch Order"
+                                                        data-default-dir="asc">
+                                                    <span>Patch Order</span>
+                                                    <span class="ls-sort-arrows" aria-hidden="true"></span>
+                                                </button>
+                                            </th>
+                                            <th scope="col" class="ls-col-advisory" aria-sort="descending">
+                                                <button type="button"
+                                                        class="ls-sort-btn is-sorted is-desc"
+                                                        data-role="ls-sort"
+                                                        data-sort-key="priority"
+                                                        data-sort-label="Risk Priority"
+                                                        data-default-dir="desc">
+                                                    <span>Advisory &amp; Severity</span>
+                                                    <span class="ls-sort-arrows" aria-hidden="true"></span>
+                                                </button>
+                                            </th>
+                                            <th scope="col" class="ls-col-status" aria-sort="none">
+                                                <button type="button"
+                                                        class="ls-sort-btn"
+                                                        data-role="ls-sort"
+                                                        data-sort-key="status"
+                                                        data-sort-label="Status & Risk Signal"
+                                                        data-default-dir="asc">
+                                                    <span>Status &amp; Risk Signal</span>
+                                                    <span class="ls-sort-arrows" aria-hidden="true"></span>
+                                                </button>
+                                            </th>
+                                            <th scope="col" class="ls-col-exposure" aria-sort="none">
+                                                <button type="button"
+                                                        class="ls-sort-btn"
+                                                        data-role="ls-sort"
+                                                        data-sort-key="exposure"
+                                                        data-sort-label="Exposure Days"
+                                                        data-default-dir="desc">
+                                                    <span>Exposure Days</span>
+                                                    <span class="ls-sort-arrows" aria-hidden="true"></span>
+                                                </button>
+                                            </th>
+                                            <th scope="col" class="ls-col-mitigation">Layered Mitigation Checklist</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody data-role="ls-findings-tbody"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Defensive Posture & PCI-DSS 4.0 Checks -->
+                    <section class="ls-panel" aria-labelledby="posture-heading">
+                        <div class="ls-panel-header">
+                            <div>
+                                <h2 id="posture-heading">Defensive Posture &amp; PCI-DSS 4.0 Checks</h2>
+                                <p>Passive configuration and file-permission audits mapped to PCI-DSS 4.0 requirements. LockSonar never reads secret values from <code>app/etc/env.php</code>.</p>
+                            </div>
+                            <span class="ls-count-pill" data-role="posture-count-pill">0/6 passed</span>
+                        </div>
+                        <div class="ls-posture-grid" data-role="posture-grid"></div>
+                    </section>
+                </div>
+
+                <!-- TAB 2: PRINTABLE EXECUTIVE REPORT -->
+                <div id="panel-executive"
+                     class="ls-tab-panel"
+                     role="tabpanel"
+                     aria-labelledby="tab-executive"
+                     data-role="tab-panel"
+                     data-panel="executive"
+                     hidden>
+                    <section class="ls-panel">
+                        <div class="ls-panel-header">
+                            <div>
+                                <h2>Printable Executive &amp; PCI-DSS 4.0 Report</h2>
+                                <p>Exact print-ready HTML document rendered by <code>ExecutiveReportGenerator</code> for client briefings, compliance teams, and auditors.</p>
+                            </div>
+                            <div class="ls-panel-actions">
+                                <button type="button" class="ls-btn ls-btn-secondary" data-role="download-executive">
+                                    Download HTML
+                                </button>
+                                <button type="button" class="ls-btn ls-btn-primary" data-role="print-executive">
+                                    Print / Save as PDF
+                                </button>
+                            </div>
+                        </div>
+                        <div class="ls-report-frame-shell">
+                            <iframe class="ls-report-iframe"
+                                    data-role="executive-iframe"
+                                    title="LockSonar Printable Executive and PCI-DSS 4.0 Report"
+                                    sandbox="allow-same-origin allow-modals"></iframe>
+                        </div>
+                    </section>
+                </div>
+
+                <!-- TAB 3: MULTI-CHANNEL ALERT PREVIEWS -->
+                <div id="panel-alerts"
+                     class="ls-tab-panel"
+                     role="tabpanel"
+                     aria-labelledby="tab-alerts"
+                     data-role="tab-panel"
+                     data-panel="alerts"
+                     hidden>
+                    <section class="ls-panel">
+                        <div class="ls-panel-header">
+                            <div>
+                                <h2>Multi-Channel Alert Previews</h2>
+                                <p>Inspect the exact deduplicated, deployment-agnostic payloads LockSonar dispatches via Telegram, Email, and HMAC-SHA256 signed Webhooks.</p>
+                            </div>
+                            <div class="ls-alert-controls">
+                                <div class="ls-segmented" role="group" aria-label="Notification channel">
+                                    <button type="button" class="ls-seg-btn is-active" data-role="alert-channel-btn" data-channel="telegram" aria-pressed="true">Telegram Bot</button>
+                                    <button type="button" class="ls-seg-btn" data-role="alert-channel-btn" data-channel="email" aria-pressed="false">Email HTML</button>
+                                    <button type="button" class="ls-seg-btn" data-role="alert-channel-btn" data-channel="webhook" aria-pressed="false">Signed Webhook</button>
+                                </div>
+                                <div class="ls-segmented" role="group" aria-label="Recipient profile" data-role="profile-switch-group">
+                                    <button type="button" class="ls-seg-btn is-active" data-role="alert-profile-btn" data-profile="technical" aria-pressed="true">Technical</button>
+                                    <button type="button" class="ls-seg-btn" data-role="alert-profile-btn" data-profile="executive" aria-pressed="false">Executive</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Telegram Preview -->
+                        <div class="ls-alert-stage" data-role="alert-stage" data-stage="telegram">
+                            <div class="ls-telegram-canvas">
+                                <div class="ls-telegram-header">
+                                    <div class="ls-telegram-avatar" aria-hidden="true">
+                                        <img src="assets/locksonar-icon.svg" alt="" width="34" height="34">
+                                    </div>
+                                    <div class="ls-telegram-peer">
+                                        <strong>LockSonar Security Bot</strong>
+                                        <span>bot · TLS verified · Bot API sendMessage (HTML)</span>
+                                    </div>
+                                </div>
+                                <div class="ls-telegram-chat-body">
+                                    <div class="ls-telegram-bubble">
+                                        <div class="ls-telegram-message" data-role="telegram-message"></div>
+                                        <div class="ls-telegram-time" data-role="telegram-time">20:10 UTC</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Email HTML Preview -->
+                        <div class="ls-alert-stage" data-role="alert-stage" data-stage="email" hidden>
+                            <div class="ls-email-chrome">
+                                <div class="ls-email-meta-row">
+                                    <span class="ls-email-meta-key">From</span>
+                                    <span>LockSonar Security Monitor &lt;security@acme-commerce.example&gt;</span>
+                                </div>
+                                <div class="ls-email-meta-row">
+                                    <span class="ls-email-meta-key">To</span>
+                                    <span>secops-team@acme-commerce.example</span>
+                                </div>
+                                <div class="ls-email-meta-row">
+                                    <span class="ls-email-meta-key">Subject</span>
+                                    <strong data-role="email-subject">—</strong>
+                                </div>
+                            </div>
+                            <div class="ls-email-frame-shell">
+                                <iframe class="ls-email-iframe"
+                                        data-role="email-iframe"
+                                        title="LockSonar Email Alert Preview"
+                                        sandbox=""></iframe>
+                            </div>
+                        </div>
+
+                        <!-- Signed Webhook / Cloud Relay Preview -->
+                        <div class="ls-alert-stage" data-role="alert-stage" data-stage="webhook" hidden>
+                            <div class="ls-webhook-stage">
+                                <div class="ls-webhook-bar">
+                                    <div class="ls-webhook-endpoint">
+                                        <span class="ls-method-pill">POST</span>
+                                        <code class="ls-mono">https://hooks.acme-commerce.example/locksonar/events</code>
+                                    </div>
+                                    <button type="button" class="ls-btn ls-btn-secondary" data-role="copy-webhook-json">
+                                        Copy JSON Payload
+                                    </button>
+                                </div>
+                                <div class="ls-webhook-grid">
+                                    <div class="ls-code-card">
+                                        <div class="ls-code-card-head">
+                                            <strong>HTTP Request Headers</strong>
+                                            <span>HMAC-SHA256 signed body</span>
+                                        </div>
+                                        <pre class="ls-code-block" data-role="webhook-headers"></pre>
+                                    </div>
+                                    <div class="ls-code-card">
+                                        <div class="ls-code-card-head">
+                                            <strong>Versioned JSON Payload</strong>
+                                            <span>schema_version: 1.0</span>
+                                        </div>
+                                        <pre class="ls-code-block" data-role="webhook-payload"></pre>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+            </main>
+
+            <footer class="demo-footer">
+                <div class="demo-footer-left">
+                    <strong>LockSonar</strong> · Strictly read-only security monitor for Magento Open Source, Mage-OS, and Adobe Commerce.
+                </div>
+                <div class="demo-footer-links">
+                    <a href="https://github.com/kadvora/locksonar" target="_blank" rel="noopener noreferrer">Repository</a>
+                    <a href="https://github.com/kadvora/locksonar/blob/main/ARCHITECTURE.md" target="_blank" rel="noopener noreferrer">Architecture</a>
+                    <a href="https://github.com/kadvora/locksonar/blob/main/SECURITY.md" target="_blank" rel="noopener noreferrer">Security Policy</a>
+                    <a href="https://raw.githubusercontent.com/kadvora/locksonar/main/threat-feed/dist/feed-v1.json" target="_blank" rel="noopener noreferrer">Public Signed Feed</a>
+                </div>
+            </footer>
+        </div>
+    </div>
+
+    <script src="assets/app.js" defer></script>
+</body>
+</html>
