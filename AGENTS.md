@@ -1,28 +1,28 @@
 # LockSonar — AGENTS.md
 
-## Objetivo y Stack
-**LockSonar** (`Kadvora_LockSonar` / `kadvora/module-locksonar`) es una plataforma pasiva (`Read-Only`) de vigilancia de vulnerabilidades, parches aislados, extensiones de terceros y postura defensiva (PCI-DSS 4.0) para Magento Open Source, Mage-OS y Adobe Commerce (2.4.6–2.4.9+, PHP 8.1–8.5).
+## Purpose & Stack
+**LockSonar** (`Kadvora_LockSonar` / `kadvora/module-locksonar`) is a passive, strictly **Read-Only** vulnerability, isolated patch, third-party extension, and defensive posture (**PCI-DSS 4.0**) monitoring platform for Magento Open Source, Mage-OS, and Adobe Commerce (`2.4.6–2.4.9+`, `PHP 8.1–8.5`).
 
-- `magento-module/`: Módulo Magento (`Kadvora_LockSonar`, paquete `kadvora/module-locksonar`), montado vía Composer `path` repository sobre la instancia local de prueba.
-- `threat-feed/`: Recolector multi-fuente (OSV, Packagist, CISA KEV + `curated/`), validación JSON Schema Draft 2020-12, guardarraíl anti-regresión y firma Ed25519 (`ext-sodium`).
-- `magento-env/src/`: Instancia local de Magento Open Source 2.4.9 (ignorada en Git) gestionada por `docker-compose.yml` y `scripts/`.
+- `magento-module/`: Magento module (`Kadvora_LockSonar`, package `kadvora/module-locksonar`), mounted via a Composer `path` repository inside the local sandbox instance.
+- `threat-feed/`: Multi-source threat intelligence collector (OSV, Packagist, CISA KEV + `curated/`), JSON Schema Draft 2020-12 validator, anti-regression guard, and Ed25519 signer (`ext-sodium`).
+- `magento-env/src/`: Local Magento Open Source 2.4.9 sandbox instance (gitignored), managed via `docker-compose.yml` and `scripts/`.
 
-## Comandos Reales
-- Levantar entorno: `./scripts/start.sh`
-- Instalar Magento 2.4.9 limpio: `./scripts/install-magento.sh`
-- Verificar Magento: `./scripts/verify-magento.sh`
-- Tests `threat-feed`: `docker compose exec -T php composer --working-dir=/var/www/locksonar/threat-feed test`
-- PHPStan `threat-feed`: `docker compose exec -T php composer --working-dir=/var/www/locksonar/threat-feed phpstan`
-- Tests `magento-module`: `docker compose exec -T php composer --working-dir=/var/www/locksonar/magento-module test`
-- PHPStan `magento-module`: `docker compose exec -T php composer --working-dir=/var/www/locksonar/magento-module phpstan`
-- Escaneo CLI Magento: `docker compose exec -T php php /var/www/html/bin/magento locksonar:scan`
-- Estado CLI Magento: `docker compose exec -T php php /var/www/html/bin/magento locksonar:status --format=json`
+## Core Commands
+- Start local stack: `./scripts/start.sh`
+- Provision clean Magento 2.4.9 sandbox: `./scripts/install-magento.sh`
+- Verify Magento environment: `./scripts/verify-magento.sh`
+- `threat-feed` tests: `docker compose exec -T php composer --working-dir=/var/www/locksonar/threat-feed test`
+- `threat-feed` PHPStan: `docker compose exec -T php composer --working-dir=/var/www/locksonar/threat-feed phpstan`
+- `magento-module` tests: `docker compose exec -T php composer --working-dir=/var/www/locksonar/magento-module test`
+- `magento-module` PHPStan: `docker compose exec -T php composer --working-dir=/var/www/locksonar/magento-module phpstan`
+- Run passive CLI scan: `docker compose exec -T php php /var/www/html/bin/magento locksonar:scan`
+- Inspect persisted CLI status: `docker compose exec -T php php /var/www/html/bin/magento locksonar:status --format=json`
 
-## Principios Innegociables y Scope OUT
-1. **Estrictamente Solo Lectura:** prohibido modificar archivos del proyecto fuera de `FlagManager` y `var/log/locksonar.log`.
-2. **Agnosticismo de Despliegue:** PROHIBIDO sugerir o mostrar comandos de parcheo/despliegue (`composer update`, `composer require`, `patch -p1`, `git apply`, `setup:upgrade`) en UI, alertas o informes.
-3. **Zero Frontend Impact:** prohibido añadir código, XML, rutas, plugins u observadores en `frontend`, `graphql`, `webapi_rest` o `webapi_soap`.
-4. **Cero secretos expuestos:** nunca leer/almacenar/loguear valores de `app/etc/env.php` (`crypt/key`, contraseñas, DSN); todos los secretos propios en `system.xml` usan `Magento\Config\Model\Config\Backend\Encrypted`.
-5. **Cero escaneo recursivo de disco:** `CodeFingerprintVerifier` solo lee rutas exactas de `file_fingerprints` con validación anti-path-traversal (`..` y symlinks fuera de raíz prohibidos).
-6. **Seguridad criptográfica:** verificar firma Ed25519 antes de `json_decode` de negocio y exigir `sequence_number` monótono creciente (anti-rollback).
-7. **Strict CSP y tipado:** `declare(strict_types=1);` en todos los `.php`, sin deprecaciones PHP 8.4/8.5 (`?Type $p = null`), cero `<script>` inline sin `SecureHtmlRenderer` o AMD `x-magento-init`, sin dependencias Composer pesadas en `magento-module`.
+## Non-Negotiable Principles & Scope OUT
+1. **Strictly Read-Only:** Never modify project files outside Magento `FlagManager` state and `var/log/locksonar.log`.
+2. **Deployment-Agnostic Output:** NEVER suggest or emit patching/deployment commands (`composer update`, `composer require`, `patch -p1`, `git apply`, `setup:upgrade`) in UI, alerts, or reports.
+3. **Zero Frontend Impact:** Never add code, layout XML, routes, plugins, or observers in `frontend`, `graphql`, `webapi_rest`, or `webapi_soap`.
+4. **Zero Secret Exposure:** Never read, store, or log values from `app/etc/env.php` (`crypt/key`, database passwords, DSNs); all LockSonar secrets in `system.xml` must use `Magento\Config\Model\Config\Backend\Encrypted`.
+5. **Zero Recursive Disk Scanning:** `CodeFingerprintVerifier` reads only exact paths declared in `file_fingerprints` with strict anti-path-traversal validation (`..` segments and symlink escapes outside root are rejected).
+6. **Cryptographic Security:** Verify Ed25519 signatures over raw bytes before business `json_decode` and enforce strictly monotonic `sequence_number` anti-rollback checks.
+7. **Strict CSP & Strong Typing:** Require `declare(strict_types=1);` in every `.php` file, zero PHP 8.4/8.5 deprecations (`?Type $p = null`), zero inline `<script>` tags without `SecureHtmlRenderer` or AMD `data-mage-init`, and minimal Composer dependencies in `magento-module`.
