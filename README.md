@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="docs/assets/locksonar-icon.svg" alt="LockSonar Icon" width="76" height="76" />
+
 # LockSonar
 
 **Know if your Magento store is exposed — before attackers do.**
@@ -79,5 +81,5 @@ For deep cryptographic and architectural details, see [ARCHITECTURE.md](ARCHITEC
 ---
 
 <div align="center">
-  Built by <strong>Kadvora</strong> · <a href="SECURITY.md">Security Policy</a> · <a href="ARCHITECTURE.md">Architecture</a> · <a href="LICENSE">MIT License</a>
+  Built by <strong>Kadvora</strong> · <a href="SECURITY.md">Security Policy</a> · <a href="ARCHITECTURE.md">Architecture</a> · <a href="docs/BRAND.md">Brand Assets</a> · <a href="LICENSE">MIT License</a>
 </div>
