@@ -4,8 +4,11 @@ declare(strict_types=1);
 
 namespace Kadvora\LockSonar\ThreatFeed\Collector;
 
+use DateTimeImmutable;
+use DateTimeZone;
 use JsonException;
 use RuntimeException;
+use Throwable;
 
 final class PackagistAdvisoryConnector
 {
@@ -142,6 +145,8 @@ final class PackagistAdvisoryConnector
             $normalizedId = 'LSN-PKSA-' . $safeId;
         }
 
+        $publishedAt = $this->normalizeReportedAt($entry['reportedAt'] ?? null);
+
         return [
             'id' => $normalizedId,
             'composer_package' => $packageName,
@@ -170,7 +175,40 @@ final class PackagistAdvisoryConnector
                 ],
             ],
             'reference_urls' => array_values($referenceUrls),
+            'published_at' => $publishedAt,
         ];
+    }
+
+    private function normalizeReportedAt(mixed $reportedAt): ?string
+    {
+        if (!is_string($reportedAt)) {
+            return null;
+        }
+
+        $trimmed = trim($reportedAt);
+        if ($trimmed === '') {
+            return null;
+        }
+
+        $utc = new DateTimeZone('UTC');
+
+        $parsed = DateTimeImmutable::createFromFormat('!Y-m-d H:i:s', $trimmed, $utc);
+        if ($parsed !== false && $parsed->format('Y-m-d H:i:s') === $trimmed) {
+            return $parsed->format('Y-m-d\TH:i:s\Z');
+        }
+
+        try {
+            $parsed = new DateTimeImmutable($trimmed, $utc);
+        } catch (Throwable) {
+            return null;
+        }
+
+        $year = (int) $parsed->format('Y');
+        if ($year < 1990 || $year > 2100) {
+            return null;
+        }
+
+        return $parsed->setTimezone($utc)->format('Y-m-d\TH:i:s\Z');
     }
 
     private function extractUpperBoundVersion(string $affectedVersions): ?string

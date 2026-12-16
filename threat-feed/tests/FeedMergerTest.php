@@ -238,4 +238,146 @@ final class FeedMergerTest extends TestCase
         self::assertSame('Curated CacheWarmer Advisory (Authoritative)', $thirdParty[0]['title']);
         self::assertTrue($thirdParty[0]['actively_exploited']);
     }
+
+    public function testCuratedOverrideBeatsPackagistWhileMergingCvesAndOsvEnrichesPackagist(): void
+    {
+        $curated = [
+            'branches' => [
+                '2.4.9' => [
+                    'latest_base_release' => '2.4.9',
+                    'support_status' => 'active',
+                    'eol_date' => '2029-04-30',
+                    'isolated_patch_chain' => [],
+                ],
+            ],
+            'advisories' => [],
+            'third_party_advisories' => [
+                [
+                    'id' => 'LSN-PKSA-f9j7-4qg7-xnh7',
+                    'composer_package' => 'predis/predis',
+                    'magento_module_name' => '',
+                    'cves' => [],
+                    'cwe' => 'CWE-93',
+                    'title' => 'Curated Predis 3.x CRLF Injection',
+                    'severity' => 'CRITICAL',
+                    'cvss_score' => 9.8,
+                    'actively_exploited' => false,
+                    'vulnerable_version_range' => '>=3.0.0-RC1,<=3.6.0',
+                    'fixed_version' => '3.6.1',
+                    'remediation_status' => 'UPGRADE_REQUIRED',
+                    'mitigations' => [
+                        ['layer' => 'application_config', 'description' => 'Prefer ext-redis and reject CR/LF sequences.'],
+                    ],
+                    'post_patch_hygiene' => ['required_if_exposed' => true, 'steps' => ['Inspect Redis logs.']],
+                    'reference_urls' => ['https://github.com/predis/predis/security/advisories/GHSA-v32q-pmmw-cf38'],
+                    'published_at' => '2026-09-17T20:44:11Z',
+                ],
+            ],
+        ];
+
+        $packagistAdvisories = [
+            // Imprecise upstream Packagist record for predis/predis that must NOT overwrite curated override
+            [
+                'id' => 'LSN-PKSA-f9j7-4qg7-xnh7',
+                'composer_package' => 'predis/predis',
+                'magento_module_name' => '',
+                'cves' => ['CVE-2026-99001'],
+                'title' => 'Imprecise Packagist Entry',
+                'severity' => 'CRITICAL',
+                'cvss_score' => 9.1,
+                'actively_exploited' => false,
+                'vulnerable_version_range' => '<=3.6.0',
+                'fixed_version' => null,
+                'remediation_status' => 'UPGRADE_REQUIRED',
+                'mitigations' => [
+                    ['layer' => 'waf', 'description' => 'Generic WAF advice.'],
+                ],
+                'post_patch_hygiene' => ['required_if_exposed' => true, 'steps' => ['Generic log step.']],
+                'reference_urls' => ['https://github.com/predis/predis/security/advisories/GHSA-v32q-pmmw-cf38'],
+                'published_at' => '2026-09-17T20:44:11Z',
+            ],
+            // Packagist entry missing real CVSS, fixed_version, additional CVE, and published_at
+            [
+                'id' => 'LSN-PKSA-symf-1111-2222',
+                'composer_package' => 'symfony/http-foundation',
+                'magento_module_name' => '',
+                'cves' => ['CVE-2026-55001'],
+                'title' => 'Symfony Cache Poisoning',
+                'severity' => 'HIGH',
+                'cvss_score' => 7.5,
+                'actively_exploited' => false,
+                'vulnerable_version_range' => '<=7.4.26',
+                'fixed_version' => null,
+                'remediation_status' => 'UPGRADE_REQUIRED',
+                'mitigations' => [
+                    ['layer' => 'waf', 'description' => 'Generic WAF advice.'],
+                ],
+                'post_patch_hygiene' => ['required_if_exposed' => false, 'steps' => ['Check logs.']],
+                'reference_urls' => ['https://github.com/symfony/symfony/security/advisories/GHSA-aaaa-bbbb-cccc'],
+                'published_at' => null,
+            ],
+        ];
+
+        $osvAdvisories = [
+            // OSV enriches Packagist symfony/http-foundation entry sharing GHSA + CVE
+            [
+                'id' => 'LSN-OSV-GHSA-aaaa-bbbb-cccc',
+                'composer_package' => 'symfony/http-foundation',
+                'magento_module_name' => '',
+                'cves' => ['CVE-2026-55001', 'CVE-2026-55002'],
+                'title' => 'OSV Symfony Cache Poisoning',
+                'severity' => 'HIGH',
+                'cvss_score' => 8.6,
+                'actively_exploited' => false,
+                'vulnerable_version_range' => '>=7.4.0,<7.4.27',
+                'fixed_version' => '7.4.27',
+                'remediation_status' => 'UPGRADE_REQUIRED',
+                'mitigations' => [],
+                'post_patch_hygiene' => ['required_if_exposed' => false, 'steps' => []],
+                'reference_urls' => ['https://github.com/symfony/symfony/security/advisories/GHSA-aaaa-bbbb-cccc'],
+                'published_at' => '2026-12-10T10:00:00Z',
+            ],
+        ];
+
+        $cisaKevCatalog = [
+            'CVE-2026-99001' => [
+                'cve_id' => 'CVE-2026-99001',
+                'date_added' => '2026-12-15',
+                'vendor_project' => 'Predis',
+                'product' => 'Predis',
+                'known_ransomware_campaign_use' => 'Unknown',
+            ],
+        ];
+
+        $fixedTime = new DateTimeImmutable('2026-12-16T02:00:00Z', new DateTimeZone('UTC'));
+        $merged = (new FeedMerger())->merge($curated, $osvAdvisories, $packagistAdvisories, $cisaKevCatalog, 2026121607, $fixedTime);
+
+        self::assertSame([], (new FeedValidator())->validate($merged));
+
+        /** @var list<array<string, mixed>> $thirdParty */
+        $thirdParty = $merged['third_party_advisories'];
+        self::assertCount(2, $thirdParty);
+
+        // Index 0: LSN-PKSA-f9j7-4qg7-xnh7 (curated authoritative fields preserved + CVE/KEV merged)
+        $predis = $thirdParty[0];
+        self::assertSame('LSN-PKSA-f9j7-4qg7-xnh7', $predis['id']);
+        self::assertSame('>=3.0.0-RC1,<=3.6.0', $predis['vulnerable_version_range']);
+        self::assertSame('3.6.1', $predis['fixed_version']);
+        self::assertSame(9.8, $predis['cvss_score']);
+        self::assertSame('CWE-93', $predis['cwe']);
+        self::assertSame('Curated Predis 3.x CRLF Injection', $predis['title']);
+        self::assertSame(['CVE-2026-99001'], $predis['cves']);
+        self::assertTrue($predis['actively_exploited']);
+        /** @var list<array{layer: string, description: string}> $predisMitigations */
+        $predisMitigations = $predis['mitigations'];
+        self::assertSame('application_config', $predisMitigations[0]['layer']);
+
+        // Index 1: LSN-PKSA-symf-1111-2222 (enriched by OSV with real CVSS, extra CVE, fixed_version, published_at)
+        $symfony = $thirdParty[1];
+        self::assertSame('LSN-PKSA-symf-1111-2222', $symfony['id']);
+        self::assertSame(8.6, $symfony['cvss_score']);
+        self::assertSame(['CVE-2026-55001', 'CVE-2026-55002'], $symfony['cves']);
+        self::assertSame('7.4.27', $symfony['fixed_version']);
+        self::assertSame('2026-12-10T10:00:00Z', $symfony['published_at']);
+    }
 }

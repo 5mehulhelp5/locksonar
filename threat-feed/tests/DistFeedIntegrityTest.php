@@ -68,7 +68,28 @@ final class DistFeedIntegrityTest extends TestCase
         $thirdParty = $decoded['third_party_advisories'];
         $thirdPartyIds = array_column($thirdParty, 'id');
         self::assertContains('LSN-APSB26-237-SERVICES-ID', $thirdPartyIds);
+        self::assertContains('LSN-PKSA-f9j7-4qg7-xnh7', $thirdPartyIds);
         self::assertGreaterThan(5, count($thirdPartyIds), 'Online Ring 2 sources should populate real third-party advisories.');
+
+        $predisEntry = null;
+        $packagistWithPublishedAt = 0;
+        foreach ($thirdParty as $tp) {
+            if (($tp['id'] ?? null) === 'LSN-PKSA-f9j7-4qg7-xnh7') {
+                $predisEntry = $tp;
+            }
+            if (is_string($tp['id'] ?? null) && str_starts_with($tp['id'], 'LSN-PKSA-')
+                && is_string($tp['published_at'] ?? null) && $tp['published_at'] !== ''
+            ) {
+                $packagistWithPublishedAt++;
+            }
+        }
+
+        self::assertIsArray($predisEntry);
+        self::assertSame('>=3.0.0-RC1,<=3.6.0', $predisEntry['vulnerable_version_range']);
+        self::assertSame('3.6.1', $predisEntry['fixed_version']);
+        self::assertSame(9.8, $predisEntry['cvss_score']);
+        self::assertSame('CWE-93', $predisEntry['cwe']);
+        self::assertGreaterThan(0, $packagistWithPublishedAt, 'Packagist advisories should carry real published_at timestamps.');
     }
 
     public function testCuratedFilesAreValidSupersetBaseAndHaveZeroProhibitedCommands(): void

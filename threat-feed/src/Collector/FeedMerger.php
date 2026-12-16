@@ -10,6 +10,8 @@ use Kadvora\LockSonar\ThreatFeed\Schema\FeedValidator;
 
 final class FeedMerger
 {
+    /** @var list<float> */
+    private const SYNTHETIC_DEFAULT_CVSS_SCORES = [9.1, 7.5, 7.0, 5.3, 3.1, 5.0];
     /**
      * Deterministically merges Ring 1 (curated) and Ring 2 (OSV, Packagist, CISA KEV) datasets.
      * Curated entries always take precedence over automated Ring 2 sources.
@@ -137,64 +139,128 @@ final class FeedMerger
         array $cisaKevCatalog
     ): array {
         $merged = [];
-        $seenIds = [];
-        $seenPackageIdentifiers = [];
+        /** @var array<int, bool> $isCurated */
+        $isCurated = [];
+        /** @var array<string, int> $indexById */
+        $indexById = [];
+        /** @var array<string, int> $indexByPackageIdentifier */
+        $indexByPackageIdentifier = [];
 
-        // Ring 1: Curated entries take absolute precedence.
+        // Ring 1: Curated entries take absolute precedence over automated Ring 2 sources.
         foreach ($curatedThirdParty as $entry) {
-            $id = is_string($entry['id'] ?? null) ? $entry['id'] : '';
-            if ($id === '' || isset($seenIds[$id])) {
+            $id = is_string($entry['id'] ?? null) ? trim($entry['id']) : '';
+            if ($id === '' || isset($indexById[$id])) {
                 continue;
             }
 
             $enriched = $this->enrichThirdPartyWithKev($entry, $cisaKevCatalog);
+            $idx = count($merged);
             $merged[] = $enriched;
-            $seenIds[$id] = true;
+            $isCurated[$idx] = true;
+            $indexById[$id] = $idx;
 
             $package = is_string($enriched['composer_package'] ?? null)
-                ? strtolower($enriched['composer_package'])
+                ? strtolower(trim($enriched['composer_package']))
                 : '';
             if ($package !== '') {
                 foreach ($this->extractAdvisoryIdentifiers($enriched) as $identifier) {
-                    $seenPackageIdentifiers[$package . '|' . $identifier] = true;
+                    $indexByPackageIdentifier[$package . '|' . $identifier] = $idx;
                 }
             }
         }
 
-        // Ring 2: Packagist then OSV, skipping any entry already covered by Ring 1 or earlier Ring 2 source.
-        $ring2Candidates = array_merge($packagistAdvisories, $osvAdvisories);
-        foreach ($ring2Candidates as $entry) {
-            $id = is_string($entry['id'] ?? null) ? $entry['id'] : '';
-            if ($id === '' || isset($seenIds[$id])) {
+        // Ring 2a: Packagist advisories. Curated entries always keep authoritative fields,
+        // while still absorbing any newly discovered CVEs and CISA KEV flags.
+        foreach ($packagistAdvisories as $entry) {
+            $id = is_string($entry['id'] ?? null) ? trim($entry['id']) : '';
+            if ($id === '') {
                 continue;
             }
 
             $package = is_string($entry['composer_package'] ?? null)
-                ? strtolower($entry['composer_package'])
+                ? strtolower(trim($entry['composer_package']))
                 : '';
             $identifiers = $this->extractAdvisoryIdentifiers($entry);
+            $existingIdx = $this->findMatchingThirdPartyIndex(
+                $id,
+                $package,
+                $identifiers,
+                $indexById,
+                $indexByPackageIdentifier
+            );
 
-            $duplicateByIdentifier = false;
-            if ($package !== '') {
-                foreach ($identifiers as $identifier) {
-                    if (isset($seenPackageIdentifiers[$package . '|' . $identifier])) {
-                        $duplicateByIdentifier = true;
-                        break;
-                    }
+            if ($existingIdx !== null) {
+                if ($isCurated[$existingIdx] ?? false) {
+                    $merged[$existingIdx] = $this->mergeAdditionalCvesAndKev(
+                        $merged[$existingIdx],
+                        $entry,
+                        $cisaKevCatalog
+                    );
+                    $this->registerPackageIdentifiers($merged[$existingIdx], $existingIdx, $indexByPackageIdentifier);
                 }
-            }
-
-            if ($duplicateByIdentifier) {
                 continue;
             }
 
             $enriched = $this->enrichThirdPartyWithKev($entry, $cisaKevCatalog);
+            $idx = count($merged);
             $merged[] = $enriched;
-            $seenIds[$id] = true;
+            $isCurated[$idx] = false;
+            $indexById[$id] = $idx;
 
             if ($package !== '') {
                 foreach ($identifiers as $identifier) {
-                    $seenPackageIdentifiers[$package . '|' . $identifier] = true;
+                    $indexByPackageIdentifier[$package . '|' . $identifier] = $idx;
+                }
+            }
+        }
+
+        // Ring 2b: OSV advisories. Enrich matching Packagist records with real cvss_score,
+        // additional CVEs, fixed_version, and published_at; never overwrite Ring 1 curated fields.
+        foreach ($osvAdvisories as $entry) {
+            $id = is_string($entry['id'] ?? null) ? trim($entry['id']) : '';
+            if ($id === '') {
+                continue;
+            }
+
+            $package = is_string($entry['composer_package'] ?? null)
+                ? strtolower(trim($entry['composer_package']))
+                : '';
+            $identifiers = $this->extractAdvisoryIdentifiers($entry);
+            $existingIdx = $this->findMatchingThirdPartyIndex(
+                $id,
+                $package,
+                $identifiers,
+                $indexById,
+                $indexByPackageIdentifier
+            );
+
+            if ($existingIdx !== null) {
+                if ($isCurated[$existingIdx] ?? false) {
+                    $merged[$existingIdx] = $this->mergeAdditionalCvesAndKev(
+                        $merged[$existingIdx],
+                        $entry,
+                        $cisaKevCatalog
+                    );
+                } else {
+                    $merged[$existingIdx] = $this->enrichRing2FromOsv(
+                        $merged[$existingIdx],
+                        $entry,
+                        $cisaKevCatalog
+                    );
+                }
+                $this->registerPackageIdentifiers($merged[$existingIdx], $existingIdx, $indexByPackageIdentifier);
+                continue;
+            }
+
+            $enriched = $this->enrichThirdPartyWithKev($entry, $cisaKevCatalog);
+            $idx = count($merged);
+            $merged[] = $enriched;
+            $isCurated[$idx] = false;
+            $indexById[$id] = $idx;
+
+            if ($package !== '') {
+                foreach ($identifiers as $identifier) {
+                    $indexByPackageIdentifier[$package . '|' . $identifier] = $idx;
                 }
             }
         }
@@ -210,6 +276,149 @@ final class FeedMerger
         );
 
         return $merged;
+    }
+
+    /**
+     * @param list<string> $identifiers
+     * @param array<string, int> $indexById
+     * @param array<string, int> $indexByPackageIdentifier
+     */
+    private function findMatchingThirdPartyIndex(
+        string $id,
+        string $package,
+        array $identifiers,
+        array $indexById,
+        array $indexByPackageIdentifier
+    ): ?int {
+        if (isset($indexById[$id])) {
+            return $indexById[$id];
+        }
+
+        if ($package !== '') {
+            foreach ($identifiers as $identifier) {
+                $key = $package . '|' . $identifier;
+                if (isset($indexByPackageIdentifier[$key])) {
+                    return $indexByPackageIdentifier[$key];
+                }
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * @param array<string, mixed> $entry
+     * @param array<string, int> $indexByPackageIdentifier
+     */
+    private function registerPackageIdentifiers(array $entry, int $idx, array &$indexByPackageIdentifier): void
+    {
+        $package = is_string($entry['composer_package'] ?? null)
+            ? strtolower(trim($entry['composer_package']))
+            : '';
+        if ($package === '') {
+            return;
+        }
+
+        foreach ($this->extractAdvisoryIdentifiers($entry) as $identifier) {
+            $key = $package . '|' . $identifier;
+            if (!isset($indexByPackageIdentifier[$key])) {
+                $indexByPackageIdentifier[$key] = $idx;
+            }
+        }
+    }
+
+    /**
+     * Merges newly discovered CVEs and CISA KEV flags into an authoritative Ring 1 curated entry
+     * without touching curated range, fixed_version, cvss_score, or mitigations.
+     *
+     * @param array<string, mixed> $target
+     * @param array<string, mixed> $source
+     * @param array<string, array{
+     *     cve_id: string,
+     *     date_added: string,
+     *     vendor_project: string,
+     *     product: string,
+     *     known_ransomware_campaign_use: string
+     * }> $cisaKevCatalog
+     * @return array<string, mixed>
+     */
+    private function mergeAdditionalCvesAndKev(array $target, array $source, array $cisaKevCatalog): array
+    {
+        $mergedCves = [];
+        foreach ($this->extractCveList($target['cves'] ?? []) as $cve) {
+            $mergedCves[$cve] = $cve;
+        }
+        foreach ($this->extractCveList($source['cves'] ?? []) as $cve) {
+            $mergedCves[$cve] = $cve;
+        }
+        ksort($mergedCves, SORT_STRING);
+        $target['cves'] = array_values($mergedCves);
+
+        if (($source['actively_exploited'] ?? false) === true) {
+            $target['actively_exploited'] = true;
+        }
+
+        return $this->enrichThirdPartyWithKev($target, $cisaKevCatalog);
+    }
+
+    /**
+     * Enriches an existing Ring 2 (Packagist) advisory with richer OSV metadata (real CVSS score,
+     * additional CVEs, fixed_version, and published_at) when sharing a GHSA or CVE identifier.
+     *
+     * @param array<string, mixed> $target
+     * @param array<string, mixed> $osvEntry
+     * @param array<string, array{
+     *     cve_id: string,
+     *     date_added: string,
+     *     vendor_project: string,
+     *     product: string,
+     *     known_ransomware_campaign_use: string
+     * }> $cisaKevCatalog
+     * @return array<string, mixed>
+     */
+    private function enrichRing2FromOsv(array $target, array $osvEntry, array $cisaKevCatalog): array
+    {
+        $target = $this->mergeAdditionalCvesAndKev($target, $osvEntry, $cisaKevCatalog);
+
+        $osvCvss = isset($osvEntry['cvss_score']) && (is_int($osvEntry['cvss_score']) || is_float($osvEntry['cvss_score']))
+            ? (float) $osvEntry['cvss_score']
+            : null;
+        $targetCvss = isset($target['cvss_score']) && (is_int($target['cvss_score']) || is_float($target['cvss_score']))
+            ? (float) $target['cvss_score']
+            : null;
+
+        if ($osvCvss !== null && $osvCvss > 0.0 && $osvCvss <= 10.0) {
+            $osvIsSyntheticDefault = $this->isSyntheticDefaultCvss($osvCvss);
+            $targetIsMissing = $targetCvss === null || $targetCvss <= 0.0;
+            if ($targetIsMissing || !$osvIsSyntheticDefault || ($this->isSyntheticDefaultCvss($targetCvss) && $osvCvss > $targetCvss)) {
+                $target['cvss_score'] = $osvCvss;
+            }
+        }
+
+        $targetFixed = is_string($target['fixed_version'] ?? null) ? trim($target['fixed_version']) : '';
+        $osvFixed = is_string($osvEntry['fixed_version'] ?? null) ? trim($osvEntry['fixed_version']) : '';
+        if ($targetFixed === '' && $osvFixed !== '') {
+            $target['fixed_version'] = $osvFixed;
+        }
+
+        $targetPublished = is_string($target['published_at'] ?? null) ? trim($target['published_at']) : '';
+        $osvPublished = is_string($osvEntry['published_at'] ?? null) ? trim($osvEntry['published_at']) : '';
+        if ($targetPublished === '' && $osvPublished !== '') {
+            $target['published_at'] = $osvPublished;
+        }
+
+        return $target;
+    }
+
+    private function isSyntheticDefaultCvss(float $score): bool
+    {
+        foreach (self::SYNTHETIC_DEFAULT_CVSS_SCORES as $defaultScore) {
+            if (abs($score - $defaultScore) < 0.0001) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**
@@ -236,7 +445,8 @@ final class FeedMerger
     }
 
     /**
-     * Extracts canonical CVE and GHSA identifiers from an advisory entry for cross-source deduplication.
+     * Extracts canonical CVE, GHSA, PKSA, and advisory_id identifiers from an advisory entry
+     * for cross-source deduplication.
      *
      * @param array<string, mixed> $entry
      * @return list<string>
@@ -249,8 +459,13 @@ final class FeedMerger
         }
 
         $haystacks = [];
-        if (is_string($entry['id'] ?? null)) {
-            $haystacks[] = $entry['id'];
+        if (is_string($entry['id'] ?? null) && trim($entry['id']) !== '') {
+            $haystacks[] = trim($entry['id']);
+        }
+        if (is_string($entry['advisory_id'] ?? null) && trim($entry['advisory_id']) !== '') {
+            $advisoryId = strtoupper(trim($entry['advisory_id']));
+            $ids[$advisoryId] = $advisoryId;
+            $haystacks[] = $advisoryId;
         }
         if (is_array($entry['reference_urls'] ?? null)) {
             foreach ($entry['reference_urls'] as $url) {
@@ -264,6 +479,18 @@ final class FeedMerger
             if (preg_match_all('/\bGHSA-[a-z0-9]{4}-[a-z0-9]{4}-[a-z0-9]{4}\b/i', $text, $matches) > 0) {
                 foreach ($matches[0] as $ghsa) {
                     $canonical = strtoupper($ghsa);
+                    $ids[$canonical] = $canonical;
+                }
+            }
+            if (preg_match_all('/\bCVE-\d{4}-\d{4,}\b/i', $text, $matches) > 0) {
+                foreach ($matches[0] as $cve) {
+                    $canonical = strtoupper($cve);
+                    $ids[$canonical] = $canonical;
+                }
+            }
+            if (preg_match_all('/\bPKSA-[a-z0-9]{4}-[a-z0-9]{4}-[a-z0-9]{4}\b/i', $text, $matches) > 0) {
+                foreach ($matches[0] as $pksa) {
+                    $canonical = strtoupper($pksa);
                     $ids[$canonical] = $canonical;
                 }
             }

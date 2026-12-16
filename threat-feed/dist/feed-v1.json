@@ -1,8 +1,8 @@
 {
     "schema_version": "1.0.0",
     "feed_id": "locksonar-community-v1",
-    "generated_at": "2026-12-16T13:36:27Z",
-    "sequence_number": 2026121606,
+    "generated_at": "2026-12-16T16:56:39Z",
+    "sequence_number": 2026121607,
     "branches": {
         "2.4.9": {
             "latest_base_release": "2.4.9",
@@ -986,7 +986,8 @@
                 "https://github.com/fabpot/Twig/commit/3d19a2eed53570776af313593aaeb5ad62cf4980.diff",
                 "https://github.com/twigphp/Twig",
                 "https://web.archive.org/web/20130511111630/http://blog.twig.sensiolabs.org/post/47461911874/security-release-twig-1-12-3-released"
-            ]
+            ],
+            "published_at": "2024-05-30T13:42:49Z"
         },
         {
             "id": "LSN-OSV-GHSA-f57v-q966-7fh6",
@@ -1018,7 +1019,8 @@
                 "https://github.com/Seldaek/monolog/commit/515a096c864b00b3967f7f601680f85d4a2e4001",
                 "https://github.com/Seldaek/monolog/issues/458",
                 "https://github.com/Seldaek/monolog/pull/448#issuecomment-68208704"
-            ]
+            ],
+            "published_at": "2024-05-15T23:08:13Z"
         },
         {
             "id": "LSN-OSV-GHSA-h533-5v22-8vcp",
@@ -1050,7 +1052,8 @@
                 "https://github.com/FriendsOfPHP/security-advisories/blob/master/firebase/php-jwt/2015-04-02.yaml",
                 "https://github.com/firebase/php-jwt",
                 "https://github.com/firebase/php-jwt/commit/b2c2be6a45fda769c8c2ffe5ec4259a9d1e46e5b"
-            ]
+            ],
+            "published_at": "2024-05-15T21:38:49Z"
         },
         {
             "id": "LSN-OSV-GHSA-vfm6-r2gc-pwww",
@@ -1083,7 +1086,8 @@
                 "https://github.com/symfony/symfony/commit/9ce892cf4395e73b136e9b5cd1fae9e91995c93b",
                 "https://github.com/symfony/symfony/commit/e5536f0fe10421da7ebbe0071343e94d039dfb97",
                 "https://symfony.com/blog/security-release-symfony-2-0-19-and-2-1-4"
-            ]
+            ],
+            "published_at": "2024-05-30T00:34:48Z"
         },
         {
             "id": "LSN-PKSA-12sz-bcny-pk4m",
@@ -1094,10 +1098,10 @@
             ],
             "title": "phpseclib 3.0.56 — non-constant-time X25519 scalar multiplication permits full private-key recovery",
             "severity": "MEDIUM",
-            "cvss_score": 5.3,
+            "cvss_score": 6.3,
             "actively_exploited": false,
             "vulnerable_version_range": ">=3.0.0,<=3.0.56|4.0.0",
-            "fixed_version": null,
+            "fixed_version": "4.0.1",
             "remediation_status": "UPGRADE_REQUIRED",
             "mitigations": [
                 {
@@ -1113,7 +1117,8 @@
             },
             "reference_urls": [
                 "https://github.com/phpseclib/phpseclib/security/advisories/GHSA-q97c-8qh3-fpc6"
-            ]
+            ],
+            "published_at": "2026-08-26T12:19:15Z"
         },
         {
             "id": "LSN-PKSA-15jn-wzq4-94pw",
@@ -1143,7 +1148,8 @@
             },
             "reference_urls": [
                 "https://symfony.com/cve-2015-2308"
-            ]
+            ],
+            "published_at": "2015-04-01T18:55:26Z"
         },
         {
             "id": "LSN-PKSA-19rw-dqx2-75hc",
@@ -1154,7 +1160,7 @@
             ],
             "title": "Remote code execution in templates",
             "severity": "HIGH",
-            "cvss_score": 7.5,
+            "cvss_score": 8.1,
             "actively_exploited": false,
             "vulnerable_version_range": "<1.20.0",
             "fixed_version": "1.20.0",
@@ -1173,7 +1179,8 @@
             },
             "reference_urls": [
                 "https://symfony.com/blog/security-release-twig-1-20-0"
-            ]
+            ],
+            "published_at": "2015-08-12T15:53:50Z"
         },
         {
             "id": "LSN-PKSA-1kc1-w81y-wqbk",
@@ -1203,7 +1210,8 @@
             },
             "reference_urls": [
                 "https://symfony.com/cve-2026-149608"
-            ]
+            ],
+            "published_at": "2026-12-16T08:12:16Z"
         },
         {
             "id": "LSN-PKSA-1mg7-jt5s-rp42",
@@ -1233,7 +1241,8 @@
             },
             "reference_urls": [
                 "https://symfony.com/cve-2026-149630"
-            ]
+            ],
+            "published_at": "2026-12-16T08:12:16Z"
         },
         {
             "id": "LSN-PKSA-1ppf-wnsj-s4hr",
@@ -1263,7 +1272,8 @@
             },
             "reference_urls": [
                 "https://symfony.com/cve-2026-149606"
-            ]
+            ],
+            "published_at": "2026-12-16T08:12:16Z"
         },
         {
             "id": "LSN-PKSA-1tmc-rt7x-12w6",
@@ -1293,7 +1303,8 @@
             },
             "reference_urls": [
                 "https://symfony.com/blog/cve-2026-48806-sandbox-tostring-policy-bypass-via-dynamic-mapping-keys"
-            ]
+            ],
+            "published_at": "2026-05-27T15:00:00Z"
         },
         {
             "id": "LSN-PKSA-1yx7-9v6p-cqt6",
@@ -1323,7 +1334,8 @@
             },
             "reference_urls": [
                 "https://symfony.com/cve-2026-150267"
-            ]
+            ],
+            "published_at": "2026-12-16T08:12:16Z"
         },
         {
             "id": "LSN-PKSA-21g2-dzjv-sky5",
@@ -1353,7 +1365,8 @@
             },
             "reference_urls": [
                 "https://symfony.com/cve-2026-46634"
-            ]
+            ],
+            "published_at": "2026-05-20T08:00:00Z"
         },
         {
             "id": "LSN-PKSA-24ph-xkrh-y79j",
@@ -1383,7 +1396,8 @@
             },
             "reference_urls": [
                 "https://symfony.com/cve-2026-118514"
-            ]
+            ],
+            "published_at": "2026-11-04T10:45:07Z"
         },
         {
             "id": "LSN-PKSA-2579-w4mt-p2q2",
@@ -1411,7 +1425,8 @@
             },
             "reference_urls": [
                 "https://github.com/predis/predis/security/advisories/GHSA-wv76-v8xg-gx83"
-            ]
+            ],
+            "published_at": "2026-12-14T01:38:40Z"
         },
         {
             "id": "LSN-PKSA-26wt-g5xn-x985",
@@ -1441,7 +1456,8 @@
             },
             "reference_urls": [
                 "https://symfony.com/cve-2026-149646"
-            ]
+            ],
+            "published_at": "2026-12-16T08:16:58Z"
         },
         {
             "id": "LSN-PKSA-28rh-rzzn-djk4",
@@ -1471,7 +1487,8 @@
             },
             "reference_urls": [
                 "https://symfony.com/cve-2026-45068"
-            ]
+            ],
+            "published_at": "2026-05-20T08:00:00Z"
         },
         {
             "id": "LSN-PKSA-2c3n-r8dy-r5t2",
@@ -1501,7 +1518,8 @@
             },
             "reference_urls": [
                 "https://symfony.com/cve-2026-149628"
-            ]
+            ],
+            "published_at": "2026-12-16T08:12:16Z"
         },
         {
             "id": "LSN-PKSA-2kqm-ps5x-s4f5",
@@ -1531,7 +1549,8 @@
             },
             "reference_urls": [
                 "https://github.com/advisories/GHSA-8xf4-w7qw-pjjw"
-            ]
+            ],
+            "published_at": "2022-03-30T00:00:00Z"
         },
         {
             "id": "LSN-PKSA-2n2k-66v2-bwg3",
@@ -1561,7 +1580,8 @@
             },
             "reference_urls": [
                 "https://symfony.com/cve-2026-45067"
-            ]
+            ],
+            "published_at": "2026-05-20T08:00:00Z"
         },
         {
             "id": "LSN-PKSA-2q4c-9zvx-5j83",
@@ -1589,7 +1609,8 @@
             },
             "reference_urls": [
                 "https://github.com/webonyx/graphql-php/security/advisories/GHSA-64g5-xmf8-4gxm"
-            ]
+            ],
+            "published_at": "2026-12-04T08:57:26Z"
         },
         {
             "id": "LSN-PKSA-2wrf-1xmk-1pky",
@@ -1600,7 +1621,7 @@
             ],
             "title": "Unguarded calls to __isset() and to array-accesses when the sandbox is enabled",
             "severity": "LOW",
-            "cvss_score": 3.1,
+            "cvss_score": 2.2,
             "actively_exploited": false,
             "vulnerable_version_range": ">=1.0.0,<2.0.0|>=2.0.0,<3.0.0|>=3.0.0,<3.11.2|>=3.12.0,<3.14.1",
             "fixed_version": "3.14.1",
@@ -1619,7 +1640,8 @@
             },
             "reference_urls": [
                 "https://symfony.com/blog/cve-2024-51755-unguarded-calls-to-isset-and-to-array-accesses-in-a-sandbox"
-            ]
+            ],
+            "published_at": "2024-11-06T08:00:00Z"
         },
         {
             "id": "LSN-PKSA-2xyw-sdzb-ywxg",
@@ -1649,7 +1671,8 @@
             },
             "reference_urls": [
                 "https://symfony.com/cve-2026-133765"
-            ]
+            ],
+            "published_at": "2026-11-24T12:48:46Z"
         },
         {
             "id": "LSN-PKSA-2z36-j4q9-rsfy",
@@ -1679,7 +1702,8 @@
             },
             "reference_urls": [
                 "https://github.com/guzzle/guzzle/security/advisories/GHSA-w248-ffj2-4v5q"
-            ]
+            ],
+            "published_at": "2022-06-09T21:36:50Z"
         },
         {
             "id": "LSN-PKSA-324d-pqmd-hptz",
@@ -1690,7 +1714,7 @@
             ],
             "title": "CVE-2019-10913: Reject invalid HTTP method overrides",
             "severity": "CRITICAL",
-            "cvss_score": 9.1,
+            "cvss_score": 9.8,
             "actively_exploited": false,
             "vulnerable_version_range": ">=2.7.0,<2.7.51|>=2.8.0,<2.8.50|>=3.0.0,<3.1.0|>=3.1.0,<3.2.0|>=3.2.0,<3.3.0|>=3.3.0,<3.4.0|>=3.4.0,<3.4.26|>=4.0.0,<4.1.0|>=4.1.0,<4.1.12|>=4.2.0,<4.2.7",
             "fixed_version": "4.2.7",
@@ -1709,7 +1733,8 @@
             },
             "reference_urls": [
                 "https://symfony.com/cve-2019-10913"
-            ]
+            ],
+            "published_at": "2019-04-16T10:45:11Z"
         },
         {
             "id": "LSN-PKSA-35ts-w5by-rx5d",
@@ -1739,7 +1764,8 @@
             },
             "reference_urls": [
                 "https://symfony.com/cve-2015-4050"
-            ]
+            ],
+            "published_at": "2015-05-26T23:55:51Z"
         },
         {
             "id": "LSN-PKSA-365x-2zjk-pt47",
@@ -1750,7 +1776,7 @@
             ],
             "title": "CVE-2025-64500: Incorrect parsing of PATH_INFO can lead to limited authorization bypass",
             "severity": "HIGH",
-            "cvss_score": 7.5,
+            "cvss_score": 7.3,
             "actively_exploited": false,
             "vulnerable_version_range": ">=2.0.0,<3.0.0|>=3.0.0,<4.0.0|>=4.0.0,<5.0.0|>=5.0.0,<5.1.0|>=5.1.0,<5.2.0|>=5.2.0,<5.3.0|>=5.3.0,<5.4.0|>=5.4.0,<5.4.50|>=6.0.0,<6.1.0|>=6.1.0,<6.2.0|>=6.2.0,<6.3.0|>=6.3.0,<6.4.0|>=6.4.0,<6.4.29|>=7.0.0,<7.1.0|>=7.1.0,<7.2.0|>=7.2.0,<7.3.0|>=7.3.0,<7.3.7",
             "fixed_version": "7.3.7",
@@ -1769,7 +1795,8 @@
             },
             "reference_urls": [
                 "https://symfony.com/blog/cve-2025-64500-incorrect-parsing-of-path-info-can-lead-to-limited-authorization-bypass"
-            ]
+            ],
+            "published_at": "2025-11-12T11:09:14Z"
         },
         {
             "id": "LSN-PKSA-3gxv-7xhq-mgmz",
@@ -1799,7 +1826,8 @@
             },
             "reference_urls": [
                 "https://github.com/symfony/symfony/security/advisories/GHSA-wg5q-m2ww-f3c9"
-            ]
+            ],
+            "published_at": "2026-11-04T10:45:07Z"
         },
         {
             "id": "LSN-PKSA-3mcc-k66d-pydb",
@@ -1829,7 +1857,8 @@
             },
             "reference_urls": [
                 "https://symfony.com/cve-2026-46638"
-            ]
+            ],
+            "published_at": "2026-05-20T08:00:00Z"
         },
         {
             "id": "LSN-PKSA-3rbx-zm6m-g9fw",
@@ -1857,7 +1886,8 @@
             },
             "reference_urls": [
                 "https://github.com/guzzle/guzzle/security/advisories/GHSA-q8h8-pjjq-cq2h"
-            ]
+            ],
+            "published_at": "2026-11-20T23:19:17Z"
         },
         {
             "id": "LSN-PKSA-3vmw-783p-b41f",
@@ -1885,7 +1915,8 @@
             },
             "reference_urls": [
                 "https://github.com/guzzle/guzzle/security/advisories/GHSA-q8xj-qg45-4pvq"
-            ]
+            ],
+            "published_at": "2026-12-07T03:07:02Z"
         },
         {
             "id": "LSN-PKSA-432p-hv1d-chf7",
@@ -1896,10 +1927,10 @@
             ],
             "title": "X.509 certificate validation sends attacker-controlled outbound requests (server-side request forgery) via Authority Information Access",
             "severity": "MEDIUM",
-            "cvss_score": 5.3,
+            "cvss_score": 5.8,
             "actively_exploited": false,
             "vulnerable_version_range": ">=0.1.1,<=1.0.29|>=2.0.0,<=2.0.54|>=3.0.0,<=3.0.53",
-            "fixed_version": null,
+            "fixed_version": "3.0.54",
             "remediation_status": "UPGRADE_REQUIRED",
             "mitigations": [
                 {
@@ -1915,7 +1946,8 @@
             },
             "reference_urls": [
                 "https://github.com/phpseclib/phpseclib/security/advisories/GHSA-m557-wrgg-6rp4"
-            ]
+            ],
+            "published_at": "2026-06-14T20:06:45Z"
         },
         {
             "id": "LSN-PKSA-496j-r5k5-v5rj",
@@ -1945,7 +1977,8 @@
             },
             "reference_urls": [
                 "https://symfony.com/cve-2026-149617"
-            ]
+            ],
+            "published_at": "2026-12-16T08:12:16Z"
         },
         {
             "id": "LSN-PKSA-4dy1-5hx1-xvrw",
@@ -1973,7 +2006,8 @@
             },
             "reference_urls": [
                 "https://github.com/webonyx/graphql-php/security/advisories/GHSA-mv4h-fwrm-xmjg"
-            ]
+            ],
+            "published_at": "2026-12-03T10:25:29Z"
         },
         {
             "id": "LSN-PKSA-4kgz-j1b9-ghf8",
@@ -2001,7 +2035,8 @@
             },
             "reference_urls": [
                 "https://github.com/webonyx/graphql-php/security/advisories/GHSA-f74w-4g25-pc7p"
-            ]
+            ],
+            "published_at": "2026-12-03T14:28:25Z"
         },
         {
             "id": "LSN-PKSA-4p7m-np8m-fq35",
@@ -2015,7 +2050,7 @@
             "cvss_score": 7.5,
             "actively_exploited": false,
             "vulnerable_version_range": ">=0.1.1,<=1.0.21|>=2.0.0,<=2.0.45|>=3.0.0,<=3.0.32",
-            "fixed_version": null,
+            "fixed_version": "3.0.33",
             "remediation_status": "UPGRADE_REQUIRED",
             "mitigations": [
                 {
@@ -2031,7 +2066,8 @@
             },
             "reference_urls": [
                 "https://github.com/phpseclib/phpseclib/security/advisories/GHSA-wc6m-wcx7-q5p2"
-            ]
+            ],
+            "published_at": "2026-05-21T17:05:18Z"
         },
         {
             "id": "LSN-PKSA-4r6p-21h6-d49y",
@@ -2059,7 +2095,8 @@
             },
             "reference_urls": [
                 "https://github.com/webonyx/graphql-php/security/advisories/GHSA-x56v-c3qc-pvvr"
-            ]
+            ],
+            "published_at": "2026-12-02T14:40:38Z"
         },
         {
             "id": "LSN-PKSA-5k7f-wvjj-jrgw",
@@ -2089,7 +2126,8 @@
             },
             "reference_urls": [
                 "https://symfony.com/cve-2026-46640"
-            ]
+            ],
+            "published_at": "2026-05-20T08:00:00Z"
         },
         {
             "id": "LSN-PKSA-5x6q-bzm1-kg3t",
@@ -2117,7 +2155,8 @@
             },
             "reference_urls": [
                 "https://github.com/phpseclib/phpseclib/security/advisories/GHSA-f6hj-qcr5-v472"
-            ]
+            ],
+            "published_at": "2026-11-20T07:47:28Z"
         },
         {
             "id": "LSN-PKSA-6319-ffpf-gx66",
@@ -2128,7 +2167,7 @@
             ],
             "title": "Possible sandbox bypass",
             "severity": "MEDIUM",
-            "cvss_score": 5.3,
+            "cvss_score": 8.5,
             "actively_exploited": false,
             "vulnerable_version_range": ">=1.0.0,<1.44.7|>=2.0.0,<2.16.0|>=3.0.0,<3.11.0|>=3.12.0,<3.14.0",
             "fixed_version": "3.14.0",
@@ -2147,7 +2186,8 @@
             },
             "reference_urls": [
                 "https://symfony.com/blog/twig-security-release-possible-sandbox-bypass"
-            ]
+            ],
+            "published_at": "2024-09-09T08:51:06Z"
         },
         {
             "id": "LSN-PKSA-64sp-d9d9-67qy",
@@ -2158,7 +2198,7 @@
             ],
             "title": "Remote code execution in zendframework and laminas-http",
             "severity": "CRITICAL",
-            "cvss_score": 9.1,
+            "cvss_score": 9.8,
             "actively_exploited": false,
             "vulnerable_version_range": "<2.14.2",
             "fixed_version": "2.14.2",
@@ -2177,7 +2217,8 @@
             },
             "reference_urls": [
                 "https://github.com/advisories/GHSA-xx8f-qf9f-5fgw"
-            ]
+            ],
+            "published_at": "2021-06-08T20:11:19Z"
         },
         {
             "id": "LSN-PKSA-6cvh-gt46-wq7q",
@@ -2188,7 +2229,7 @@
             ],
             "title": "Sandbox Information Disclosure",
             "severity": "LOW",
-            "cvss_score": 3.1,
+            "cvss_score": 3.7,
             "actively_exploited": false,
             "vulnerable_version_range": "<1.38.0|>=2.0.0,<2.7.0",
             "fixed_version": "2.7.0",
@@ -2207,7 +2248,8 @@
             },
             "reference_urls": [
                 "https://symfony.com/blog/twig-sandbox-information-disclosure"
-            ]
+            ],
+            "published_at": "2019-03-12T12:35:01Z"
         },
         {
             "id": "LSN-PKSA-6d8m-6kgw-18zr",
@@ -2218,7 +2260,7 @@
             ],
             "title": "Cross-domain cookie leakage",
             "severity": "HIGH",
-            "cvss_score": 7.5,
+            "cvss_score": 8.0,
             "actively_exploited": false,
             "vulnerable_version_range": ">=7,<7.4.3|>=4,<6.5.6",
             "fixed_version": "7.4.3",
@@ -2237,7 +2279,8 @@
             },
             "reference_urls": [
                 "https://github.com/guzzle/guzzle/security/advisories/GHSA-cwmx-hcrq-mhc3"
-            ]
+            ],
+            "published_at": "2022-05-25T13:19:12Z"
         },
         {
             "id": "LSN-PKSA-6dsk-crym-v443",
@@ -2267,7 +2310,8 @@
             },
             "reference_urls": [
                 "https://symfony.com/cve-2014-5245"
-            ]
+            ],
+            "published_at": "2014-09-03T07:40:02Z"
         },
         {
             "id": "LSN-PKSA-6mz8-zz6m-8jbg",
@@ -2295,7 +2339,8 @@
             },
             "reference_urls": [
                 "https://github.com/phpseclib/phpseclib/security/advisories/GHSA-ppfw-fv95-5g26"
-            ]
+            ],
+            "published_at": "2026-11-20T07:48:08Z"
         },
         {
             "id": "LSN-PKSA-6wjj-8sv4-42yp",
@@ -2325,7 +2370,8 @@
             },
             "reference_urls": [
                 "https://symfony.com/cve-2026-149637"
-            ]
+            ],
+            "published_at": "2026-12-16T08:12:16Z"
         },
         {
             "id": "LSN-PKSA-6wtv-jfvh-h8vh",
@@ -2353,7 +2399,8 @@
             },
             "reference_urls": [
                 "https://github.com/webonyx/graphql-php/security/advisories/GHSA-p6cx-pg5p-h3wc"
-            ]
+            ],
+            "published_at": "2026-12-08T15:49:36Z"
         },
         {
             "id": "LSN-PKSA-6zr4-yvq6-7hpp",
@@ -2381,7 +2428,8 @@
             },
             "reference_urls": [
                 "https://github.com/laminas/laminas-http/security/advisories/GHSA-rxgm-hh29-q32m"
-            ]
+            ],
+            "published_at": "2026-12-09T20:47:12Z"
         },
         {
             "id": "LSN-PKSA-79z7-fk71-yjw2",
@@ -2411,7 +2459,8 @@
             },
             "reference_urls": [
                 "https://symfony.com/cve-2026-149610"
-            ]
+            ],
+            "published_at": "2026-12-16T08:12:16Z"
         },
         {
             "id": "LSN-PKSA-7b9s-mkdg-qfhs",
@@ -2441,7 +2490,8 @@
             },
             "reference_urls": [
                 "https://symfony.com/cve-2026-133748"
-            ]
+            ],
+            "published_at": "2026-11-04T11:23:22Z"
         },
         {
             "id": "LSN-PKSA-7h5p-prw9-w5nr",
@@ -2452,10 +2502,10 @@
             ],
             "title": "Denial of Service via quadratic complexity in OverlappingFieldsCanBeMerged validation",
             "severity": "MEDIUM",
-            "cvss_score": 5.3,
+            "cvss_score": 7.5,
             "actively_exploited": false,
             "vulnerable_version_range": "<=15.31.4",
-            "fixed_version": null,
+            "fixed_version": "15.31.5",
             "remediation_status": "UPGRADE_REQUIRED",
             "mitigations": [
                 {
@@ -2471,7 +2521,8 @@
             },
             "reference_urls": [
                 "https://github.com/webonyx/graphql-php/security/advisories/GHSA-68jq-c3rv-pcrr"
-            ]
+            ],
+            "published_at": "2026-04-11T18:07:32Z"
         },
         {
             "id": "LSN-PKSA-7j7w-bf72-pkq7",
@@ -2499,7 +2550,8 @@
             },
             "reference_urls": [
                 "https://github.com/webonyx/graphql-php/security/advisories/GHSA-g978-23cc-2hqm"
-            ]
+            ],
+            "published_at": "2026-12-02T13:08:32Z"
         },
         {
             "id": "LSN-PKSA-7qs6-zvnz-h66r",
@@ -2510,7 +2562,7 @@
             ],
             "title": "CRLF injection in HTTP start-line serialization",
             "severity": "MEDIUM",
-            "cvss_score": 5.3,
+            "cvss_score": 4.8,
             "actively_exploited": false,
             "vulnerable_version_range": "<2.12.1",
             "fixed_version": "2.12.1",
@@ -2529,7 +2581,8 @@
             },
             "reference_urls": [
                 "https://github.com/guzzle/psr7/security/advisories/GHSA-vm85-hxw5-5432"
-            ]
+            ],
+            "published_at": "2026-06-18T09:49:37Z"
         },
         {
             "id": "LSN-PKSA-7y15-t1fp-w94f",
@@ -2559,7 +2612,8 @@
             },
             "reference_urls": [
                 "https://symfony.com/cve-2019-18888"
-            ]
+            ],
+            "published_at": "2019-11-13T08:00:00Z"
         },
         {
             "id": "LSN-PKSA-821p-g4wv-7qvd",
@@ -2589,7 +2643,8 @@
             },
             "reference_urls": [
                 "https://symfony.com/cve-2026-149630"
-            ]
+            ],
+            "published_at": "2026-12-16T08:12:16Z"
         },
         {
             "id": "LSN-PKSA-82fk-r9k2-m2dx",
@@ -2619,7 +2674,8 @@
             },
             "reference_urls": [
                 "https://symfony.com/cve-2026-149618"
-            ]
+            ],
+            "published_at": "2026-12-16T08:12:16Z"
         },
         {
             "id": "LSN-PKSA-879x-hms2-k3mp",
@@ -2630,7 +2686,7 @@
             ],
             "title": "CVE-2020-5274: Fix Exception message escaping rendered by ErrorHandler",
             "severity": "MEDIUM",
-            "cvss_score": 5.3,
+            "cvss_score": 4.6,
             "actively_exploited": false,
             "vulnerable_version_range": ">=4.4.0,<4.4.4|>=5.0.0,<5.0.4",
             "fixed_version": "5.0.4",
@@ -2649,7 +2705,8 @@
             },
             "reference_urls": [
                 "https://symfony.com/cve-2020-5274"
-            ]
+            ],
+            "published_at": "2020-03-30T14:00:00Z"
         },
         {
             "id": "LSN-PKSA-8c2p-bf47-97n3",
@@ -2679,7 +2736,8 @@
             },
             "reference_urls": [
                 "https://symfony.com/cve-2026-149628"
-            ]
+            ],
+            "published_at": "2026-12-16T08:16:58Z"
         },
         {
             "id": "LSN-PKSA-8kk8-h2xr-h5nx",
@@ -2690,7 +2748,7 @@
             ],
             "title": "Disallow non closures in the sort filter",
             "severity": "HIGH",
-            "cvss_score": 7.5,
+            "cvss_score": 8.8,
             "actively_exploited": false,
             "vulnerable_version_range": ">=2.0.0,<2.14.11|>=3.0.0,<3.3.8",
             "fixed_version": "3.3.8",
@@ -2709,7 +2767,8 @@
             },
             "reference_urls": [
                 "https://symfony.com/blog/twig-security-release-disallow-non-closures-in-the-sort-filter"
-            ]
+            ],
+            "published_at": "2022-02-04T06:52:21Z"
         },
         {
             "id": "LSN-PKSA-8knv-7jsn-12w8",
@@ -2720,7 +2779,7 @@
             ],
             "title": "CVE-2020-15094: Prevent RCE when calling untrusted remote with CachingHttpClient",
             "severity": "HIGH",
-            "cvss_score": 7.5,
+            "cvss_score": 8.0,
             "actively_exploited": false,
             "vulnerable_version_range": ">=4.3.0,<4.4.0|>=4.4.0,<4.4.13|>=5.0.0,<5.1.0|>=5.1.0,<5.1.5",
             "fixed_version": "5.1.5",
@@ -2739,7 +2798,8 @@
             },
             "reference_urls": [
                 "https://symfony.com/cve-2020-15094"
-            ]
+            ],
+            "published_at": "2020-09-02T08:00:00Z"
         },
         {
             "id": "LSN-PKSA-8swz-ssf5-k5gj",
@@ -2769,7 +2829,8 @@
             },
             "reference_urls": [
                 "https://symfony.com/cve-2026-151222"
-            ]
+            ],
+            "published_at": "2026-12-16T08:12:16Z"
         },
         {
             "id": "LSN-PKSA-9324-b785-svmw",
@@ -2799,7 +2860,8 @@
             },
             "reference_urls": [
                 "https://symfony.com/cve-2026-149601"
-            ]
+            ],
+            "published_at": "2026-12-16T08:12:16Z"
         },
         {
             "id": "LSN-PKSA-93qv-9n9h-6k6p",
@@ -2810,7 +2872,7 @@
             ],
             "title": "Dot-only cookie domains match all hosts",
             "severity": "MEDIUM",
-            "cvss_score": 5.3,
+            "cvss_score": 5.8,
             "actively_exploited": false,
             "vulnerable_version_range": "<7.12.1",
             "fixed_version": "7.12.1",
@@ -2829,7 +2891,8 @@
             },
             "reference_urls": [
                 "https://github.com/guzzle/guzzle/security/advisories/GHSA-cwxw-98qj-8qjx"
-            ]
+            ],
+            "published_at": "2026-06-18T14:12:49Z"
         },
         {
             "id": "LSN-PKSA-97vq-1md9-z7p4",
@@ -2859,7 +2922,8 @@
             },
             "reference_urls": [
                 "https://symfony.com/cve-2026-149604"
-            ]
+            ],
+            "published_at": "2026-12-16T08:12:16Z"
         },
         {
             "id": "LSN-PKSA-9g4f-46cc-2gr4",
@@ -2887,7 +2951,8 @@
             },
             "reference_urls": [
                 "https://auth0.com/blog/critical-vulnerabilities-in-json-web-token-libraries/"
-            ]
+            ],
+            "published_at": "2015-04-02T00:00:00Z"
         },
         {
             "id": "LSN-PKSA-9r8k-3vgs-8f3v",
@@ -2917,7 +2982,8 @@
             },
             "reference_urls": [
                 "https://symfony.com/cve-2026-133755"
-            ]
+            ],
+            "published_at": "2026-11-25T09:22:46Z"
         },
         {
             "id": "LSN-PKSA-9w98-4rwq-spxr",
@@ -2947,7 +3013,8 @@
             },
             "reference_urls": [
                 "https://symfony.com/cve-2019-18888"
-            ]
+            ],
+            "published_at": "2019-11-13T08:00:00Z"
         },
         {
             "id": "LSN-PKSA-b35n-565h-rs4q",
@@ -2977,7 +3044,8 @@
             },
             "reference_urls": [
                 "https://symfony.com/cve-2024-50345"
-            ]
+            ],
+            "published_at": "2024-11-05T08:00:00Z"
         },
         {
             "id": "LSN-PKSA-b567-hr8h-6y87",
@@ -3005,7 +3073,8 @@
             },
             "reference_urls": [
                 "https://github.com/predis/predis/security/advisories/GHSA-8hxw-46gv-qcm9"
-            ]
+            ],
+            "published_at": "2026-11-03T17:40:52Z"
         },
         {
             "id": "LSN-PKSA-bbs6-q5q9-f3t4",
@@ -3035,7 +3104,8 @@
             },
             "reference_urls": [
                 "https://github.com/guzzle/guzzle/security/advisories/GHSA-f283-ghqc-fg79"
-            ]
+            ],
+            "published_at": "2026-07-18T11:25:55Z"
         },
         {
             "id": "LSN-PKSA-bcdd-5xc7-gwfb",
@@ -3046,7 +3116,7 @@
             ],
             "title": "Cookie Disclosure and Injection via IP-Address Domains in guzzlehttp/guzzle",
             "severity": "MEDIUM",
-            "cvss_score": 5.3,
+            "cvss_score": 4.7,
             "actively_exploited": false,
             "vulnerable_version_range": "<7.12.3",
             "fixed_version": "7.12.3",
@@ -3065,7 +3135,8 @@
             },
             "reference_urls": [
                 "https://github.com/guzzle/guzzle/security/advisories/GHSA-g446-98w2-8p5w"
-            ]
+            ],
+            "published_at": "2026-06-23T15:29:54Z"
         },
         {
             "id": "LSN-PKSA-bscj-7gr1-6y9j",
@@ -3093,7 +3164,8 @@
             },
             "reference_urls": [
                 "https://github.com/webonyx/graphql-php/security/advisories/GHSA-cm98-c8j7-cfgv"
-            ]
+            ],
+            "published_at": "2026-12-16T07:37:42Z"
         },
         {
             "id": "LSN-PKSA-c7n7-yf71-ccz8",
@@ -3121,7 +3193,8 @@
             },
             "reference_urls": [
                 "https://github.com/webonyx/graphql-php/security/advisories/GHSA-7xh5-44rv-4vr4"
-            ]
+            ],
+            "published_at": "2026-12-04T13:03:14Z"
         },
         {
             "id": "LSN-PKSA-cnw1-2ytm-cgr8",
@@ -3132,7 +3205,7 @@
             ],
             "title": "Noncanonical cookie domain keeps subdomain scope in guzzlehttp/guzzle",
             "severity": "MEDIUM",
-            "cvss_score": 5.3,
+            "cvss_score": 6.5,
             "actively_exploited": false,
             "vulnerable_version_range": "<7.15.2|>=8.0.0,<8.0.1",
             "fixed_version": "8.0.1",
@@ -3151,7 +3224,8 @@
             },
             "reference_urls": [
                 "https://github.com/guzzle/guzzle/security/advisories/GHSA-f7vp-7xgx-4w4r"
-            ]
+            ],
+            "published_at": "2026-07-26T23:29:38Z"
         },
         {
             "id": "LSN-PKSA-dmw8-jd8k-q3c6",
@@ -3179,7 +3253,8 @@
             },
             "reference_urls": [
                 "https://github.com/Seldaek/monolog/pull/448#issuecomment-68208704"
-            ]
+            ],
+            "published_at": "2014-12-29T00:00:00Z"
         },
         {
             "id": "LSN-PKSA-dpx1-78wg-1kqs",
@@ -3209,7 +3284,8 @@
             },
             "reference_urls": [
                 "https://symfony.com/cve-2026-47732"
-            ]
+            ],
+            "published_at": "2026-05-20T08:00:00Z"
         },
         {
             "id": "LSN-PKSA-dq27-x2jc-ksbp",
@@ -3239,7 +3315,8 @@
             },
             "reference_urls": [
                 "https://symfony.com/cve-2026-133763"
-            ]
+            ],
+            "published_at": "2026-11-24T12:48:46Z"
         },
         {
             "id": "LSN-PKSA-dr6c-z2rf-wh36",
@@ -3269,7 +3346,8 @@
             },
             "reference_urls": [
                 "https://symfony.com/cve-2014-6061"
-            ]
+            ],
+            "published_at": "2014-09-03T07:38:23Z"
         },
         {
             "id": "LSN-PKSA-dw7n-x7f5-zf63",
@@ -3299,7 +3377,8 @@
             },
             "reference_urls": [
                 "https://symfony.com/cve-2026-45075"
-            ]
+            ],
+            "published_at": "2026-05-20T08:00:00Z"
         },
         {
             "id": "LSN-PKSA-f8b8-pbjy-s9k8",
@@ -3310,7 +3389,7 @@
             ],
             "title": "CVE-2018-11386: Denial of service when using PDOSessionHandler",
             "severity": "MEDIUM",
-            "cvss_score": 5.3,
+            "cvss_score": 5.9,
             "actively_exploited": false,
             "vulnerable_version_range": ">=2.0.0,<2.1.0|>=2.1.0,<2.2.0|>=2.2.0,<2.3.0|>=2.3.0,<2.4.0|>=2.4.0,<2.5.0|>=2.5.0,<2.6.0|>=2.6.0,<2.7.0|>=2.7.0,<2.7.48|>=2.8.0,<2.8.41|>=3.0.0,<3.1.0|>=3.1.0,<3.2.0|>=3.2.0,<3.3.0|>=3.3.0,<3.3.17|>=3.4.0,<3.4.11|>=4.0.0,<4.0.11",
             "fixed_version": "4.0.11",
@@ -3329,35 +3408,43 @@
             },
             "reference_urls": [
                 "https://symfony.com/cve-2018-11386"
-            ]
+            ],
+            "published_at": "2018-05-25T11:46:22Z"
         },
         {
             "id": "LSN-PKSA-f9j7-4qg7-xnh7",
             "composer_package": "predis/predis",
             "magento_module_name": "",
             "cves": [],
-            "title": "AbstractAggregateConnection::write() Re-Parses Its Buffer on `\\r\\n`, Enabling Redis Command Injection on Cluster/Replication Connections",
+            "cwe": "CWE-93",
+            "title": "AbstractAggregateConnection::write() CRLF Re-Parsing Enables Redis Command Injection on Cluster/Replication Connections (Predis 3.x)",
             "severity": "CRITICAL",
-            "cvss_score": 9.1,
+            "cvss_score": 9.8,
             "actively_exploited": false,
-            "vulnerable_version_range": "<=3.6.0",
-            "fixed_version": null,
+            "vulnerable_version_range": ">=3.0.0-RC1,<=3.6.0",
+            "fixed_version": "3.6.1",
             "remediation_status": "UPGRADE_REQUIRED",
             "mitigations": [
                 {
-                    "layer": "waf",
-                    "description": "Apply WAF inspection and restrict exposure of features relying on predis/predis until a fixed release is rolled out via your change-management process."
+                    "layer": "application_config",
+                    "description": "Prefer the native PHP ext-redis (phpredis) extension over Predis when available for Magento cache and session backends, reject CR/LF (\\r, \\n) sequences in dynamic Redis keys and values, and avoid passing user-controlled input into Cluster or Replication pipelines."
+                },
+                {
+                    "layer": "network",
+                    "description": "Isolate Redis Cluster and Replication nodes on private internal networks with Redis authentication and least-privilege ACL command restrictions enabled."
                 }
             ],
             "post_patch_hygiene": {
                 "required_if_exposed": true,
                 "steps": [
-                    "Inspect server access and exception logs for exploitation attempts targeting the affected component."
+                    "Inspect Redis server logs, slowlog entries, and application logs for unexpected command execution or anomalous Cluster/Replication activity.",
+                    "Rotate Redis authentication credentials and flush untrusted cache/session namespaces if untrusted input could have reached Predis 3.x Cluster or Replication connections."
                 ]
             },
             "reference_urls": [
                 "https://github.com/predis/predis/security/advisories/GHSA-v32q-pmmw-cf38"
-            ]
+            ],
+            "published_at": "2026-09-17T20:44:11Z"
         },
         {
             "id": "LSN-PKSA-fbvq-z33h-r2np",
@@ -3387,7 +3474,8 @@
             },
             "reference_urls": [
                 "https://symfony.com/blog/cve-2026-48808-sandbox-property-allowlist-bypass-via-the-column-filter-under-sourcepolicyinterface"
-            ]
+            ],
+            "published_at": "2026-05-27T15:00:00Z"
         },
         {
             "id": "LSN-PKSA-ftqt-8gzv-r53t",
@@ -3398,7 +3486,7 @@
             ],
             "title": "CVE-2021-41267: Webcache Poisoning via X-Forwarded-Prefix and sub-request",
             "severity": "MEDIUM",
-            "cvss_score": 5.3,
+            "cvss_score": 6.5,
             "actively_exploited": false,
             "vulnerable_version_range": ">=5.2.0,<5.3.0|>=5.3.0,<5.3.12",
             "fixed_version": "5.3.12",
@@ -3417,14 +3505,16 @@
             },
             "reference_urls": [
                 "https://symfony.com/cve-2021-41267"
-            ]
+            ],
+            "published_at": "2021-10-09T12:10:44Z"
         },
         {
             "id": "LSN-PKSA-fvw5-9t6n-nwvr",
             "composer_package": "guzzlehttp/guzzle",
             "magento_module_name": "",
             "cves": [
-                "CVE-2022-31042"
+                "CVE-2022-31042",
+                "CVE-2022-31043"
             ],
             "title": "Failure to strip the Cookie header on change in host or HTTP downgrade",
             "severity": "HIGH",
@@ -3447,7 +3537,8 @@
             },
             "reference_urls": [
                 "https://github.com/guzzle/guzzle/security/advisories/GHSA-f2wf-25xc-69c9"
-            ]
+            ],
+            "published_at": "2022-06-09T21:36:50Z"
         },
         {
             "id": "LSN-PKSA-fy2t-3c5f-827y",
@@ -3458,7 +3549,7 @@
             ],
             "title": "URI fragments disclosed in redirect Referer headers in guzzlehttp/guzzle",
             "severity": "MEDIUM",
-            "cvss_score": 5.3,
+            "cvss_score": 5.9,
             "actively_exploited": false,
             "vulnerable_version_range": "<7.15.1",
             "fixed_version": "7.15.1",
@@ -3477,7 +3568,8 @@
             },
             "reference_urls": [
                 "https://github.com/guzzle/guzzle/security/advisories/GHSA-h95v-h523-3mw8"
-            ]
+            ],
+            "published_at": "2026-07-18T11:25:58Z"
         },
         {
             "id": "LSN-PKSA-g1zx-twcw-9z6k",
@@ -3505,7 +3597,8 @@
             },
             "reference_urls": [
                 "https://packagist.org/packages/twig/twig"
-            ]
+            ],
+            "published_at": "2013-04-08T00:00:00Z"
         },
         {
             "id": "LSN-PKSA-g7d4-491d-kc6j",
@@ -3535,7 +3628,8 @@
             },
             "reference_urls": [
                 "https://symfony.com/cve-2026-150097"
-            ]
+            ],
+            "published_at": "2026-12-16T08:32:42Z"
         },
         {
             "id": "LSN-PKSA-g9zw-qxh8-pq8w",
@@ -3565,7 +3659,8 @@
             },
             "reference_urls": [
                 "https://symfony.com/blog/cve-2026-48805-sandbox-state-regression-in-deprecated-internal-wrappers-in-src-resources-core-php"
-            ]
+            ],
+            "published_at": "2026-05-27T15:00:00Z"
         },
         {
             "id": "LSN-PKSA-gcrk-3vtt-1r14",
@@ -3576,7 +3671,7 @@
             ],
             "title": "Noncanonical host can bypass host-based checks in guzzlehttp/guzzle",
             "severity": "HIGH",
-            "cvss_score": 7.5,
+            "cvss_score": 7.2,
             "actively_exploited": false,
             "vulnerable_version_range": "<7.15.2|>=8.0.0,<8.0.1",
             "fixed_version": "8.0.1",
@@ -3595,7 +3690,8 @@
             },
             "reference_urls": [
                 "https://github.com/guzzle/guzzle/security/advisories/GHSA-v5mv-p594-2x33"
-            ]
+            ],
+            "published_at": "2026-07-26T23:29:34Z"
         },
         {
             "id": "LSN-PKSA-gm5x-j3mz-71n9",
@@ -3625,7 +3721,8 @@
             },
             "reference_urls": [
                 "https://github.com/guzzle/psr7/security/advisories/GHSA-hq7v-mx3g-29hw"
-            ]
+            ],
+            "published_at": "2026-05-25T22:58:15Z"
         },
         {
             "id": "LSN-PKSA-gnzr-v4vv-v569",
@@ -3653,7 +3750,8 @@
             },
             "reference_urls": [
                 "https://github.com/webonyx/graphql-php/security/advisories/GHSA-5g6h-mm4j-65qm"
-            ]
+            ],
+            "published_at": "2026-12-08T14:31:37Z"
         },
         {
             "id": "LSN-PKSA-gvzg-s447-b5b5",
@@ -3683,7 +3781,8 @@
             },
             "reference_urls": [
                 "https://github.com/guzzle/psr7/security/advisories/GHSA-q7rv-6hp3-vh96"
-            ]
+            ],
+            "published_at": "2022-03-20T13:44:44Z"
         },
         {
             "id": "LSN-PKSA-gw7n-z4yx-7xjt",
@@ -3694,7 +3793,7 @@
             ],
             "title": "Possible sandbox bypass when using a source policy",
             "severity": "HIGH",
-            "cvss_score": 7.5,
+            "cvss_score": 8.8,
             "actively_exploited": false,
             "vulnerable_version_range": ">=2.16.0,<3.0.0|>=3.9.0,<3.26.0",
             "fixed_version": "3.26.0",
@@ -3713,7 +3812,8 @@
             },
             "reference_urls": [
                 "https://symfony.com/cve-2026-24425"
-            ]
+            ],
+            "published_at": "2026-05-20T08:00:00Z"
         },
         {
             "id": "LSN-PKSA-h7cz-q7zq-mdkt",
@@ -3741,7 +3841,8 @@
             },
             "reference_urls": [
                 "https://github.com/phpseclib/phpseclib/security/advisories/GHSA-w3p9-g4p2-h3rr"
-            ]
+            ],
+            "published_at": "2026-11-02T00:00:00Z"
         },
         {
             "id": "LSN-PKSA-h8hf-ytnd-5t9q",
@@ -3752,7 +3853,7 @@
             ],
             "title": "PHP code injection via `{% use %}` template name",
             "severity": "CRITICAL",
-            "cvss_score": 9.1,
+            "cvss_score": 9.8,
             "actively_exploited": false,
             "vulnerable_version_range": ">=1.0.0,<2.0.0|>=2.0.0,<3.0.0|>=3.0.0,<3.26.0",
             "fixed_version": "3.26.0",
@@ -3771,7 +3872,8 @@
             },
             "reference_urls": [
                 "https://symfony.com/cve-2026-46633"
-            ]
+            ],
+            "published_at": "2026-05-20T08:00:00Z"
         },
         {
             "id": "LSN-PKSA-hd3k-4852-jhv2",
@@ -3799,7 +3901,8 @@
             },
             "reference_urls": [
                 "https://symfony.com/blog/security-release-symfony-2-0-19-and-2-1-4"
-            ]
+            ],
+            "published_at": "2012-11-29T00:00:00Z"
         },
         {
             "id": "LSN-PKSA-hgmw-wn4d-hpcy",
@@ -3829,7 +3932,8 @@
             },
             "reference_urls": [
                 "https://symfony.com/cve-2026-46639"
-            ]
+            ],
+            "published_at": "2026-05-20T08:00:00Z"
         },
         {
             "id": "LSN-PKSA-hjpc-r7p2-zyfx",
@@ -3859,7 +3963,8 @@
             },
             "reference_urls": [
                 "https://symfony.com/cve-2026-133767"
-            ]
+            ],
+            "published_at": "2026-11-24T12:48:46Z"
         },
         {
             "id": "LSN-PKSA-hn62-zkx4-1y5q",
@@ -3889,7 +3994,8 @@
             },
             "reference_urls": [
                 "https://github.com/guzzle/psr7/security/advisories/GHSA-wxmh-65f7-jcvw"
-            ]
+            ],
+            "published_at": "2023-04-17T16:00:37Z"
         },
         {
             "id": "LSN-PKSA-hnps-zj41-dx2c",
@@ -3917,7 +4023,8 @@
             },
             "reference_urls": [
                 "https://github.com/webonyx/graphql-php/security/advisories/GHSA-h682-28vx-h9ff"
-            ]
+            ],
+            "published_at": "2026-12-03T15:41:14Z"
         },
         {
             "id": "LSN-PKSA-hr4y-jwk2-1yb9",
@@ -3928,7 +4035,7 @@
             ],
             "title": "CVE-2022-24894: Prevent storing cookie headers in HttpCache",
             "severity": "MEDIUM",
-            "cvss_score": 5.3,
+            "cvss_score": 5.9,
             "actively_exploited": false,
             "vulnerable_version_range": ">=2.0.0,<2.1.0|>=2.1.0,<2.2.0|>=2.2.0,<2.3.0|>=2.3.0,<2.4.0|>=2.4.0,<2.5.0|>=2.5.0,<2.6.0|>=2.6.0,<2.7.0|>=2.7.0,<2.8.0|>=2.8.0,<3.0.0|>=3.0.0,<3.1.0|>=3.1.0,<3.2.0|>=3.2.0,<3.3.0|>=3.3.0,<3.4.0|>=3.4.0,<4.0.0|>=4.0.0,<4.1.0|>=4.1.0,<4.2.0|>=4.2.0,<4.3.0|>=4.3.0,<4.4.0|>=4.4.0,<4.4.50|>=5.0.0,<5.1.0|>=5.1.0,<5.2.0|>=5.2.0,<5.3.0|>=5.3.0,<5.4.0|>=5.4.0,<5.4.20|>=6.0.0,<6.0.20|>=6.1.0,<6.1.12|>=6.2.0,<6.2.6",
             "fixed_version": "6.2.6",
@@ -3947,7 +4054,8 @@
             },
             "reference_urls": [
                 "https://symfony.com/cve-2022-24894"
-            ]
+            ],
+            "published_at": "2023-02-01T08:00:00Z"
         },
         {
             "id": "LSN-PKSA-hrz5-55gq-w5ft",
@@ -3975,7 +4083,8 @@
             },
             "reference_urls": [
                 "https://github.com/guzzle/psr7/security/advisories/GHSA-jwvc-hj95-82hh"
-            ]
+            ],
+            "published_at": "2026-11-17T16:27:04Z"
         },
         {
             "id": "LSN-PKSA-hrzh-wpkq-q111",
@@ -4003,7 +4112,8 @@
             },
             "reference_urls": [
                 "https://github.com/webonyx/graphql-php/security/advisories/GHSA-vfv6-vf9f-x8h6"
-            ]
+            ],
+            "published_at": "2026-12-03T17:22:34Z"
         },
         {
             "id": "LSN-PKSA-hs2m-ms65-2zgg",
@@ -4033,7 +4143,8 @@
             },
             "reference_urls": [
                 "https://symfony.com/cve-2026-133771"
-            ]
+            ],
+            "published_at": "2026-11-23T16:31:37Z"
         },
         {
             "id": "LSN-PKSA-jdbf-c13g-8q6r",
@@ -4063,7 +4174,8 @@
             },
             "reference_urls": [
                 "https://symfony.com/cve-2026-149607"
-            ]
+            ],
+            "published_at": "2026-12-16T08:12:16Z"
         },
         {
             "id": "LSN-PKSA-jdkn-5s14-sggj",
@@ -4093,7 +4205,8 @@
             },
             "reference_urls": [
                 "https://symfony.com/cve-2026-149623"
-            ]
+            ],
+            "published_at": "2026-12-16T08:12:16Z"
         },
         {
             "id": "LSN-PKSA-jj5t-2zs1-dcfm",
@@ -4123,7 +4236,8 @@
             },
             "reference_urls": [
                 "https://github.com/guzzle/psr7/security/advisories/GHSA-34xg-wgjx-8xph"
-            ]
+            ],
+            "published_at": "2026-05-25T22:58:15Z"
         },
         {
             "id": "LSN-PKSA-jsh4-f6tg-bwyq",
@@ -4153,7 +4267,8 @@
             },
             "reference_urls": [
                 "https://github.com/advisories/GHSA-jr22-8qgm-4q87"
-            ]
+            ],
+            "published_at": "2024-03-02T00:31:33Z"
         },
         {
             "id": "LSN-PKSA-jvc3-fczg-nkp1",
@@ -4181,7 +4296,8 @@
             },
             "reference_urls": [
                 "https://github.com/webonyx/graphql-php/security/advisories/GHSA-3q8h-w9h9-m9mh"
-            ]
+            ],
+            "published_at": "2026-12-02T11:57:15Z"
         },
         {
             "id": "LSN-PKSA-k1b4-kshy-xgbh",
@@ -4192,7 +4308,7 @@
             ],
             "title": "CURLOPT_HTTPAUTH option not cleared on change of origin",
             "severity": "HIGH",
-            "cvss_score": 7.5,
+            "cvss_score": 7.7,
             "actively_exploited": false,
             "vulnerable_version_range": ">=7,<7.4.5|>=4,<6.5.8",
             "fixed_version": "7.4.5",
@@ -4211,7 +4327,8 @@
             },
             "reference_urls": [
                 "https://github.com/guzzle/guzzle/security/advisories/GHSA-25mq-v84q-4j7r"
-            ]
+            ],
+            "published_at": "2022-06-20T22:16:07Z"
         },
         {
             "id": "LSN-PKSA-k1tg-4k6j-w4xf",
@@ -4241,7 +4358,8 @@
             },
             "reference_urls": [
                 "https://symfony.com/cve-2026-133743"
-            ]
+            ],
+            "published_at": "2026-11-25T09:12:09Z"
         },
         {
             "id": "LSN-PKSA-k22t-f949-t9g6",
@@ -4252,7 +4370,7 @@
             ],
             "title": "Silent HTTPS proxy downgrade to cleartext",
             "severity": "MEDIUM",
-            "cvss_score": 5.3,
+            "cvss_score": 5.9,
             "actively_exploited": false,
             "vulnerable_version_range": "<7.12.1",
             "fixed_version": "7.12.1",
@@ -4271,7 +4389,8 @@
             },
             "reference_urls": [
                 "https://github.com/guzzle/guzzle/security/advisories/GHSA-wpwq-4j6v-78m3"
-            ]
+            ],
+            "published_at": "2026-06-18T14:12:49Z"
         },
         {
             "id": "LSN-PKSA-k9x8-rxqp-rkb4",
@@ -4301,7 +4420,8 @@
             },
             "reference_urls": [
                 "https://symfony.com/cve-2026-133772"
-            ]
+            ],
+            "published_at": "2026-11-23T16:31:37Z"
         },
         {
             "id": "LSN-PKSA-km2b-zc3b-mjm3",
@@ -4315,7 +4435,7 @@
             "cvss_score": 7.5,
             "actively_exploited": false,
             "vulnerable_version_range": ">=3.0.0,<=3.0.49|>=2.0.0,<=2.0.51|>=0.1.1,<=1.0.26",
-            "fixed_version": null,
+            "fixed_version": "1.0.27",
             "remediation_status": "UPGRADE_REQUIRED",
             "mitigations": [
                 {
@@ -4331,7 +4451,8 @@
             },
             "reference_urls": [
                 "https://github.com/phpseclib/phpseclib/security/advisories/GHSA-94g3-g5v7-q4jg"
-            ]
+            ],
+            "published_at": "2026-03-19T03:03:30Z"
         },
         {
             "id": "LSN-PKSA-kv5x-nfzp-zykx",
@@ -4359,7 +4480,8 @@
             },
             "reference_urls": [
                 "https://github.com/guzzle/guzzle/security/advisories/GHSA-2g6w-c7gx-fxj8"
-            ]
+            ],
+            "published_at": "2026-11-21T21:14:45Z"
         },
         {
             "id": "LSN-PKSA-kvv6-36cr-fkzb",
@@ -4389,7 +4511,8 @@
             },
             "reference_urls": [
                 "https://symfony.com/cve-2026-46627"
-            ]
+            ],
+            "published_at": "2026-05-20T08:00:00Z"
         },
         {
             "id": "LSN-PKSA-kwny-fnyz-754p",
@@ -4417,7 +4540,8 @@
             },
             "reference_urls": [
                 "https://github.com/phpseclib/phpseclib/security/advisories/GHSA-24cm-f9f7-mpgm"
-            ]
+            ],
+            "published_at": "2026-11-20T07:49:22Z"
         },
         {
             "id": "LSN-PKSA-md26-zdw9-222r",
@@ -4447,7 +4571,8 @@
             },
             "reference_urls": [
                 "https://symfony.com/cve-2015-2309"
-            ]
+            ],
+            "published_at": "2015-04-01T18:55:26Z"
         },
         {
             "id": "LSN-PKSA-mfk7-7n9q-vfyt",
@@ -4477,7 +4602,8 @@
             },
             "reference_urls": [
                 "https://symfony.com/cve-2026-135801"
-            ]
+            ],
+            "published_at": "2026-11-04T10:45:07Z"
         },
         {
             "id": "LSN-PKSA-mnsd-qtjt-pgcq",
@@ -4507,7 +4633,8 @@
             },
             "reference_urls": [
                 "https://github.com/phpseclib/phpseclib/pull/1635"
-            ]
+            ],
+            "published_at": "2021-04-06T13:43:13Z"
         },
         {
             "id": "LSN-PKSA-msdq-r83n-tdy4",
@@ -4537,7 +4664,8 @@
             },
             "reference_urls": [
                 "https://symfony.com/blog/security-release-symfony-2-0-20-and-2-1-5-released"
-            ]
+            ],
+            "published_at": "2012-03-19T15:59:52Z"
         },
         {
             "id": "LSN-PKSA-mz8x-xq3c-5zzg",
@@ -4567,7 +4695,8 @@
             },
             "reference_urls": [
                 "https://symfony.com/cve-2026-149602"
-            ]
+            ],
+            "published_at": "2026-12-16T08:12:16Z"
         },
         {
             "id": "LSN-PKSA-mzwg-8xqj-5r9c",
@@ -4597,7 +4726,8 @@
             },
             "reference_urls": [
                 "https://symfony.com/cve-2026-151733"
-            ]
+            ],
+            "published_at": "2026-12-16T08:28:43Z"
         },
         {
             "id": "LSN-PKSA-n14z-jjjg-g8vd",
@@ -4627,7 +4757,8 @@
             },
             "reference_urls": [
                 "https://symfony.com/cve-2026-46635"
-            ]
+            ],
+            "published_at": "2026-05-20T08:00:00Z"
         },
         {
             "id": "LSN-PKSA-n7sg-8f52-pqtf",
@@ -4657,7 +4788,8 @@
             },
             "reference_urls": [
                 "https://symfony.com/blog/twig-security-release-possibility-to-load-a-template-outside-a-configured-directory-when-using-the-filesystem-loader"
-            ]
+            ],
+            "published_at": "2022-09-28T10:36:08Z"
         },
         {
             "id": "LSN-PKSA-n8ny-bp75-h811",
@@ -4687,7 +4819,8 @@
             },
             "reference_urls": [
                 "https://symfony.com/cve-2026-149622"
-            ]
+            ],
+            "published_at": "2026-12-16T08:12:16Z"
         },
         {
             "id": "LSN-PKSA-nqj4-v43p-2gxc",
@@ -4698,7 +4831,7 @@
             ],
             "title": "CVE-2018-14773: Remove support for legacy and risky HTTP headers",
             "severity": "MEDIUM",
-            "cvss_score": 5.3,
+            "cvss_score": 6.5,
             "actively_exploited": false,
             "vulnerable_version_range": ">=2.0.0,<2.1.0|>=2.1.0,<2.2.0|>=2.2.0,<2.3.0|>=2.3.0,<2.4.0|>=2.4.0,<2.5.0|>=2.5.0,<2.6.0|>=2.6.0,<2.7.0|>=2.7.0,<2.7.49|>=2.8.0,<2.8.44|>=3.0.0,<3.1.0|>=3.1.0,<3.2.0|>=3.2.0,<3.3.0|>=3.3.0,<3.3.18|>=3.4.0,<3.4.14|>=4.0.0,<4.0.14|>=4.1.0,<4.1.3",
             "fixed_version": "4.1.3",
@@ -4717,7 +4850,8 @@
             },
             "reference_urls": [
                 "https://symfony.com/blog/cve-2018-14773-remove-support-for-legacy-and-risky-http-headers"
-            ]
+            ],
+            "published_at": "2018-08-01T15:57:00Z"
         },
         {
             "id": "LSN-PKSA-nxjs-s6hn-vb6m",
@@ -4747,7 +4881,8 @@
             },
             "reference_urls": [
                 "https://github.com/symfony/symfony/security/advisories/GHSA-xg2q-4rrq-657q"
-            ]
+            ],
+            "published_at": "2026-11-04T11:26:51Z"
         },
         {
             "id": "LSN-PKSA-pbxn-q67z-kcvj",
@@ -4777,7 +4912,8 @@
             },
             "reference_urls": [
                 "https://github.com/symfony/symfony/security/advisories/GHSA-m884-279h-32v2"
-            ]
+            ],
+            "published_at": "2020-03-30T15:33:25Z"
         },
         {
             "id": "LSN-PKSA-pk8b-hbrx-nn4d",
@@ -4805,7 +4941,8 @@
             },
             "reference_urls": [
                 "https://github.com/phpseclib/phpseclib/security/advisories/GHSA-q4pw-cp3q-jxmp"
-            ]
+            ],
+            "published_at": "2026-11-20T07:47:51Z"
         },
         {
             "id": "LSN-PKSA-pkw5-3qxt-b654",
@@ -4835,7 +4972,8 @@
             },
             "reference_urls": [
                 "https://symfony.com/cve-2026-133766"
-            ]
+            ],
+            "published_at": "2026-11-24T12:48:46Z"
         },
         {
             "id": "LSN-PKSA-pvfq-js7f-y1vd",
@@ -4865,7 +5003,8 @@
             },
             "reference_urls": [
                 "https://symfony.com/cve-2026-149603"
-            ]
+            ],
+            "published_at": "2026-12-16T08:12:16Z"
         },
         {
             "id": "LSN-PKSA-pwh8-d4fr-nywn",
@@ -4876,7 +5015,7 @@
             ],
             "title": "TOCTOU Race Condition enabling remote code execution",
             "severity": "CRITICAL",
-            "cvss_score": 9.1,
+            "cvss_score": 9.8,
             "actively_exploited": false,
             "vulnerable_version_range": "<1.1.4|>=2.0.0,<2.1.1",
             "fixed_version": "2.1.1",
@@ -4895,7 +5034,8 @@
             },
             "reference_urls": [
                 "https://github.com/thephpleague/flysystem/security/advisories/GHSA-9f46-5r25-5wfm"
-            ]
+            ],
+            "published_at": "2021-06-23T23:56:59Z"
         },
         {
             "id": "LSN-PKSA-pwsk-hy21-4gby",
@@ -4925,7 +5065,8 @@
             },
             "reference_urls": [
                 "https://github.com/guzzle/guzzle/security/advisories/GHSA-94pj-82f3-465w"
-            ]
+            ],
+            "published_at": "2026-07-14T18:17:49Z"
         },
         {
             "id": "LSN-PKSA-qbjw-g7cw-56zd",
@@ -4953,7 +5094,8 @@
             },
             "reference_urls": [
                 "https://github.com/guzzle/guzzle/security/advisories/GHSA-fhrc-5gm6-wm85"
-            ]
+            ],
+            "published_at": "2026-12-01T16:52:08Z"
         },
         {
             "id": "LSN-PKSA-qgp8-6q73-5w6n",
@@ -4983,7 +5125,8 @@
             },
             "reference_urls": [
                 "https://symfony.com/cve-2026-135802"
-            ]
+            ],
+            "published_at": "2026-11-04T10:45:07Z"
         },
         {
             "id": "LSN-PKSA-qrgb-4pgm-cz41",
@@ -5013,7 +5156,8 @@
             },
             "reference_urls": [
                 "https://github.com/advisories/GHSA-hm7p-r324-hhf3"
-            ]
+            ],
+            "published_at": "2023-03-06T09:20:00Z"
         },
         {
             "id": "LSN-PKSA-qxvb-2bpp-dnk6",
@@ -5024,7 +5168,7 @@
             ],
             "title": "Host-only cookie scope is not preserved in guzzlehttp/guzzle",
             "severity": "MEDIUM",
-            "cvss_score": 5.3,
+            "cvss_score": 5.9,
             "actively_exploited": false,
             "vulnerable_version_range": "<7.15.1",
             "fixed_version": "7.15.1",
@@ -5043,7 +5187,8 @@
             },
             "reference_urls": [
                 "https://github.com/guzzle/guzzle/security/advisories/GHSA-wm3w-8rrp-j577"
-            ]
+            ],
+            "published_at": "2026-07-18T11:26:02Z"
         },
         {
             "id": "LSN-PKSA-r2s8-8ggg-5r8p",
@@ -5073,7 +5218,8 @@
             },
             "reference_urls": [
                 "https://symfony.com/cve-2026-151743"
-            ]
+            ],
+            "published_at": "2026-12-16T08:36:50Z"
         },
         {
             "id": "LSN-PKSA-rhzp-d9k8-shyq",
@@ -5103,7 +5249,8 @@
             },
             "reference_urls": [
                 "https://symfony.com/cve-2014-5244"
-            ]
+            ],
+            "published_at": "2014-09-03T07:37:21Z"
         },
         {
             "id": "LSN-PKSA-rkkf-636k-qjb3",
@@ -5114,7 +5261,7 @@
             ],
             "title": "Incorrect argument escaping under MSYS2/Git Bash on Windows can lead to destructive file operations",
             "severity": "MEDIUM",
-            "cvss_score": 5.3,
+            "cvss_score": 6.3,
             "actively_exploited": false,
             "vulnerable_version_range": "<5.4.51|>=6.4,<6.4.33|>=7.3,<7.3.11|>=7.4,<7.4.5|>=8.0,<8.0.5",
             "fixed_version": "8.0.5",
@@ -5133,7 +5280,8 @@
             },
             "reference_urls": [
                 "https://github.com/symfony/symfony/security/advisories/GHSA-r39x-jcww-82v6"
-            ]
+            ],
+            "published_at": "2026-01-28T10:12:17Z"
         },
         {
             "id": "LSN-PKSA-rsrk-k4fb-2km5",
@@ -5161,7 +5309,8 @@
             },
             "reference_urls": [
                 "https://github.com/predis/predis/security/advisories/GHSA-9gpg-4h23-3w4q"
-            ]
+            ],
+            "published_at": "2026-10-08T16:47:00Z"
         },
         {
             "id": "LSN-PKSA-sf9j-1gs7-xzvx",
@@ -5173,7 +5322,7 @@
             "cvss_score": 7.5,
             "actively_exploited": false,
             "vulnerable_version_range": "<=15.32.1",
-            "fixed_version": null,
+            "fixed_version": "15.32.2",
             "remediation_status": "UPGRADE_REQUIRED",
             "mitigations": [
                 {
@@ -5189,7 +5338,37 @@
             },
             "reference_urls": [
                 "https://github.com/webonyx/graphql-php/security/advisories/GHSA-fc86-6rv6-2jpm"
-            ]
+            ],
+            "published_at": "2026-04-24T09:21:11Z"
+        },
+        {
+            "id": "LSN-PKSA-sfk9-t83t-wdb5",
+            "composer_package": "hyva-themes/magento2-default-theme",
+            "magento_module_name": "",
+            "cves": [],
+            "title": "Hyva October 2026 Security Release: Default Theme",
+            "severity": "MEDIUM",
+            "cvss_score": 5.3,
+            "actively_exploited": false,
+            "vulnerable_version_range": ">=1.3.6,<1.3.23|>=1.4.0,<1.4.11|>=1.5.0,<1.5.3",
+            "fixed_version": "1.5.3",
+            "remediation_status": "UPGRADE_REQUIRED",
+            "mitigations": [
+                {
+                    "layer": "waf",
+                    "description": "Apply WAF inspection and restrict exposure of features relying on hyva-themes/magento2-default-theme until a fixed release is rolled out via your change-management process."
+                }
+            ],
+            "post_patch_hygiene": {
+                "required_if_exposed": false,
+                "steps": [
+                    "Inspect server access and exception logs for exploitation attempts targeting the affected component."
+                ]
+            },
+            "reference_urls": [
+                "https://docs.hyva.io/hyva-themes/upgrading/security-changelog.html#cross-site-scripting-in-the-msrp-price-and-popup-templates"
+            ],
+            "published_at": "2026-10-12T00:00:00Z"
         },
         {
             "id": "LSN-PKSA-sjvz-tbbr-vwth",
@@ -5219,7 +5398,8 @@
             },
             "reference_urls": [
                 "https://symfony.com/cve-2026-46628"
-            ]
+            ],
+            "published_at": "2026-05-20T08:00:00Z"
         },
         {
             "id": "LSN-PKSA-smrh-yx37-92ws",
@@ -5233,7 +5413,7 @@
             "cvss_score": 7.5,
             "actively_exploited": false,
             "vulnerable_version_range": ">=3.0.0,<=3.0.51|>=2.0.0,<=2.0.53|>=0.1.1,<=1.0.28",
-            "fixed_version": null,
+            "fixed_version": "3.0.52",
             "remediation_status": "UPGRADE_REQUIRED",
             "mitigations": [
                 {
@@ -5249,7 +5429,8 @@
             },
             "reference_urls": [
                 "https://github.com/phpseclib/phpseclib/security/advisories/GHSA-3qpq-r242-jqj7"
-            ]
+            ],
+            "published_at": "2026-04-27T07:10:46Z"
         },
         {
             "id": "LSN-PKSA-sn9k-4yr8-6s9c",
@@ -5260,7 +5441,7 @@
             ],
             "title": "CVE-2019-18887: Use constant time comparison in UriSigner",
             "severity": "HIGH",
-            "cvss_score": 7.5,
+            "cvss_score": 8.1,
             "actively_exploited": false,
             "vulnerable_version_range": ">=2.2.0,<2.3.0|>=2.3.0,<2.4.0|>=2.4.0,<2.5.0|>=2.5.0,<2.6.0|>=2.6.0,<2.7.0|>=2.7.0,<2.8.0|>=2.8.0,<2.8.52|>=3.0.0,<3.1.0|>=3.1.0,<3.2.0|>=3.2.0,<3.3.0|>=3.3.0,<3.4.0|>=3.4.0,<3.4.35|>=4.0.0,<4.1.0|>=4.1.0,<4.2.0|>=4.2.0,<4.2.12|>=4.3.0,<4.3.8",
             "fixed_version": "4.3.8",
@@ -5279,7 +5460,8 @@
             },
             "reference_urls": [
                 "https://symfony.com/cve-2019-18887"
-            ]
+            ],
+            "published_at": "2019-11-13T08:00:00Z"
         },
         {
             "id": "LSN-PKSA-stmn-hvzq-wph6",
@@ -5290,7 +5472,7 @@
             ],
             "title": "HTTP Proxy header vulnerability",
             "severity": "HIGH",
-            "cvss_score": 7.5,
+            "cvss_score": 8.1,
             "actively_exploited": false,
             "vulnerable_version_range": ">=6,<6.2.1|>=4.0.0-rc2,<4.2.4|>=5,<5.3.1",
             "fixed_version": "6.2.1",
@@ -5309,7 +5491,8 @@
             },
             "reference_urls": [
                 "https://github.com/guzzle/guzzle/releases/tag/6.2.1"
-            ]
+            ],
+            "published_at": "2016-07-15T17:44:18Z"
         },
         {
             "id": "LSN-PKSA-szz8-81wy-3x8z",
@@ -5339,7 +5522,8 @@
             },
             "reference_urls": [
                 "https://symfony.com/cve-2026-133768"
-            ]
+            ],
+            "published_at": "2026-11-24T12:48:46Z"
         },
         {
             "id": "LSN-PKSA-t4rz-hp2g-57t1",
@@ -5350,7 +5534,7 @@
             ],
             "title": "CVE-2020-5255: Prevent cache poisoning via a Response Content-Type header",
             "severity": "LOW",
-            "cvss_score": 3.1,
+            "cvss_score": 2.6,
             "actively_exploited": false,
             "vulnerable_version_range": ">=4.4.0,<4.4.7|>=5.0.0,<5.0.7",
             "fixed_version": "5.0.7",
@@ -5369,7 +5553,8 @@
             },
             "reference_urls": [
                 "https://symfony.com/cve-2020-5255"
-            ]
+            ],
+            "published_at": "2020-03-30T14:00:00Z"
         },
         {
             "id": "LSN-PKSA-t5xz-td8w-f35v",
@@ -5399,7 +5584,8 @@
             },
             "reference_urls": [
                 "https://github.com/advisories/GHSA-hg35-mp25-qf6h"
-            ]
+            ],
+            "published_at": "2024-03-02T00:31:33Z"
         },
         {
             "id": "LSN-PKSA-tf6z-kynr-311v",
@@ -5410,7 +5596,7 @@
             ],
             "title": "Request::getHost() poisoning",
             "severity": "MEDIUM",
-            "cvss_score": 5.3,
+            "cvss_score": 6.1,
             "actively_exploited": false,
             "vulnerable_version_range": ">=2.0.0,<2.0.24|>=2.1.0,<2.1.12|>=2.2.0,<2.2.5|>=2.3.0,<2.3.3",
             "fixed_version": "2.3.3",
@@ -5429,7 +5615,8 @@
             },
             "reference_urls": [
                 "https://symfony.com/blog/security-releases-symfony-2-0-24-2-1-12-2-2-5-and-2-3-3-released"
-            ]
+            ],
+            "published_at": "2013-08-17T09:14:49Z"
         },
         {
             "id": "LSN-PKSA-tfq6-ydd8-dhbf",
@@ -5459,7 +5646,8 @@
             },
             "reference_urls": [
                 "https://symfony.com/cve-2026-133764"
-            ]
+            ],
+            "published_at": "2026-11-24T12:48:46Z"
         },
         {
             "id": "LSN-PKSA-thh1-j7h2-5qrt",
@@ -5489,7 +5677,8 @@
             },
             "reference_urls": [
                 "https://symfony.com/cve-2026-149636"
-            ]
+            ],
+            "published_at": "2026-12-16T08:16:58Z"
         },
         {
             "id": "LSN-PKSA-ts7w-qjfc-3p2g",
@@ -5517,7 +5706,8 @@
             },
             "reference_urls": [
                 "https://github.com/guzzle/guzzle/security/advisories/GHSA-hpvq-6rrx-pc47"
-            ]
+            ],
+            "published_at": "2026-11-17T16:27:11Z"
         },
         {
             "id": "LSN-PKSA-v3kg-5xkr-pykw",
@@ -5528,7 +5718,7 @@
             ],
             "title": "Missing output escaping for the null coalesce operator",
             "severity": "MEDIUM",
-            "cvss_score": 5.3,
+            "cvss_score": 4.3,
             "actively_exploited": false,
             "vulnerable_version_range": ">=3.16.0,<3.19.0",
             "fixed_version": "3.19.0",
@@ -5547,7 +5737,8 @@
             },
             "reference_urls": [
                 "https://symfony.com/blog/twig-cve-2025-24374-missing-output-escaping-for-the-null-coalesce-operator"
-            ]
+            ],
+            "published_at": "2025-01-29T06:52:00Z"
         },
         {
             "id": "LSN-PKSA-v6ry-d7gg-9dnc",
@@ -5577,7 +5768,8 @@
             },
             "reference_urls": [
                 "https://symfony.com/cve-2026-133770"
-            ]
+            ],
+            "published_at": "2026-11-24T12:48:46Z"
         },
         {
             "id": "LSN-PKSA-vpz8-6fv7-t3fd",
@@ -5607,7 +5799,8 @@
             },
             "reference_urls": [
                 "https://github.com/advisories/GHSA-jpr7-q523-hx25"
-            ]
+            ],
+            "published_at": "2023-11-27T18:31:14Z"
         },
         {
             "id": "LSN-PKSA-vqxj-j8fm-1q3k",
@@ -5637,7 +5830,8 @@
             },
             "reference_urls": [
                 "https://symfony.com/cve-2026-133751"
-            ]
+            ],
+            "published_at": "2026-11-25T09:22:46Z"
         },
         {
             "id": "LSN-PKSA-vwyr-jj1t-qns6",
@@ -5665,7 +5859,8 @@
             },
             "reference_urls": [
                 "https://github.com/laminas/laminas-http/security/advisories/GHSA-3gxg-2725-584x"
-            ]
+            ],
+            "published_at": "2026-12-11T15:22:47Z"
         },
         {
             "id": "LSN-PKSA-vznr-tgp9-fd7d",
@@ -5676,7 +5871,7 @@
             ],
             "title": "Host Confusion via Weak URI Host Validation in guzzlehttp/psr7",
             "severity": "MEDIUM",
-            "cvss_score": 5.3,
+            "cvss_score": 4.2,
             "actively_exploited": false,
             "vulnerable_version_range": "<2.12.3",
             "fixed_version": "2.12.3",
@@ -5695,7 +5890,8 @@
             },
             "reference_urls": [
                 "https://github.com/guzzle/psr7/security/advisories/GHSA-c2w2-prh8-qm98"
-            ]
+            ],
+            "published_at": "2026-06-23T15:23:02Z"
         },
         {
             "id": "LSN-PKSA-w17b-j6zx-knvn",
@@ -5706,7 +5902,7 @@
             ],
             "title": "CVE-2019-18889: Forbid serializing AbstractAdapter and TagAwareAdapter instances",
             "severity": "CRITICAL",
-            "cvss_score": 9.1,
+            "cvss_score": 9.8,
             "actively_exploited": false,
             "vulnerable_version_range": ">=3.1.0,<3.2.0|>=3.2.0,<3.3.0|>=3.3.0,<3.4.0|>=3.4.0,<3.4.35|>=4.0.0,<4.1.0|>=4.1.0,<4.2.0|>=4.2.0,<4.2.12|>=4.3.0,<4.3.8",
             "fixed_version": "4.3.8",
@@ -5725,7 +5921,8 @@
             },
             "reference_urls": [
                 "https://symfony.com/cve-2019-18889"
-            ]
+            ],
+            "published_at": "2019-11-13T08:00:00Z"
         },
         {
             "id": "LSN-PKSA-w3q2-571g-f8mk",
@@ -5753,7 +5950,8 @@
             },
             "reference_urls": [
                 "https://github.com/guzzle/guzzle/security/advisories/GHSA-gqx6-m769-3x35"
-            ]
+            ],
+            "published_at": "2026-11-17T16:27:07Z"
         },
         {
             "id": "LSN-PKSA-w9tt-7782-78jx",
@@ -5764,10 +5962,10 @@
             ],
             "title": "Flysystem: WhitespacePathNormalizer's control-character (CorruptedPathDetected) check is bypassed by malformed UTF-8 in the path, affecting every adapter",
             "severity": "LOW",
-            "cvss_score": 3.1,
+            "cvss_score": 3.5,
             "actively_exploited": false,
             "vulnerable_version_range": "<=3.35.2",
-            "fixed_version": null,
+            "fixed_version": "3.35.3",
             "remediation_status": "UPGRADE_REQUIRED",
             "mitigations": [
                 {
@@ -5783,7 +5981,8 @@
             },
             "reference_urls": [
                 "https://github.com/advisories/GHSA-cxf4-7mrp-vvpr"
-            ]
+            ],
+            "published_at": "2026-09-29T18:10:14Z"
         },
         {
             "id": "LSN-PKSA-wtxr-p26d-nn42",
@@ -5813,7 +6012,8 @@
             },
             "reference_urls": [
                 "https://symfony.com/cve-2026-45070"
-            ]
+            ],
+            "published_at": "2026-10-28T18:08:54Z"
         },
         {
             "id": "LSN-PKSA-wwb1-81rc-pd65",
@@ -5843,7 +6043,8 @@
             },
             "reference_urls": [
                 "https://symfony.com/cve-2026-47730"
-            ]
+            ],
+            "published_at": "2026-05-20T08:00:00Z"
         },
         {
             "id": "LSN-PKSA-wws7-mr54-jsny",
@@ -5854,7 +6055,7 @@
             ],
             "title": "CVE-2024-51736: Command execution hijack on Windows with Process class",
             "severity": "HIGH",
-            "cvss_score": 7.5,
+            "cvss_score": 8.4,
             "actively_exploited": false,
             "vulnerable_version_range": ">=2.0.0,<3.0.0|>=3.0.0,<4.0.0|>=4.0.0,<5.0.0|>=5.0.0,<5.1.0|>=5.1.0,<5.2.0|>=5.2.0,<5.3.0|>=5.3.0,<5.4.0|>=5.4.0,<5.4.46|>=6.0.0,<6.1.0|>=6.1.0,<6.2.0|>=6.2.0,<6.3.0|>=6.3.0,<6.4.0|>=6.4.0,<6.4.14|>=7.0.0,<7.1.0|>=7.1.0,<7.1.7",
             "fixed_version": "7.1.7",
@@ -5873,7 +6074,8 @@
             },
             "reference_urls": [
                 "https://symfony.com/cve-2024-51736"
-            ]
+            ],
+            "published_at": "2024-11-05T08:00:00Z"
         },
         {
             "id": "LSN-PKSA-xf9h-85bm-f5k3",
@@ -5901,7 +6103,8 @@
             },
             "reference_urls": [
                 "https://github.com/webonyx/graphql-php/security/advisories/GHSA-8vf2-xc29-jgjh"
-            ]
+            ],
+            "published_at": "2026-12-03T15:41:16Z"
         },
         {
             "id": "LSN-PKSA-xmwy-rmx5-m7h4",
@@ -5931,7 +6134,8 @@
             },
             "reference_urls": [
                 "https://symfony.com/cve-2026-108082"
-            ]
+            ],
+            "published_at": "2026-09-15T08:00:00Z"
         },
         {
             "id": "LSN-PKSA-xwpn-zs9j-6wy5",
@@ -5942,10 +6146,10 @@
             ],
             "title": "Unbounded recursion in parser causes stack overflow on crafted nested input",
             "severity": "HIGH",
-            "cvss_score": 7.5,
+            "cvss_score": 8.2,
             "actively_exploited": false,
             "vulnerable_version_range": "<=15.32.2",
-            "fixed_version": null,
+            "fixed_version": "15.32.3",
             "remediation_status": "UPGRADE_REQUIRED",
             "mitigations": [
                 {
@@ -5961,7 +6165,8 @@
             },
             "reference_urls": [
                 "https://github.com/webonyx/graphql-php/security/advisories/GHSA-r7cg-qjjm-xhqq"
-            ]
+            ],
+            "published_at": "2026-04-24T13:50:45Z"
         },
         {
             "id": "LSN-PKSA-xx6c-6d96-db2w",
@@ -5991,7 +6196,8 @@
             },
             "reference_urls": [
                 "https://symfony.com/blog/cve-2026-48807-sandbox-tostring-policy-bypass-via-traversable-in-join-replace-and-in-not-in-operators"
-            ]
+            ],
+            "published_at": "2026-05-27T15:00:00Z"
         },
         {
             "id": "LSN-PKSA-y2cr-5h3j-g3ys",
@@ -6002,7 +6208,7 @@
             ],
             "title": "php-jwt contains weak encryption",
             "severity": "LOW",
-            "cvss_score": 3.1,
+            "cvss_score": 6.5,
             "actively_exploited": false,
             "vulnerable_version_range": "<7.0.0",
             "fixed_version": "7.0.0",
@@ -6021,7 +6227,8 @@
             },
             "reference_urls": [
                 "https://github.com/advisories/GHSA-2x45-7fc3-mxwq"
-            ]
+            ],
+            "published_at": "2025-07-31T21:31:53Z"
         },
         {
             "id": "LSN-PKSA-y6py-qpv1-h52p",
@@ -6051,7 +6258,8 @@
             },
             "reference_urls": [
                 "https://symfony.com/cve-2026-48736"
-            ]
+            ],
+            "published_at": "2026-05-26T08:00:00Z"
         },
         {
             "id": "LSN-PKSA-y75j-trtt-wgfj",
@@ -6062,7 +6270,7 @@
             ],
             "title": "CVE-2019-10912: Prevent destructors with side-effects from being unserialized",
             "severity": "HIGH",
-            "cvss_score": 7.5,
+            "cvss_score": 7.1,
             "actively_exploited": false,
             "vulnerable_version_range": ">=3.1.0,<3.2.0|>=3.2.0,<3.3.0|>=3.3.0,<3.4.0|>=3.4.0,<3.4.26|>=4.0.0,<4.1.0|>=4.1.0,<4.1.12|>=4.2.0,<4.2.7",
             "fixed_version": "4.2.7",
@@ -6081,7 +6289,8 @@
             },
             "reference_urls": [
                 "https://symfony.com/cve-2019-10912"
-            ]
+            ],
+            "published_at": "2019-04-16T11:01:24Z"
         },
         {
             "id": "LSN-PKSA-yccg-mxty-vx8r",
@@ -6111,7 +6320,8 @@
             },
             "reference_urls": [
                 "https://symfony.com/cve-2026-149605"
-            ]
+            ],
+            "published_at": "2026-12-16T08:12:16Z"
         },
         {
             "id": "LSN-PKSA-yd6k-t2gh-1m43",
@@ -6141,7 +6351,8 @@
             },
             "reference_urls": [
                 "https://symfony.com/blog/cve-2026-46636-sandbox-filter-tag-and-function-allow-list-bypass-when-sandbox-state-changes-between-renders"
-            ]
+            ],
+            "published_at": "2026-05-27T15:00:00Z"
         },
         {
             "id": "LSN-PKSA-yfw5-9gnj-n2c7",
@@ -6152,7 +6363,7 @@
             ],
             "title": "Change in port should be considered a change in origin",
             "severity": "HIGH",
-            "cvss_score": 7.5,
+            "cvss_score": 7.7,
             "actively_exploited": false,
             "vulnerable_version_range": ">=7,<7.4.5|>=4,<6.5.8",
             "fixed_version": "7.4.5",
@@ -6171,7 +6382,8 @@
             },
             "reference_urls": [
                 "https://github.com/guzzle/guzzle/security/advisories/GHSA-q559-8m2m-g699"
-            ]
+            ],
+            "published_at": "2022-06-20T22:16:07Z"
         },
         {
             "id": "LSN-PKSA-yhcn-xrg3-68b1",
@@ -6182,7 +6394,7 @@
             ],
             "title": "Unguarded calls to __toString() when nesting an object into an array",
             "severity": "LOW",
-            "cvss_score": 3.1,
+            "cvss_score": 2.2,
             "actively_exploited": false,
             "vulnerable_version_range": ">=1.0.0,<2.0.0|>=2.0.0,<3.0.0|>=3.0.0,<3.11.2|>=3.12.0,<3.14.1",
             "fixed_version": "3.14.1",
@@ -6201,7 +6413,8 @@
             },
             "reference_urls": [
                 "https://symfony.com/blog/cve-2024-51754-unguarded-calls-to-tostring-in-a-sandbox-when-an-object-is-in-an-array-or-an-argument-list"
-            ]
+            ],
+            "published_at": "2024-11-06T08:00:00Z"
         },
         {
             "id": "LSN-PKSA-ynsg-rb8d-7jb5",
@@ -6229,7 +6442,8 @@
             },
             "reference_urls": [
                 "https://github.com/webonyx/graphql-php/security/advisories/GHSA-x958-wpc5-3pwf"
-            ]
+            ],
+            "published_at": "2026-12-03T12:13:54Z"
         },
         {
             "id": "LSN-PKSA-z5nx-dgqc-gmgs",
@@ -6257,7 +6471,8 @@
             },
             "reference_urls": [
                 "https://github.com/webonyx/graphql-php/security/advisories/GHSA-49ch-qr58-h58v"
-            ]
+            ],
+            "published_at": "2026-12-02T13:08:30Z"
         },
         {
             "id": "LSN-PKSA-z7t6-zt6p-wtng",
@@ -6287,7 +6502,8 @@
             },
             "reference_urls": [
                 "https://symfony.com/cve-2026-45073"
-            ]
+            ],
+            "published_at": "2026-05-20T08:00:00Z"
         },
         {
             "id": "LSN-PKSA-z888-whwt-brbj",
@@ -6298,7 +6514,7 @@
             ],
             "title": "Redis command injection and denial of service via CRLF smuggling in pipelined commands on aggregate connections",
             "severity": "CRITICAL",
-            "cvss_score": 9.1,
+            "cvss_score": 9.8,
             "actively_exploited": false,
             "vulnerable_version_range": ">=3.0.0-RC1,<3.3.0",
             "fixed_version": "3.3.0",
@@ -6317,7 +6533,8 @@
             },
             "reference_urls": [
                 "https://github.com/predis/predis/security/advisories/GHSA-w6f5-v2h6-g786"
-            ]
+            ],
+            "published_at": "2026-08-21T20:51:25Z"
         },
         {
             "id": "LSN-PKSA-z9fv-6zwk-yqnt",
@@ -6345,7 +6562,8 @@
             },
             "reference_urls": [
                 "https://github.com/webonyx/graphql-php/security/advisories/GHSA-xm5x-qq66-pr94"
-            ]
+            ],
+            "published_at": "2026-12-03T10:58:14Z"
         },
         {
             "id": "LSN-PKSA-zh4j-by9m-7mz8",
@@ -6356,10 +6574,10 @@
             ],
             "title": "Variable-time HMAC comparison in SSH2::get_binary_packet() uses != instead of hash_equals()",
             "severity": "LOW",
-            "cvss_score": 3.1,
+            "cvss_score": 3.7,
             "actively_exploited": false,
             "vulnerable_version_range": ">=3.0.0,<=3.0.50|>=2.0.0,<=2.0.52|>=0.1.1,<=1.0.27",
-            "fixed_version": null,
+            "fixed_version": "3.0.51",
             "remediation_status": "UPGRADE_REQUIRED",
             "mitigations": [
                 {
@@ -6375,7 +6593,8 @@
             },
             "reference_urls": [
                 "https://github.com/phpseclib/phpseclib/security/advisories/GHSA-r854-jrxh-36qx"
-            ]
+            ],
+            "published_at": "2026-04-10T01:23:57Z"
         },
         {
             "id": "LSN-PKSA-zpmq-mjc2-6kzv",
@@ -6405,7 +6624,8 @@
             },
             "reference_urls": [
                 "https://symfony.com/cve-2026-151726"
-            ]
+            ],
+            "published_at": "2026-12-16T08:12:16Z"
         },
         {
             "id": "LSN-PKSA-zshk-stp9-szj8",
@@ -6435,7 +6655,8 @@
             },
             "reference_urls": [
                 "https://symfony.com/cve-2026-149635"
-            ]
+            ],
+            "published_at": "2026-12-16T08:12:16Z"
         }
     ]
 }

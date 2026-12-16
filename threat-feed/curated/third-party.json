@@ -158,5 +158,40 @@
         "reference_urls": [
             "https://helpx.adobe.com/security/products/magento/apsb26-237.html"
         ]
+    },
+    {
+        "id": "LSN-PKSA-f9j7-4qg7-xnh7",
+        "composer_package": "predis/predis",
+        "magento_module_name": "",
+        "cves": [],
+        "cwe": "CWE-93",
+        "title": "AbstractAggregateConnection::write() CRLF Re-Parsing Enables Redis Command Injection on Cluster/Replication Connections (Predis 3.x)",
+        "severity": "CRITICAL",
+        "cvss_score": 9.8,
+        "actively_exploited": false,
+        "vulnerable_version_range": ">=3.0.0-RC1,<=3.6.0",
+        "fixed_version": "3.6.1",
+        "remediation_status": "UPGRADE_REQUIRED",
+        "mitigations": [
+            {
+                "layer": "application_config",
+                "description": "Prefer the native PHP ext-redis (phpredis) extension over Predis when available for Magento cache and session backends, reject CR/LF (\\r, \\n) sequences in dynamic Redis keys and values, and avoid passing user-controlled input into Cluster or Replication pipelines."
+            },
+            {
+                "layer": "network",
+                "description": "Isolate Redis Cluster and Replication nodes on private internal networks with Redis authentication and least-privilege ACL command restrictions enabled."
+            }
+        ],
+        "post_patch_hygiene": {
+            "required_if_exposed": true,
+            "steps": [
+                "Inspect Redis server logs, slowlog entries, and application logs for unexpected command execution or anomalous Cluster/Replication activity.",
+                "Rotate Redis authentication credentials and flush untrusted cache/session namespaces if untrusted input could have reached Predis 3.x Cluster or Replication connections."
+            ]
+        },
+        "reference_urls": [
+            "https://github.com/predis/predis/security/advisories/GHSA-v32q-pmmw-cf38"
+        ],
+        "published_at": "2026-09-17T20:44:11Z"
     }
 ]

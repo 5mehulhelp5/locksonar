@@ -4,8 +4,11 @@ declare(strict_types=1);
 
 namespace Kadvora\LockSonar\ThreatFeed\Collector;
 
+use DateTimeImmutable;
+use DateTimeZone;
 use JsonException;
 use RuntimeException;
+use Throwable;
 
 final class OsvConnector
 {
@@ -113,6 +116,8 @@ final class OsvConnector
         $safeId = preg_replace('/[^A-Za-z0-9_-]/', '-', $rawId) ?? '';
         $normalizedId = 'LSN-OSV-' . ($safeId !== '' ? $safeId : 'UNKNOWN');
 
+        $publishedAt = $this->normalizePublishedAt($vuln['published'] ?? null);
+
         return [
             'id' => $normalizedId,
             'composer_package' => $packageName,
@@ -141,6 +146,7 @@ final class OsvConnector
                 ],
             ],
             'reference_urls' => $referenceUrls,
+            'published_at' => $publishedAt,
         ];
     }
 
@@ -271,10 +277,17 @@ final class OsvConnector
                 if (!is_array($sevEntry) || !is_string($sevEntry['score'] ?? null)) {
                     continue;
                 }
-                if (is_numeric($sevEntry['score'])) {
-                    $score = (float) $sevEntry['score'];
+                $rawScore = trim($sevEntry['score']);
+                if (is_numeric($rawScore)) {
+                    $score = (float) $rawScore;
                     if ($score >= 0.0 && $score <= 10.0) {
                         $cvss = $score;
+                        break;
+                    }
+                } else {
+                    $vectorScore = $this->calculateCvssV3BaseScore($rawScore);
+                    if ($vectorScore !== null) {
+                        $cvss = $vectorScore;
                         break;
                     }
                 }
@@ -359,6 +372,99 @@ final class OsvConnector
             'LOW' => 3.1,
             default => 5.0,
         };
+    }
+
+    private function normalizePublishedAt(mixed $published): ?string
+    {
+        if (!is_string($published)) {
+            return null;
+        }
+
+        $trimmed = trim($published);
+        if ($trimmed === '') {
+            return null;
+        }
+
+        $utc = new DateTimeZone('UTC');
+
+        try {
+            $parsed = new DateTimeImmutable($trimmed, $utc);
+        } catch (Throwable) {
+            return null;
+        }
+
+        $year = (int) $parsed->format('Y');
+        if ($year < 1990 || $year > 2100) {
+            return null;
+        }
+
+        return $parsed->setTimezone($utc)->format('Y-m-d\TH:i:s\Z');
+    }
+
+    /**
+     * Computes the official FIRST.org CVSS v3.0 / v3.1 Base Score from a vector string.
+     */
+    private function calculateCvssV3BaseScore(string $vector): ?float
+    {
+        if (preg_match('/^CVSS:3\.[01]\/(.+)$/', $vector, $matches) !== 1) {
+            return null;
+        }
+
+        $metrics = [];
+        foreach (explode('/', $matches[1]) as $segment) {
+            $parts = explode(':', $segment, 2);
+            if (count($parts) === 2) {
+                $metrics[$parts[0]] = $parts[1];
+            }
+        }
+
+        $avMap = ['N' => 0.85, 'A' => 0.62, 'L' => 0.55, 'P' => 0.20];
+        $acMap = ['L' => 0.77, 'H' => 0.44];
+        $uiMap = ['N' => 0.85, 'R' => 0.62];
+        $ciaMap = ['H' => 0.56, 'L' => 0.22, 'N' => 0.0];
+        $scope = $metrics['S'] ?? null;
+
+        if (
+            !isset($metrics['AV'], $avMap[$metrics['AV']])
+            || !isset($metrics['AC'], $acMap[$metrics['AC']])
+            || !isset($metrics['PR'])
+            || !isset($metrics['UI'], $uiMap[$metrics['UI']])
+            || ($scope !== 'U' && $scope !== 'C')
+            || !isset($metrics['C'], $ciaMap[$metrics['C']])
+            || !isset($metrics['I'], $ciaMap[$metrics['I']])
+            || !isset($metrics['A'], $ciaMap[$metrics['A']])
+        ) {
+            return null;
+        }
+
+        $prMap = $scope === 'C'
+            ? ['N' => 0.85, 'L' => 0.68, 'H' => 0.50]
+            : ['N' => 0.85, 'L' => 0.62, 'H' => 0.27];
+
+        if (!isset($prMap[$metrics['PR']])) {
+            return null;
+        }
+
+        $iss = 1.0 - ((1.0 - $ciaMap[$metrics['C']]) * (1.0 - $ciaMap[$metrics['I']]) * (1.0 - $ciaMap[$metrics['A']]));
+        if ($iss <= 0.0) {
+            return 0.0;
+        }
+
+        $impact = $scope === 'U'
+            ? 6.42 * $iss
+            : (7.52 * ($iss - 0.029)) - (3.25 * (($iss - 0.02) ** 15));
+
+        $exploitability = 8.22 * $avMap[$metrics['AV']] * $acMap[$metrics['AC']] * $prMap[$metrics['PR']] * $uiMap[$metrics['UI']];
+        $rawScore = $scope === 'U'
+            ? min($impact + $exploitability, 10.0)
+            : min(1.08 * ($impact + $exploitability), 10.0);
+
+        $intInput = (int) round($rawScore * 100000.0);
+        if (($intInput % 10000) === 0) {
+            return $intInput / 100000.0;
+        }
+
+        return (floor($intInput / 10000.0) + 1.0) / 10.0;
     }
 
     private function sanitizeDeploymentAgnosticText(string $text): string

@@ -74,6 +74,12 @@ final class FeedValidator
     ];
 
     /** @var list<string> */
+    private const THIRD_PARTY_OPTIONAL_KEYS = [
+        'cwe',
+        'published_at',
+    ];
+
+    /** @var list<string> */
     private const BRANCH_RULE_KEYS = [
         'branch',
         'requires_base_version',
@@ -457,7 +463,7 @@ final class FeedValidator
         array &$seenIds,
         array &$errors
     ): void {
-        $this->validateExactKeys($thirdParty, self::THIRD_PARTY_KEYS, $path, $errors);
+        $this->validateExactKeys($thirdParty, self::THIRD_PARTY_KEYS, $path, $errors, self::THIRD_PARTY_OPTIONAL_KEYS);
 
         $id = $thirdParty['id'] ?? null;
         if (!is_string($id) || trim($id) === '') {
@@ -525,6 +531,18 @@ final class FeedValidator
         $this->validateMitigations($thirdParty['mitigations'] ?? null, $path . '.mitigations', $errors);
         $this->validatePostPatchHygiene($thirdParty['post_patch_hygiene'] ?? null, $path . '.post_patch_hygiene', $errors);
         $this->validateHttpsUrlList($thirdParty['reference_urls'] ?? null, $path . '.reference_urls', $errors);
+
+        if (array_key_exists('cwe', $thirdParty) && $thirdParty['cwe'] !== null) {
+            if (!is_string($thirdParty['cwe']) || preg_match('/^CWE-\d+$/', $thirdParty['cwe']) !== 1) {
+                $errors[] = sprintf('%s.cwe must be null or match ^CWE-\\d+$.', $path);
+            }
+        }
+
+        if (array_key_exists('published_at', $thirdParty) && $thirdParty['published_at'] !== null) {
+            if (!$this->isValidIso8601Utc($thirdParty['published_at'])) {
+                $errors[] = sprintf('%s.published_at must be null or a valid ISO-8601 UTC timestamp.', $path);
+            }
+        }
     }
 
     /**
@@ -810,17 +828,24 @@ final class FeedValidator
      * @param array<mixed> $data
      * @param list<string> $expectedKeys
      * @param list<string> $errors
+     * @param list<string> $optionalKeys
      */
-    private function validateExactKeys(array $data, array $expectedKeys, string $path, array &$errors): void
-    {
+    private function validateExactKeys(
+        array $data,
+        array $expectedKeys,
+        string $path,
+        array &$errors,
+        array $optionalKeys = []
+    ): void {
         foreach ($expectedKeys as $requiredKey) {
             if (!array_key_exists($requiredKey, $data)) {
                 $errors[] = sprintf('%s is missing required property "%s".', $path, $requiredKey);
             }
         }
 
+        $allowedKeys = array_merge($expectedKeys, $optionalKeys);
         foreach (array_keys($data) as $actualKey) {
-            if (!is_string($actualKey) || !in_array($actualKey, $expectedKeys, true)) {
+            if (!is_string($actualKey) || !in_array($actualKey, $allowedKeys, true)) {
                 $errors[] = sprintf('%s contains unexpected property "%s".', $path, (string) $actualKey);
             }
         }
