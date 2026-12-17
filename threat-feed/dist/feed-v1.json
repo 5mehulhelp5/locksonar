@@ -1,8 +1,8 @@
 {
     "schema_version": "1.0.0",
     "feed_id": "locksonar-community-v1",
-    "generated_at": "2026-12-17T04:13:15Z",
-    "sequence_number": 2026121610,
+    "generated_at": "2026-12-17T12:13:19Z",
+    "sequence_number": 2026121611,
     "branches": {
         "2.4.9": {
             "latest_base_release": "2.4.9",
@@ -6227,6 +6227,35 @@
                 "https://symfony.com/blog/cve-2026-48807-sandbox-tostring-policy-bypass-via-traversable-in-join-replace-and-in-not-in-operators"
             ],
             "published_at": "2026-05-27T15:00:00Z"
+        },
+        {
+            "id": "LSN-PKSA-y19g-qzpp-y38g",
+            "composer_package": "webonyx/graphql-php",
+            "magento_module_name": "",
+            "cves": [],
+            "title": "Quadratic validation cost in KnownDirectives, KnownArgumentNamesOnDirectives, and KnownTypeNames via linear list lookups",
+            "severity": "MEDIUM",
+            "cvss_score": 5.3,
+            "actively_exploited": false,
+            "vulnerable_version_range": "<15.53.2",
+            "fixed_version": "15.53.2",
+            "remediation_status": "UPGRADE_REQUIRED",
+            "mitigations": [
+                {
+                    "layer": "waf",
+                    "description": "Apply WAF inspection and restrict exposure of features relying on webonyx/graphql-php until a fixed release is rolled out via your change-management process."
+                }
+            ],
+            "post_patch_hygiene": {
+                "required_if_exposed": false,
+                "steps": [
+                    "Inspect server access and exception logs for exploitation attempts targeting the affected component."
+                ]
+            },
+            "reference_urls": [
+                "https://github.com/webonyx/graphql-php/security/advisories/GHSA-xvw9-jpc5-m6cj"
+            ],
+            "published_at": "2026-12-17T08:01:28Z"
         },
         {
             "id": "LSN-PKSA-y2cr-5h3j-g3ys",
