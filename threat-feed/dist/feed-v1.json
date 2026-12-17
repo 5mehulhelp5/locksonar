@@ -1,8 +1,8 @@
 {
     "schema_version": "1.0.0",
     "feed_id": "locksonar-community-v1",
-    "generated_at": "2026-12-17T12:13:19Z",
-    "sequence_number": 2026121611,
+    "generated_at": "2026-12-17T21:41:40Z",
+    "sequence_number": 2026121612,
     "branches": {
         "2.4.9": {
             "latest_base_release": "2.4.9",
@@ -5317,7 +5317,7 @@
             "composer_package": "predis/predis",
             "magento_module_name": "",
             "cves": [],
-            "title": "Cluster transaction abort leaves MULTI open: a GET on any missing key turns truthy, writes are dropped",
+            "title": "Aborted cluster transaction leaves MULTI open on the connection",
             "severity": "MEDIUM",
             "cvss_score": 5.3,
             "actively_exploited": false,
@@ -6570,7 +6570,7 @@
             "cves": [
                 "CVE-2026-84372"
             ],
-            "title": "Redis command injection and denial of service via CRLF smuggling in pipelined commands on aggregate connections",
+            "title": "CRLF command injection in cluster and replication pipelines",
             "severity": "CRITICAL",
             "cvss_score": 9.8,
             "actively_exploited": false,
