@@ -1,8 +1,8 @@
 {
     "schema_version": "1.0.0",
     "feed_id": "locksonar-community-v1",
-    "generated_at": "2026-12-16T23:42:05Z",
-    "sequence_number": 2026121609,
+    "generated_at": "2026-12-17T04:13:15Z",
+    "sequence_number": 2026121610,
     "branches": {
         "2.4.9": {
             "latest_base_release": "2.4.9",
@@ -4542,6 +4542,35 @@
                 "https://github.com/phpseclib/phpseclib/security/advisories/GHSA-24cm-f9f7-mpgm"
             ],
             "published_at": "2026-11-20T07:49:22Z"
+        },
+        {
+            "id": "LSN-PKSA-m2sm-vwsc-j9wy",
+            "composer_package": "guzzlehttp/guzzle",
+            "magento_module_name": "",
+            "cves": [],
+            "title": "Proxy request header used as the HTTP proxy on CLI application servers in guzzlehttp/guzzle",
+            "severity": "HIGH",
+            "cvss_score": 7.5,
+            "actively_exploited": false,
+            "vulnerable_version_range": ">=7.0.0,<7.19.1|>=8.0.0,<8.8.1",
+            "fixed_version": "8.8.1",
+            "remediation_status": "UPGRADE_REQUIRED",
+            "mitigations": [
+                {
+                    "layer": "waf",
+                    "description": "Apply WAF inspection and restrict exposure of features relying on guzzlehttp/guzzle until a fixed release is rolled out via your change-management process."
+                }
+            ],
+            "post_patch_hygiene": {
+                "required_if_exposed": false,
+                "steps": [
+                    "Inspect server access and exception logs for exploitation attempts targeting the affected component."
+                ]
+            },
+            "reference_urls": [
+                "https://github.com/guzzle/guzzle/security/advisories/GHSA-jxpx-53gf-mvvw"
+            ],
+            "published_at": "2026-12-17T00:48:11Z"
         },
         {
             "id": "LSN-PKSA-md26-zdw9-222r",
