@@ -35,6 +35,38 @@ final class FeedValidatorTest extends TestCase
         self::assertStringContainsString('$.third_party_advisories[0].cvss_source', $errors);
     }
 
+    public function testStrictV1WireValidationRejectsCvssSourceWhileAcceptingWireCleanV1Feed(): void
+    {
+        $feed = $this->buildValidFeed();
+        /** @var list<array<string, mixed>> $thirdParty */
+        $thirdParty = $feed['third_party_advisories'];
+        $thirdParty[0]['cwe'] = 'CWE-918';
+        $thirdParty[0]['published_at'] = '2026-08-12T17:00:00Z';
+        $feed['third_party_advisories'] = $thirdParty;
+
+        $validator = new FeedValidator();
+        self::assertSame([], $validator->validateV1Wire($feed));
+        self::assertSame([], $validator->validateV1WireJson(json_encode($feed, JSON_THROW_ON_ERROR)));
+
+        /** @var list<array<string, mixed>> $core */
+        $core = $feed['advisories'];
+        $core[0]['cvss_source'] = 'curated';
+        $thirdParty[0]['cvss_source'] = 'reported';
+        $feed['advisories'] = $core;
+        $feed['third_party_advisories'] = $thirdParty;
+
+        // Reading mode accepts optional cvss_source
+        self::assertSame([], $validator->validate($feed));
+
+        // Strict v1.0.0 wire mode rejects cvss_source on both advisory types
+        $wireErrors = implode("\n", $validator->validateV1Wire($feed));
+        self::assertStringContainsString('$.advisories[0] contains unexpected property "cvss_source".', $wireErrors);
+        self::assertStringContainsString(
+            '$.third_party_advisories[0] contains unexpected property "cvss_source".',
+            $wireErrors
+        );
+    }
+
     public function testValidFeedPassesWithoutErrors(): void
     {
         $validator = new FeedValidator();

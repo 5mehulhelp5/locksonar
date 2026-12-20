@@ -1,5 +1,31 @@
 [
     {
+        "id": "LSN-APSB25-88-CUSTOM-ATTRIBUTES",
+        "composer_package": "magento/out-of-process-custom-attributes",
+        "magento_module_name": "",
+        "cves": [
+            "CVE-2025-54236"
+        ],
+        "title": "APSB25-88 additional requirement for Custom Attributes Serializable",
+        "severity": "CRITICAL",
+        "cvss_score": 9.1,
+        "actively_exploited": true,
+        "vulnerable_version_range": ">=0.1.0 <0.4.0",
+        "fixed_version": "0.4.0",
+        "remediation_status": "UPGRADE_REQUIRED",
+        "mitigations": [],
+        "post_patch_hygiene": {
+            "required_if_exposed": true,
+            "steps": [
+                "Review the Adobe advisory and check for signs of unauthorized access."
+            ]
+        },
+        "reference_urls": [
+            "https://experienceleague.adobe.com/en/docs/experience-cloud-kcs/kbarticles/ka-27397",
+            "https://helpx.adobe.com/security/products/magento/apsb25-88.html"
+        ]
+    },
+    {
         "id": "LSN-APSB26-237-SERVICES-ID",
         "composer_package": "magento/services-id",
         "magento_module_name": "Magento_ServicesId",

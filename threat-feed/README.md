@@ -4,7 +4,7 @@ La publicación online requiere respuestas completas de CISA KEV, Packagist y OS
 
 El recolector escribe un registro JSON por fuente en stderr con el prefijo `Source status`. Incluye `status`, `last_success_at` en UTC cuando la fuente completó esta ejecución, `packages_requested` para Packagist y OSV, `records` normalizados y `error`. Cero registros es un resultado válido de una consulta completa. Un fallo deja fecha y conteo en `null` y termina la recolección con código distinto de cero antes de escribir el candidato. El modo explícito `--offline` genera a partir de los datos curados.
 
-El feed conserva `cvss_score` numérico y añade `cvss_source` en avisos de núcleo y de terceros.
+El recolector valida y conserva en memoria la procedencia de la puntuación. El formato firmado 1.0.0 mantiene el campo numérico `cvss_score` y omite `cvss_source` para seguir siendo compatible con los validadores estrictos anteriores. El firmante rechaza el campo adicional. Los lectores admiten ambas formas y tratan la procedencia ausente como desconocida.
 
 - `reported` indica una puntuación upstream o una puntuación calculada desde un vector CVSS upstream.
 - `estimated` indica una aproximación a partir de una etiqueta de severidad.

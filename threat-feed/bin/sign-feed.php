@@ -51,7 +51,7 @@ exit((static function (): int {
         unset($loadedKey);
 
         $validator = new FeedValidator();
-        $errors = $validator->validateJson($rawFeed);
+        $errors = $validator->validateV1WireJson($rawFeed);
         if ($errors !== []) {
             throw new RuntimeException("Feed schema validation failed:\n - " . implode("\n - ", $errors));
         }

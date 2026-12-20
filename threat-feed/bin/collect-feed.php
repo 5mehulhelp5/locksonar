@@ -98,7 +98,7 @@ exit((static function (): int {
         }
 
         $merger = new FeedMerger();
-        $feed = $merger->merge(
+        $inMemoryFeed = $merger->merge(
             $curated,
             $sources['osv'],
             $sources['packagist'],
@@ -107,9 +107,15 @@ exit((static function (): int {
         );
 
         $validator = new FeedValidator();
-        $errors = $validator->validate($feed);
+        $inMemoryErrors = $validator->validate($inMemoryFeed);
+        if ($inMemoryErrors !== []) {
+            throw new RuntimeException("Generated feed failed schema validation:\n - " . implode("\n - ", $inMemoryErrors));
+        }
+
+        $feed = $merger->toV1WirePayload($inMemoryFeed);
+        $errors = $validator->validateV1Wire($feed);
         if ($errors !== []) {
-            throw new RuntimeException("Generated feed failed schema validation:\n - " . implode("\n - ", $errors));
+            throw new RuntimeException("Generated feed failed v1.0.0 wire validation:\n - " . implode("\n - ", $errors));
         }
 
         if ($previousFeed !== null) {

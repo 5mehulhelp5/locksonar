@@ -79,6 +79,26 @@ final class FeedMerger
     }
 
     /**
+     * Keep provenance through validation, then omit it from the strict v1 format.
+     * @param array<string,mixed> $feed
+     * @return array<string,mixed>
+     */
+    public function toV1WirePayload(array $feed): array
+    {
+        foreach (['advisories', 'third_party_advisories'] as $group) {
+            if (!is_array($feed[$group] ?? null)) {
+                continue;
+            }
+            foreach ($feed[$group] as $index => $entry) {
+                if (is_array($entry)) {
+                    unset($feed[$group][$index]['cvss_source']);
+                }
+            }
+        }
+        return $feed;
+    }
+
+    /**
      * @param array<string, mixed> $advisory
      * @param array<string, array{
      *     cve_id: string,
