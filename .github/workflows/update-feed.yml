@@ -4,15 +4,59 @@ on:
   schedule:
     - cron: '0 */6 * * *'
   workflow_dispatch:
+    inputs:
+      operation:
+        description: Check publisher access or publish a signed edition
+        required: true
+        type: choice
+        default: verify-publisher
+        options:
+          - verify-publisher
+          - publish
 
 permissions: {}
 
 concurrency:
-  group: locksonar-update-feed
+  group: ${{ inputs.operation == 'verify-publisher' && 'locksonar-publisher-check' || 'locksonar-update-feed' }}
   cancel-in-progress: false
 
 jobs:
+  verify-publisher:
+    name: Verify the publisher identity without signing or publishing
+    if: >-
+      github.repository == 'kadvora/locksonar' && github.ref == 'refs/heads/main' &&
+      github.event_name == 'workflow_dispatch' && inputs.operation == 'verify-publisher'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      id-token: write
+    steps:
+      - name: Request a read-only token for this repository
+        id: publisher
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
+        with:
+          client-id: ${{ vars.LOCKSONAR_FEED_APP_CLIENT_ID }}
+          permission-contents: read
+
+      - name: Require the expected installation and token scope
+        env:
+          GH_TOKEN: ${{ steps.publisher.outputs.token }}
+          INSTALLATION_ID: ${{ steps.publisher.outputs.installation-id }}
+          EXPECTED_ID: ${{ vars.LOCKSONAR_FEED_INSTALLATION_ID }}
+        run: |
+          set -euo pipefail
+          [[ -n "$GH_TOKEN" && "$EXPECTED_ID" =~ ^[1-9][0-9]*$ && "$INSTALLATION_ID" == "$EXPECTED_ID" ]]
+          gh api --method GET /installation/repositories | jq -e '
+            .total_count == 1 and (.repositories | length) == 1 and
+            .repositories[0].id == 1498983977 and .repositories[0].full_name == "kadvora/locksonar"
+          ' >/dev/null
+          echo "Read-only publisher identity check passed."
+
   update-feed:
+    if: >-
+      github.repository == 'kadvora/locksonar' && github.ref == 'refs/heads/main' &&
+      (github.event_name == 'schedule' ||
+       (github.event_name == 'workflow_dispatch' && inputs.operation == 'publish'))
     name: Collect, Validate, Sign & Verify Feed
     runs-on: ubuntu-latest
     timeout-minutes: 15
