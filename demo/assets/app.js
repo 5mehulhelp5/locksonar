@@ -21,14 +21,14 @@
         sortLabel: 'Risk Priority',
         alertChannel: 'telegram',
         alertProfile: 'technical',
-        scanOverrideAt: null,
-        isScanning: false,
+        scanTimer: null,
         openDetails: {}
     };
 
     var toastTimers = {
         hide: null,
         finish: null,
+        frame: null,
         remainingMs: 0,
         startedAt: 0,
         activeDuration: 0
@@ -202,6 +202,10 @@
             window.clearTimeout(toastTimers.finish);
             toastTimers.finish = null;
         }
+        if (toastTimers.frame !== null) {
+            window.cancelAnimationFrame(toastTimers.frame);
+            toastTimers.frame = null;
+        }
     }
 
     function dismissToast() {
@@ -212,6 +216,7 @@
         }
         toast.classList.remove('is-visible');
         toastTimers.finish = window.setTimeout(function () {
+            toastTimers.finish = null;
             toast.setAttribute('hidden', 'hidden');
             toast.classList.remove('ls-toast-pass', 'ls-toast-warn', 'ls-toast-fail', 'ls-toast-info', 'is-paused');
         }, 220);
@@ -256,7 +261,8 @@
             progressEl.style.animation = 'ls-toast-countdown ' + ms + 'ms linear forwards';
         }
 
-        window.requestAnimationFrame(function () {
+        toastTimers.frame = window.requestAnimationFrame(function () {
+            toastTimers.frame = null;
             toast.classList.add('is-visible');
         });
         startToastCountdown(ms);
@@ -313,8 +319,7 @@
         var feed = snap.feed;
 
         qs('[data-role="store-label"]').textContent = scenario.store_label;
-        var scannedIso = state.scanOverrideAt || snap.scanned_at;
-        qs('[data-role="ls-last-snapshot"]').textContent = 'Last snapshot: ' + formatUtcDateTime(scannedIso);
+        qs('[data-role="ls-last-snapshot"]').textContent = 'Demo snapshot: ' + formatUtcDateTime(snap.scanned_at);
 
         // KPI 1: Global Security State
         var kpiGlobal = qs('[data-role="kpi-global-card"]');
@@ -487,6 +492,9 @@
             details.setAttribute('open', 'open');
         }
         details.addEventListener('toggle', function () {
+            if (!details.isConnected) {
+                return;
+            }
             if (details.open) {
                 state.openDetails[finding.id] = true;
             } else {
@@ -572,6 +580,16 @@
         return details;
     }
 
+    function appendFindingCell(row, label, content) {
+        var cell = el('td', 'ls-finding-cell');
+        cell.setAttribute('role', 'cell');
+        var mobileLabel = el('span', 'ls-cell-label', label);
+        mobileLabel.setAttribute('aria-hidden', 'true');
+        cell.appendChild(mobileLabel);
+        cell.appendChild(content);
+        row.appendChild(cell);
+    }
+
     function renderFindingsTable() {
         var snap = currentScenario().snapshot;
         var allFindings = snap.findings || [];
@@ -602,6 +620,8 @@
         if (filtered.length === 0) {
             var emptyTr = document.createElement('tr');
             var emptyTd = el('td', 'ls-no-matches-cell');
+            emptyTr.setAttribute('role', 'row');
+            emptyTd.setAttribute('role', 'cell');
             emptyTd.setAttribute('colspan', '5');
             emptyTd.appendChild(el('p', '', 'No findings match the current filter or search query.'));
             var resetBtn = el('button', 'ls-btn ls-btn-secondary', 'Reset Filters & Search');
@@ -613,6 +633,7 @@
                 updateFilterButtons();
                 updateSearchClear();
                 renderFindingsTable();
+                qs('[data-role="ls-search"]').focus();
             });
             emptyTd.appendChild(resetBtn);
             emptyTr.appendChild(emptyTd);
@@ -622,21 +643,15 @@
 
         filtered.forEach(function (f) {
             var tr = document.createElement('tr');
+            tr.setAttribute('role', 'row');
             if (f.status === 'MITIGATED_BY_DISABLED_MODULE') {
                 tr.className = 'ls-row-mitigated';
             } else if (f.severity === 'CRITICAL' || f.actively_exploited) {
                 tr.className = 'ls-row-critical';
             }
 
-            // Col 1: Patch Order
-            var tdOrder = document.createElement('td');
-            var hasSeq = typeof f.sequence_order === 'number' && f.sequence_order > 0;
-            tdOrder.appendChild(el('span', hasSeq ? 'ls-order-pill' : 'ls-order-pill ls-order-pill-tp', hasSeq ? '#' + f.sequence_order : '3rd'));
-            tdOrder.appendChild(el('span', 'ls-order-sub', isThirdParty(f) ? 'Third-party' : 'Core chain'));
-            tr.appendChild(tdOrder);
-
-            // Col 2: Advisory & Severity
-            var tdAdv = document.createElement('td');
+            // Advisory & Severity
+            var advisory = el('div', 'ls-cell-value');
             var head = el('div', 'ls-adv-head');
             head.appendChild(el('span', 'ls-adv-id', f.advisory_id || f.id));
             head.appendChild(el('span', 'ls-badge ls-badge-' + severityTone(f.severity), String(f.severity || 'INFO')));
@@ -646,8 +661,8 @@
             if (f.vendor_priority) {
                 head.appendChild(el('span', 'ls-badge ls-badge-info', String(f.vendor_priority)));
             }
-            tdAdv.appendChild(head);
-            tdAdv.appendChild(el('p', 'ls-adv-title', f.title || 'Security Advisory'));
+            advisory.appendChild(head);
+            advisory.appendChild(el('p', 'ls-adv-title', f.title || 'Security Advisory'));
 
             var meta = el('div', 'ls-adv-meta');
             if (Array.isArray(f.cves) && f.cves.length > 0) {
@@ -674,12 +689,17 @@
                 modSpan.appendChild(el('code', '', f.affected_modules.join(', ')));
                 meta.appendChild(modSpan);
             }
-            tdAdv.appendChild(meta);
-            tr.appendChild(tdAdv);
+            advisory.appendChild(meta);
+            appendFindingCell(tr, 'Advisory ID', advisory);
+
+            var order = el('div', 'ls-cell-value');
+            var hasSeq = typeof f.sequence_order === 'number' && f.sequence_order > 0;
+            order.appendChild(el('span', hasSeq ? 'ls-order-pill' : 'ls-order-pill ls-order-pill-tp', hasSeq ? '#' + f.sequence_order : '3rd'));
+            order.appendChild(el('span', 'ls-order-sub', isThirdParty(f) ? 'Third-party' : 'Core chain'));
+            appendFindingCell(tr, 'Patch Order', order);
 
             // Col 3: Status & Risk Signal
-            var tdStatus = document.createElement('td');
-            var stStack = el('div', 'ls-status-stack');
+            var stStack = el('div', 'ls-cell-value ls-status-stack');
             if (f.status === 'MITIGATED_BY_DISABLED_MODULE') {
                 stStack.appendChild(el('span', 'ls-badge ls-badge-pass', 'MITIGATED (DISABLED)'));
             } else {
@@ -694,27 +714,26 @@
             if (f.detection_source) {
                 stStack.appendChild(el('span', 'ls-status-note', 'Source: ' + f.detection_source));
             }
-            tdStatus.appendChild(stStack);
-            tr.appendChild(tdStatus);
+            appendFindingCell(tr, 'Status', stStack);
 
             // Col 4: Exposure Days
-            var tdExp = document.createElement('td');
+            var exposure = el('div', 'ls-cell-value');
             if (typeof f.exposure_days === 'number') {
                 var expEl = el('div', f.exposure_days >= 30 ? 'ls-exposure-days is-urgent' : 'ls-exposure-days', f.exposure_days + 'd');
-                tdExp.appendChild(expEl);
+                exposure.appendChild(expEl);
                 if (f.first_exposed_at) {
-                    tdExp.appendChild(el('span', 'ls-exposure-sub', 'Since ' + String(f.first_exposed_at).slice(0, 10)));
+                    exposure.appendChild(el('span', 'ls-exposure-sub', 'Since ' + String(f.first_exposed_at).slice(0, 10)));
                 }
             } else {
-                tdExp.appendChild(el('span', 'ls-badge ls-badge-pass', '0d'));
-                tdExp.appendChild(el('span', 'ls-exposure-sub', 'Not actively exposed'));
+                exposure.appendChild(el('span', 'ls-badge ls-badge-pass', '0d'));
+                exposure.appendChild(el('span', 'ls-exposure-sub', 'Not actively exposed'));
             }
-            tr.appendChild(tdExp);
+            appendFindingCell(tr, 'Exposure', exposure);
 
             // Col 5: Mitigations
-            var tdMit = document.createElement('td');
-            tdMit.appendChild(buildDetailsAccordion(f));
-            tr.appendChild(tdMit);
+            var mitigation = el('div', 'ls-cell-value');
+            mitigation.appendChild(buildDetailsAccordion(f));
+            appendFindingCell(tr, 'Mitigation', mitigation);
 
             tbody.appendChild(tr);
         });
@@ -825,7 +844,7 @@
         // Telegram
         var tgContainer = qs('[data-role="telegram-message"]');
         renderSafeTelegramNodes(profileAlerts.telegram_html, tgContainer);
-        var ts = state.scanOverrideAt || scenario.snapshot.scanned_at;
+        var ts = scenario.snapshot.scanned_at;
         var tgTime = qs('[data-role="telegram-time"]');
         if (tgTime && ts) {
             var d = new Date(ts);
@@ -865,7 +884,7 @@
                 btn.classList.add('is-sorted', state.sortDir === 'asc' ? 'is-asc' : 'is-desc');
                 if (th) { th.setAttribute('aria-sort', state.sortDir === 'asc' ? 'ascending' : 'descending'); }
             } else if (th) {
-                th.setAttribute('aria-sort', 'none');
+                th.removeAttribute('aria-sort');
             }
         });
 
@@ -895,9 +914,10 @@
             var active = btn.getAttribute('data-tab') === tabName;
             btn.classList.toggle('is-active', active);
             btn.setAttribute('aria-selected', active ? 'true' : 'false');
+            btn.tabIndex = active ? 0 : -1;
         });
         qsa('[data-role="tab-panel"]').forEach(function (panel) {
-            if (panel.getAttribute('data-panel') === tabName) {
+            if (state.data && panel.getAttribute('data-panel') === tabName) {
                 panel.removeAttribute('hidden');
             } else {
                 panel.setAttribute('hidden', 'hidden');
@@ -916,35 +936,29 @@
         renderAlertPreviews();
     }
 
-    function runSimulatedScan() {
-        if (state.isScanning) {
-            return;
-        }
-        state.isScanning = true;
-
+    function setScanInProgress(inProgress) {
         var scanBtn = qs('[data-role="ls-run-scan"]');
         var btnLabel = qs('[data-role="ls-btn-label"]', scanBtn);
-        var dashContent = qs('#panel-dashboard');
-
-        scanBtn.disabled = true;
-        scanBtn.setAttribute('aria-busy', 'true');
-        scanBtn.classList.add('is-loading');
-        btnLabel.textContent = 'Scanning...';
-        dashContent.classList.add('is-scanning');
-
-        window.setTimeout(function () {
-            state.scanOverrideAt = new Date().toISOString();
-            state.isScanning = false;
-
-            scanBtn.disabled = false;
+        if (inProgress) {
+            scanBtn.setAttribute('aria-disabled', 'true');
+            scanBtn.setAttribute('aria-busy', 'true');
+        } else {
             scanBtn.removeAttribute('aria-busy');
-            scanBtn.classList.remove('is-loading');
-            btnLabel.textContent = 'Run Scan Now';
-            dashContent.classList.remove('is-scanning');
+            scanBtn.removeAttribute('aria-disabled');
+        }
+        scanBtn.classList.toggle('is-loading', inProgress);
+        btnLabel.textContent = inProgress ? 'Simulating…' : 'Simulate Scan';
+        qs('#panel-dashboard').classList.toggle('is-scanning', inProgress);
+    }
 
-            renderHeaderAndKpis();
-            renderAlertPreviews();
-
+    function runSimulatedScan() {
+        if (state.scanTimer !== null) {
+            return;
+        }
+        setScanInProgress(true);
+        state.scanTimer = window.setTimeout(function () {
+            state.scanTimer = null;
+            setScanInProgress(false);
             qsa('.ls-kpi-card').forEach(function (card) {
                 card.classList.remove('ls-kpi-refreshed');
                 void card.offsetWidth;
@@ -958,12 +972,11 @@
             if (kpi.mitigated > 0) {
                 detailParts.push(kpi.mitigated + ' mitigated');
             }
-            detailParts.push(kpi.posturePass + '/' + kpi.postureTotal + ' PCI-DSS passed');
-            detailParts.push('Ed25519 verified');
+            detailParts.push(kpi.posturePass + '/' + kpi.postureTotal + ' sample posture checks passed');
 
             showToast(
-                'Passive Security Scan Completed',
-                detailParts.join(' · '),
+                'Simulated Scan Completed',
+                'Demo snapshot unchanged. ' + detailParts.join(' · '),
                 kpi.overall.tone,
                 5500
             );
@@ -975,13 +988,20 @@
         qsa('[data-role="scenario-btn"]').forEach(function (btn) {
             btn.addEventListener('click', function () {
                 var target = btn.getAttribute('data-scenario');
-                if (!target || target === state.scenarioKey) {
+                if (!state.data || !target || target === state.scenarioKey) {
                     return;
                 }
+                if (state.scanTimer !== null) {
+                    window.clearTimeout(state.scanTimer);
+                    state.scanTimer = null;
+                    setScanInProgress(false);
+                }
+                qsa('.ls-kpi-card.ls-kpi-refreshed').forEach(function (card) {
+                    card.classList.remove('ls-kpi-refreshed');
+                });
                 state.scenarioKey = target;
                 state.filter = 'all';
                 state.search = '';
-                state.scanOverrideAt = null;
                 state.openDetails = {};
                 qs('[data-role="ls-search"]').value = '';
 
@@ -1002,13 +1022,37 @@
         });
 
         // Workspace Tabs
-        qsa('[data-role="workspace-tab"]').forEach(function (btn) {
+        var tabs = qsa('[data-role="workspace-tab"]');
+        tabs.forEach(function (btn, index) {
             btn.addEventListener('click', function () {
                 switchTab(btn.getAttribute('data-tab'));
             });
+            btn.addEventListener('keydown', function (event) {
+                var targetIndex;
+                switch (event.key) {
+                case 'ArrowLeft':
+                    targetIndex = (index + tabs.length - 1) % tabs.length;
+                    break;
+                case 'ArrowRight':
+                    targetIndex = (index + 1) % tabs.length;
+                    break;
+                case 'Home':
+                    targetIndex = 0;
+                    break;
+                case 'End':
+                    targetIndex = tabs.length - 1;
+                    break;
+                default:
+                    return;
+                }
+                event.preventDefault();
+                var tab = tabs[targetIndex];
+                switchTab(tab.getAttribute('data-tab'));
+                tab.focus();
+            });
         });
 
-        // Run Scan Now
+        // Simulate scan
         qs('[data-role="ls-run-scan"]').addEventListener('click', runSimulatedScan);
 
         // Export Actions
@@ -1175,7 +1219,7 @@
             .then(function (json) {
                 state.data = json;
                 qs('[data-role="load-state"]').setAttribute('hidden', 'hidden');
-                switchTab('dashboard');
+                switchTab(state.activeTab);
                 renderAll();
             })
             .catch(function (err) {

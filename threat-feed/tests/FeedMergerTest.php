@@ -8,10 +8,48 @@ use DateTimeImmutable;
 use DateTimeZone;
 use Kadvora\LockSonar\ThreatFeed\Collector\FeedMerger;
 use Kadvora\LockSonar\ThreatFeed\Schema\FeedValidator;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 final class FeedMergerTest extends TestCase
 {
+    #[DataProvider('cvssSourceCases')]
+    public function testMergesScoreAndSourceTogether(
+        float $packagistScore,
+        string $packagistSource,
+        float $osvScore,
+        string $osvSource,
+        float $expectedScore,
+        string $expectedSource
+    ): void {
+        $shared = ['composer_package' => 'example/package', 'cves' => ['CVE-2099-90001']];
+        $packagist = $shared + ['id' => 'LSN-PKSA-TEST', 'cvss_score' => $packagistScore, 'cvss_source' => $packagistSource];
+        $osv = $shared + ['id' => 'LSN-OSV-TEST', 'cvss_score' => $osvScore, 'cvss_source' => $osvSource];
+        $feed = (new FeedMerger())->merge(
+            ['branches' => [], 'advisories' => [], 'third_party_advisories' => []],
+            [$osv],
+            [$packagist],
+            [],
+            1
+        );
+
+        /** @var list<array<string, mixed>> $entries */
+        $entries = $feed['third_party_advisories'];
+        self::assertCount(1, $entries);
+        self::assertSame($expectedScore, $entries[0]['cvss_score']);
+        self::assertSame($expectedSource, $entries[0]['cvss_source']);
+    }
+
+    /** @return iterable<string, array{float, string, float, string, float, string}> */
+    public static function cvssSourceCases(): iterable
+    {
+        yield 'reported score equals estimate' => [7.5, 'estimated', 7.5, 'reported', 7.5, 'reported'];
+        yield 'reported score survives equal OSV estimate' => [7.5, 'reported', 7.5, 'estimated', 7.5, 'reported'];
+        yield 'higher estimate cannot override reported score' => [7.5, 'reported', 9.1, 'estimated', 7.5, 'reported'];
+        yield 'reported zero is valid' => [5.3, 'unknown', 0.0, 'reported', 0.0, 'reported'];
+        yield 'higher estimate remains an estimate' => [5.3, 'estimated', 7.5, 'estimated', 7.5, 'estimated'];
+    }
+
     public function testDeterministicMergeCuratedPrecedenceAndCisaKevEnrichment(): void
     {
         $curated = [
@@ -305,6 +343,7 @@ final class FeedMergerTest extends TestCase
                 'title' => 'Symfony Cache Poisoning',
                 'severity' => 'HIGH',
                 'cvss_score' => 7.5,
+                'cvss_source' => 'estimated',
                 'actively_exploited' => false,
                 'vulnerable_version_range' => '<=7.4.26',
                 'fixed_version' => null,
@@ -328,6 +367,7 @@ final class FeedMergerTest extends TestCase
                 'title' => 'OSV Symfony Cache Poisoning',
                 'severity' => 'HIGH',
                 'cvss_score' => 8.6,
+                'cvss_source' => 'reported',
                 'actively_exploited' => false,
                 'vulnerable_version_range' => '>=7.4.0,<7.4.27',
                 'fixed_version' => '7.4.27',
@@ -364,6 +404,7 @@ final class FeedMergerTest extends TestCase
         self::assertSame('>=3.0.0-RC1,<=3.6.0', $predis['vulnerable_version_range']);
         self::assertSame('3.6.1', $predis['fixed_version']);
         self::assertSame(9.8, $predis['cvss_score']);
+        self::assertSame('curated', $predis['cvss_source']);
         self::assertSame('CWE-93', $predis['cwe']);
         self::assertSame('Curated Predis 3.x CRLF Injection', $predis['title']);
         self::assertSame(['CVE-2026-99001'], $predis['cves']);
@@ -376,6 +417,7 @@ final class FeedMergerTest extends TestCase
         $symfony = $thirdParty[1];
         self::assertSame('LSN-PKSA-symf-1111-2222', $symfony['id']);
         self::assertSame(8.6, $symfony['cvss_score']);
+        self::assertSame('reported', $symfony['cvss_source']);
         self::assertSame(['CVE-2026-55001', 'CVE-2026-55002'], $symfony['cves']);
         self::assertSame('7.4.27', $symfony['fixed_version']);
         self::assertSame('2026-12-10T10:00:00Z', $symfony['published_at']);

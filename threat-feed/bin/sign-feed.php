@@ -72,7 +72,7 @@ exit((static function (): int {
             }
 
             $guard = new RegressionGuard();
-            $guard->assertNoRegression($previousDecoded, $candidateDecoded);
+            $guard->assertNoRegression($previousDecoded, $candidateDecoded, requireStrictSequenceIncrease: true);
         }
 
         $signer = new Ed25519Signer();

@@ -1,0 +1,8 @@
+{
+  "name": "locksonar-admin-smoke",
+  "private": true,
+  "engines": { "node": ">=20" },
+  "devDependencies": {
+    "playwright": "1.66.0"
+  }
+}

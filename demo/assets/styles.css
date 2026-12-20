@@ -246,6 +246,7 @@ pre,
 .locksonar-dashboard main button:focus-visible,
 .locksonar-dashboard main summary:focus-visible,
 .locksonar-dashboard main input:focus-visible,
+.locksonar-dashboard main [role="tabpanel"]:focus-visible,
 .demo-footer a:focus-visible {
     outline: 2px solid #0284c7;
     outline-offset: 2px;
@@ -361,7 +362,7 @@ pre,
 }
 
 .ls-tab-btn.is-active {
-    background: #0284c7;
+    background: #0369a1;
     color: #ffffff;
 }
 
@@ -537,7 +538,8 @@ pre,
     min-height: 36px;
 }
 
-.ls-btn:disabled {
+.ls-btn:disabled,
+.ls-btn[aria-disabled="true"] {
     opacity: 0.65;
     cursor: not-allowed;
 }
@@ -814,6 +816,10 @@ pre,
     max-width: 74ch;
 }
 
+.ls-panel-header p + p {
+    margin-top: 6px;
+}
+
 .ls-panel-actions {
     display: flex;
     flex-wrap: wrap;
@@ -986,7 +992,7 @@ pre,
     color: var(--ls-ink);
 }
 
-/* Findings Table — locked proportions matching Magento Adminhtml fix */
+/* Findings table */
 .ls-table-wrap {
     width: 100%;
     overflow-x: auto;
@@ -1115,6 +1121,10 @@ pre,
 
 .ls-table tbody tr.ls-row-mitigated {
     background: #f8fafc;
+}
+
+.ls-cell-label {
+    display: none;
 }
 
 .ls-order-pill {
@@ -1690,6 +1700,89 @@ pre,
     .ls-webhook-grid {
         grid-template-columns: 1fr;
     }
+
+    .ls-table-wrap {
+        overflow: visible;
+    }
+
+    .ls-table,
+    .ls-table thead,
+    .ls-table tbody,
+    .ls-table tbody tr {
+        display: block;
+        min-width: 0;
+    }
+
+    .ls-table thead tr {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .ls-table thead th {
+        width: auto;
+        min-width: 0;
+        border-radius: 0;
+    }
+
+    .ls-table thead th.ls-col-mitigation {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+
+    .ls-sort-btn {
+        min-height: 44px;
+    }
+
+    .locksonar-dashboard main .ls-sort-btn:focus-visible {
+        outline-offset: -3px;
+    }
+
+    .ls-table tbody tr + tr {
+        border-top: 1px solid var(--ls-border-strong);
+    }
+
+    .ls-table tbody td {
+        display: block;
+        border-bottom: 0;
+    }
+
+    .ls-table tbody .ls-finding-cell {
+        display: grid;
+        grid-template-columns: minmax(0, 6.25rem) minmax(0, 1fr);
+        align-items: start;
+        gap: 8px;
+        padding: 6px 12px;
+        overflow-wrap: anywhere;
+    }
+
+    .ls-table tbody .ls-finding-cell:first-child {
+        padding-top: 12px;
+    }
+
+    .ls-table tbody .ls-finding-cell:last-child {
+        padding-bottom: 12px;
+    }
+
+    .ls-cell-label {
+        display: block;
+        padding-top: 3px;
+        color: var(--ls-muted);
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+    .ls-finding-cell:last-child .ls-cell-label {
+        padding-top: 12px;
+    }
+
+    .ls-details summary {
+        min-height: 44px;
+    }
 }
 
 @media (max-width: 720px) {
@@ -1706,14 +1799,15 @@ pre,
     }
 
     .ls-workspace-tabs {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
         width: 100%;
     }
 
     .ls-tab-btn {
-        flex: 1 1 auto;
         text-align: center;
-        padding: 8px 10px;
-        min-height: 40px;
+        padding: 8px 6px;
+        min-height: 44px;
     }
 
     .ls-kpi-grid,
@@ -1754,6 +1848,11 @@ pre,
 
     .ls-telegram-chat-body {
         padding: 12px;
+    }
+
+    .ls-webhook-endpoint {
+        min-width: 0;
+        overflow-wrap: anywhere;
     }
 }
 

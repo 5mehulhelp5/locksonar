@@ -41,7 +41,9 @@ final class RegressionGuard
         $prevSeq = is_int($previousFeed['sequence_number'] ?? null) ? $previousFeed['sequence_number'] : 0;
         $candSeq = is_int($candidateFeed['sequence_number'] ?? null) ? $candidateFeed['sequence_number'] : 0;
 
-        if ($candSeq < $prevSeq) {
+        if ($requireStrictSequenceIncrease && ($prevSeq < 1 || $candSeq < 1)) {
+            $violations[] = 'Previous and candidate sequence_number must be positive integers for publication.';
+        } elseif ($candSeq < $prevSeq) {
             $violations[] = sprintf(
                 'sequence_number regressed from %d to %d (rollback forbidden).',
                 $prevSeq,

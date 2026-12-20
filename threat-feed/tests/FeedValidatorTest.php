@@ -9,6 +9,32 @@ use PHPUnit\Framework\TestCase;
 
 final class FeedValidatorTest extends TestCase
 {
+    public function testCvssSourceIsOptionalAndRestrictedForBothAdvisoryTypes(): void
+    {
+        $feed = $this->buildValidFeed();
+        $validator = new FeedValidator();
+        self::assertSame([], $validator->validate($feed));
+
+        /** @var list<array<string, mixed>> $core */
+        $core = $feed['advisories'];
+        /** @var list<array<string, mixed>> $thirdParty */
+        $thirdParty = $feed['third_party_advisories'];
+        $core[0]['cvss_source'] = 'curated';
+        $thirdParty[0]['cvss_source'] = 'estimated';
+        $feed['advisories'] = $core;
+        $feed['third_party_advisories'] = $thirdParty;
+        self::assertSame([], $validator->validate($feed));
+
+        $core[0]['cvss_source'] = 'measured';
+        $thirdParty[0]['cvss_source'] = null;
+        $feed['advisories'] = $core;
+        $feed['third_party_advisories'] = $thirdParty;
+        $errors = implode("\n", $validator->validate($feed));
+
+        self::assertStringContainsString('$.advisories[0].cvss_source', $errors);
+        self::assertStringContainsString('$.third_party_advisories[0].cvss_source', $errors);
+    }
+
     public function testValidFeedPassesWithoutErrors(): void
     {
         $validator = new FeedValidator();

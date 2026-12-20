@@ -16,6 +16,7 @@ concurrency:
 
 jobs:
   deploy:
+    if: github.repository == 'kadvora/locksonar' && github.ref == 'refs/heads/main'
     name: Publish Static Interactive Demo
     runs-on: ubuntu-latest
     timeout-minutes: 10

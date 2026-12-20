@@ -6,6 +6,8 @@ on:
     paths:
       - 'magento-module/**'
       - '.github/workflows/split-module.yml'
+      - 'scripts/split-module.sh'
+      - 'scripts/tests/split-module.sh'
   release:
     types: [published]
   workflow_dispatch:
@@ -13,33 +15,48 @@ on:
 permissions: {}
 
 concurrency:
-  group: split-module
+  group: split-module-${{ github.event_name == 'release' && github.ref || 'main' }}
   cancel-in-progress: false
 
 jobs:
   split:
+    if: >-
+      github.repository == 'kadvora/locksonar' &&
+      (github.ref == 'refs/heads/main' ||
+       (github.event_name == 'release' && github.ref_type == 'tag'))
     name: Sync magento-module to kadvora/module-locksonar
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
       contents: read
     steps:
-      - name: Checkout full history
+      - name: Checkout scripts from this workflow revision
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
-          ref: ${{ github.event_name == 'release' && github.event.release.tag_name || 'main' }}
+          ref: ${{ github.workflow_sha }}
+          path: split-control
+          persist-credentials: false
+
+      - name: Checkout source with full history
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ github.event_name == 'workflow_dispatch' && 'refs/heads/main' || github.sha }}
+          path: split-source
           fetch-depth: 0
           persist-credentials: false
 
+      - name: Test mirror sync with local Git repositories
+        run: bash split-control/scripts/tests/split-module.sh
+
       - name: Validate magento-module/composer.json
-        working-directory: magento-module
+        working-directory: split-source/magento-module
         run: composer validate --strict --no-check-publish
 
       - name: Split and push magento-module subtree
+        working-directory: split-source
         env:
           DEPLOY_KEY: ${{ secrets.MODULE_SPLIT_DEPLOY_KEY }}
-          EVENT_NAME: ${{ github.event_name }}
-          RELEASE_TAG: ${{ github.event.release.tag_name }}
+          DESTINATION_REF: ${{ github.event_name == 'release' && format('refs/tags/{0}', github.event.release.tag_name) || 'refs/heads/main' }}
           MIRROR_REPO: git@github.com:kadvora/module-locksonar.git
         run: |
           set -euo pipefail
@@ -54,19 +71,12 @@ jobs:
 
           printf '%s\n' "${DEPLOY_KEY}" > "${SSH_DIR}/id_ed25519"
           chmod 600 "${SSH_DIR}/id_ed25519"
-          ssh-keyscan -t ed25519 github.com > "${SSH_DIR}/known_hosts" 2>/dev/null
+          # Verify against https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/githubs-ssh-key-fingerprints
+          printf '%s\n' 'github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl' > "${SSH_DIR}/known_hosts"
           chmod 600 "${SSH_DIR}/known_hosts"
 
           export GIT_SSH_COMMAND="ssh -i ${SSH_DIR}/id_ed25519 -o UserKnownHostsFile=${SSH_DIR}/known_hosts -o StrictHostKeyChecking=yes -o IdentitiesOnly=yes"
+          unset DEPLOY_KEY
 
-          SPLIT_SHA="$(git subtree split --prefix=magento-module HEAD)"
-          echo "Split commit SHA: ${SPLIT_SHA}"
-
-          if [[ "${EVENT_NAME}" == "release" && -n "${RELEASE_TAG}" ]]; then
-            echo "Pushing main and tag ${RELEASE_TAG} to ${MIRROR_REPO}..."
-            git push "${MIRROR_REPO}" "${SPLIT_SHA}:refs/heads/main"
-            git push "${MIRROR_REPO}" "${SPLIT_SHA}:refs/tags/${RELEASE_TAG}"
-          else
-            echo "Pushing main branch to ${MIRROR_REPO}..."
-            git push "${MIRROR_REPO}" "${SPLIT_SHA}:refs/heads/main"
-          fi
+          SOURCE_COMMIT="$(git rev-parse --verify HEAD)"
+          bash ../split-control/scripts/split-module.sh "${MIRROR_REPO}" "${SOURCE_COMMIT}" "${DESTINATION_REF}"

@@ -82,7 +82,7 @@ jobs:
         working-directory: threat-feed
         run: composer install --no-interaction --prefer-dist --no-progress
 
-      - name: Collect sources and validate candidate
+      - name: Require complete source collection and validate candidate
         working-directory: threat-feed
         run: |
           cp dist/feed-v1.json "$RUNNER_TEMP/feed-v1.previous.json"

@@ -61,19 +61,46 @@ LockSonar avoids brittle single-source version checks by layering three independ
 
 ### Layer 1 — Exact-Path Code Fingerprinting (`CodeFingerprintVerifier`)
 - Highest fidelity, **O(1)** complexity — zero recursive directory scans.
-- Evaluates only explicit relative file paths declared in `file_fingerprints` (`contains_string`, `not_contains_string`, `sha256`, `regex`).
+- Evaluates only explicit relative file paths declared in `file_fingerprints` (`contains_string`, `not_contains_string`, `sha256`).
 - Enforces strict path containment: rejects absolute paths, backslashes, `..` traversal segments, and symlinks resolving outside Magento's project root.
 - When a code fingerprint contradicts metadata claims, the finding records `detection_source = code-fingerprint`, exposing unapplied or reverted patches.
 
 ### Layer 2 — Vendor Patch Tooling (`PatchStatusRunner`)
-- Passively executes read-only patch status inspection when `vendor/bin/patch-status` (`magento/quality-patches` / `magento/ece-tools`) is present.
+- The only executable adapter is `vendor/bin/patch-status` with JSON output. QPT presence alone does not establish a successful query. A failed adapter or QPT without the adapter makes coverage partial. See the [tooling matrix](magento-module/COMPATIBILITY.md#patch-tooling).
 
 ### Layer 3 — Metadata Fallback (`FallbackParser`)
-- Parses `composer.lock`, `app/etc/applied.patches.list`, `m2-hotfixes/`, and `composer.json` patch declarations to recognize isolated patches applied via `cweagans/composer-patches` or Cloud hotfix workflows.
+- An entry in `composer.json` or a filename under `m2-hotfixes/` only records intent (`patch-declared`). An applied record in `composer.lock` or the last entry in `app/etc/applied.patches.list` can confirm application when no contradictory record exists.
+- Without a conclusive fingerprint, an explicit missing or reverted record keeps the finding visible. The source is `patch-conflict` when a declaration or positive record also exists, otherwise `patch-missing`.
+
+### Assessment coverage and refresh failures
+
+The CLI snapshot, Admin scan response and technical JSON brief expose the same three fields.
+
+| Field | Meaning |
+|---|---|
+| `coverage` | `status` is `complete` or `partial` on a new scan. `issues` lists the reasons for partial coverage. |
+| `coverage.evidence` | Matched core rules, rules with conclusive file checks and third-party catalog records. Null for older results. |
+| `failed_attempt_at` | UTC time of the latest unsuccessful feed request. Null after a successful refresh. |
+| `retained_status` | Original status of the retained assessment. Null when there is no retained assessment. |
+
+A complete scan requires a readable production package inventory, a known distribution, at least one core rule matching the branch and base version, a verified current feed and all six baseline posture measurements. Completeness applies to the rules available in that feed. It gives no assurance that every upstream source was available. A measured `WARN` requires review. A failed measurement also sets `metadata.measured` to false. Both prevent `PROTECTED`. Critical findings retain priority even with partial coverage. Stored snapshots predating coverage tracking are read as partial until a new scan.
+
+On a failed refresh, the existing snapshot flag stores one assessment and the latest failure together. With a previous assessment, `scanned_at`, feed metadata, posture and findings describe that assessment. Its previous `PROTECTED` status becomes `MAINTENANCE_NEEDED` for display. Without a previous assessment, `scanned_at` records the failed attempt and both result lists are empty. Consumers should check `failed_attempt_at` before using the feed freshness or signature fields. The scheduler uses the attempt time for cadence. Exposure windows and notification state stay untouched until recovery.
+
+### Product and version evidence
+
+Magento product branches use numeric release metadata and Magento patch suffixes. Mage-OS product metadata is retained separately and cannot supply an upstream branch without a verified mapping. Extension constraints use Composer Semver. Invalid constraints and unorderable versions on installed packages make the result partial. The [producer contract](threat-feed/README.md) defines mandatory sources and score provenance. Unattributed or estimated numeric scores are suppressed at the output boundary.
+
+### OSV version intervals
+
+The importer joins disjoint version intervals with `||`. An introduction at zero has no lower bound, a fix is exclusive, and `last_affected` is inclusive. Open or inclusive intervals prevent a fix from a different interval serving as a global fallback. When a single OSV identifier affects multiple packages, the merger disambiguates colliding IDs by package name.
 
 ### Reachability & Exposure Window Enrichment
 - **`ReachabilityEvaluator`:** Checks `app/etc/config.php` module status so vulnerabilities confined to disabled modules are accurately downgraded to `MITIGATED_BY_DISABLED_MODULE` rather than noisy false alarms.
-- **`ExposureWindowTracker`:** Persists the UTC first-seen timestamp of each active exposure in `FlagManager` (`locksonar_exposure_windows`), computes `exposure_days`, and activates `post_patch_hygiene` compromise-verification checklists when high-risk or actively exploited advisories have been exposed.
+- `ExposureWindowTracker` projects the findings and unresolved observations from the last committed snapshot. `locksonar_last_snapshot` stores both in a single write. Current findings carry the first local observation. The private `_unobserved` map holds an ID, domain, first local timestamp if known and last observation time for findings that could not be reassessed. Public exports omit this map.
+- `AssessmentComparison` collects rule identity and conclusive outcomes in memory during the existing evaluation. The private `_context` stores digests of the scope and rules for current findings, plus uncertain domains. A successful assessment replaces the previous comparison in the same flag. `_comparison` stores only the earlier timestamp and paired IDs, domains, statuses, sources and change labels. A failed attempt keeps that state without publishing a fresh comparison.
+- `ComparisonWindow` validates the summary and enforces a 128 KiB limit and 30-day expiry. `HistoryPurger` shares the scan lock with the manual clear command and handles hourly cleanup. See [retention and export behavior](magento-module/COMPATIBILITY.md#comparing-two-assessments).
+- Inventory loss or stale feed data makes absence inconclusive in both domains. Core rule coverage, patch adapter errors and indeterminate package versions affect their respective domains. An unrelated posture measurement cannot keep a resolved package open. A returning finding with a known first observation and an intervening gap has `exposure_days: null`. See the [data guide](magento-module/COMPATIBILITY.md#saved-state-and-scan-consistency) for upgrade behavior.
 
 ---
 
@@ -113,5 +140,6 @@ Six isolated, read-only posture checks evaluate environment hardening against PC
 ## 6. Alerting & Anti-Spam Design
 
 - All outbound alert credentials (Pro Bearer token, standalone email API keys, SMTP DSN, Telegram Bot token, Webhook HMAC secret, Cloud Relay API key) are stored via `Magento\Config\Model\Config\Backend\Encrypted`.
-- `AdminInboxNotifier` creates a single consolidated Magento Admin Notification Inbox entry **only** when newly discovered `CRITICAL` + `ACTIVE_EXPOSURE` findings appear compared to the prior snapshot, avoiding alert fatigue on repeated cron runs.
+- The orchestrator holds one nonblocking Magento lock from before the first state read through notification dispatch. A competing scan returns a conflict. The lock is released in a finally block.
+- No Admin Inbox records are created. The `locksonar_alert_state` flag stores a bounded event map with attempts and acknowledgments by channel. The [data guide](magento-module/COMPATIBILITY.md#data-and-delivery) describes timing, event replacement and executive webhook schema 2.0.
 - Every channel in `Stores > Configuration > Security > LockSonar Security Monitor` exposes a progressive-disclosure UI (`<depends>`) and an inline AJAX **Test Alert** verifier (`POST locksonar/alert/test`).
