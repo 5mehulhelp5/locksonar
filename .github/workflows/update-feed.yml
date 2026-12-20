@@ -61,10 +61,15 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
-      contents: write
+      contents: read
+    outputs:
+      artifact: ${{ steps.transfer.outputs.artifact-id }}
+      digest: ${{ steps.verified.outputs.digest }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
 
       - name: Setup PHP 8.4
         uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
@@ -77,16 +82,17 @@ jobs:
         working-directory: threat-feed
         run: composer install --no-interaction --prefer-dist --no-progress
 
-      - name: Collect multi-source intelligence and validate schema + anti-regression
+      - name: Collect sources and validate candidate
         working-directory: threat-feed
         run: |
-          cp dist/feed-v1.json /tmp/feed-v1.previous.json
+          cp dist/feed-v1.json "$RUNNER_TEMP/feed-v1.previous.json"
+          cp dist/feed-v1.json.sig "$RUNNER_TEMP/feed-v1.previous.json.sig"
           php bin/collect-feed.php \
             --curated=curated \
             --out=dist/feed-v1.json \
-            --previous=/tmp/feed-v1.previous.json
+            --previous="$RUNNER_TEMP/feed-v1.previous.json"
 
-      - name: Sign feed with Ed25519 secret key
+      - name: Require an increased sequence and sign feed
         working-directory: threat-feed
         env:
           LOCKSONAR_FEED_PRIVATE_KEY: ${{ secrets.LOCKSONAR_FEED_PRIVATE_KEY }}
@@ -96,14 +102,14 @@ jobs:
             exit 1
           fi
           TMP_KEY="$(mktemp)"
-          trap 'rm -f "$TMP_KEY" /tmp/feed-v1.previous.json' EXIT
+          trap 'rm -f "$TMP_KEY"' EXIT
           chmod 600 "$TMP_KEY"
           printf '%s\n' "$LOCKSONAR_FEED_PRIVATE_KEY" > "$TMP_KEY"
           php bin/sign-feed.php \
             --feed=dist/feed-v1.json \
             --key="$TMP_KEY" \
             --out=dist/feed-v1.json.sig \
-            --previous=/tmp/feed-v1.previous.json
+            --previous="$RUNNER_TEMP/feed-v1.previous.json"
 
       - name: Cryptographically verify signed feed and schema
         working-directory: threat-feed
@@ -117,8 +123,96 @@ jobs:
         working-directory: threat-feed
         run: composer test
 
-      - name: Commit and push updated signed feed artifacts if changed
+      - name: Check both editions against the consumer pin, sequence and final freshness
         run: |
+          php scripts/tests/catalog-readiness.php \
+            "$RUNNER_TEMP/feed-v1.previous.json" threat-feed/dist/feed-v1.json
+
+      - name: Bind the verified pair to this job
+        id: verified
+        run: |
+          set -euo pipefail
+          cd threat-feed/dist
+          digest=$(sha256sum feed-v1.json feed-v1.json.sig | sha256sum | cut -d' ' -f1)
+          echo "digest=$digest" >> "$GITHUB_OUTPUT"
+
+      - name: Transfer only the verified public files
+        id: transfer
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: signed-feed-${{ github.run_attempt }}
+          path: |
+            threat-feed/dist/feed-v1.json
+            threat-feed/dist/feed-v1.json.sig
+          if-no-files-found: error
+          retention-days: 1
+
+  publish:
+    needs: update-feed
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Checkout the verified revision
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+
+      - name: Require an explicit artifact ID
+        env:
+          ARTIFACT_ID: ${{ needs.update-feed.outputs.artifact }}
+        run: '[[ "$ARTIFACT_ID" =~ ^[1-9][0-9]*$ ]]'
+
+      - name: Download the signed pair from this run
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          artifact-ids: ${{ needs.update-feed.outputs.artifact }}
+          merge-multiple: true
+          path: ${{ runner.temp }}/signed-feed
+          digest-mismatch: error
+
+      - name: Check both downloaded files against the verified producer output
+        env:
+          EXPECTED_DIGEST: ${{ needs.update-feed.outputs.digest }}
+        run: |
+          set -euo pipefail
+          src="$RUNNER_TEMP/signed-feed"
+          for file in feed-v1.json feed-v1.json.sig; do
+            [[ -f "$src/$file" && -s "$src/$file" && ! -L "$src/$file" ]]
+          done
+          digest=$(cd "$src" && sha256sum feed-v1.json feed-v1.json.sig | sha256sum | cut -d' ' -f1)
+          [[ "$EXPECTED_DIGEST" =~ ^[0-9a-f]{64}$ && "$digest" == "$EXPECTED_DIGEST" ]]
+          cp "$src/feed-v1.json" "$src/feed-v1.json.sig" threat-feed/dist/
+
+      - name: Get a short-lived publisher token for this repository
+        id: publisher
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
+        with:
+          client-id: ${{ vars.LOCKSONAR_FEED_APP_CLIENT_ID }}
+          permission-contents: write
+
+      - name: Require the expected installation and token scope
+        env:
+          GH_TOKEN: ${{ steps.publisher.outputs.token }}
+          INSTALLATION_ID: ${{ steps.publisher.outputs.installation-id }}
+          EXPECTED_ID: ${{ vars.LOCKSONAR_FEED_INSTALLATION_ID }}
+        run: |
+          set -euo pipefail
+          [[ -n "$GH_TOKEN" && "$EXPECTED_ID" =~ ^[1-9][0-9]*$ && "$INSTALLATION_ID" == "$EXPECTED_ID" ]]
+          gh api --method GET /installation/repositories | jq -e '
+            .total_count == 1 and (.repositories | length) == 1 and
+            .repositories[0].id == 1498983977 and .repositories[0].full_name == "kadvora/locksonar"
+          ' >/dev/null
+          echo "Publisher installation and repository scope confirmed."
+
+      - name: Commit and push updated signed feed artifacts if changed
+        env:
+          GH_TOKEN: ${{ steps.publisher.outputs.token }}
+        run: |
+          set -euo pipefail
+          git diff --cached --quiet || { echo "::error::Unexpected staged files"; exit 1; }
           if git diff --quiet -- threat-feed/dist/feed-v1.json threat-feed/dist/feed-v1.json.sig; then
             echo "No threat feed changes detected."
             exit 0
@@ -128,4 +222,5 @@ jobs:
           git config user.email "locksonar-bot@users.noreply.github.com"
           git add threat-feed/dist/feed-v1.json threat-feed/dist/feed-v1.json.sig
           git commit -m "chore(feed): update signed threat intelligence feed"
-          git push
+          git -c credential.helper= -c 'credential.https://github.com.helper=!gh auth git-credential' \
+            push --no-follow-tags --recurse-submodules=no origin HEAD:refs/heads/main

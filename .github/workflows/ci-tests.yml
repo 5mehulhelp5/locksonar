@@ -1,8 +1,13 @@
 name: CI Tests & Static Analysis
 
 on:
+  workflow_dispatch:
   push:
     branches: [main]
+    # App pushes emit workflow events. The publisher already verifies these bytes.
+    paths-ignore:
+      - 'threat-feed/dist/feed-v1.json'
+      - 'threat-feed/dist/feed-v1.json.sig'
   pull_request:
     branches: [main]
 
