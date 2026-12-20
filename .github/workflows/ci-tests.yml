@@ -95,7 +95,8 @@ jobs:
       - name: Generate Magento Factory classes required by PHPUnit and PHPStan
         working-directory: magento-module
         run: |
-          php -r '
+          php <<'PHP'
+          <?php
             $factories = [
               ["Magento\\AdminNotification\\Model", "InboxFactory", "\\Magento\\AdminNotification\\Model\\Inbox"],
               ["Magento\\Framework\\Mail", "EmailMessageInterfaceFactory", "\\Magento\\Framework\\Mail\\EmailMessageInterface"],
@@ -115,7 +116,7 @@ jobs:
             $composer = json_decode((string) file_get_contents("composer.json"), true, 512, JSON_THROW_ON_ERROR);
             $composer["autoload-dev"]["classmap"] = ["generated/code"];
             file_put_contents("composer.json", json_encode($composer, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) . "\n");
-          '
+          PHP
           composer dump-autoload --no-plugins --no-interaction
 
       - name: Run PHPUnit (magento-module)
@@ -131,3 +132,17 @@ jobs:
         run: |
           find Block Controller ViewModel view/adminhtml/templates -type f \( -name '*.php' -o -name '*.phtml' \) -print0 \
             | xargs -0 -n1 php -l
+
+  required:
+    name: LockSonar required checks
+    needs: [threat-feed, magento-module]
+    if: always()
+    permissions: {}
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Require all automatic jobs to succeed
+        env:
+          FEED: ${{ needs.threat-feed.result }}
+          MODULE: ${{ needs.magento-module.result }}
+        run: test "$FEED/$MODULE" = success/success
