@@ -205,6 +205,8 @@ function endpoint(page, method) {
 }
 
 async function exportsCheck(page) {
+    await page.bringToFront();
+    await page.context().grantPermissions(['clipboard-write'], { origin });
     for (const format of ['md', 'json']) {
         stage = 'brief ' + format;
         const button = control(page, 'copy-brief-' + format);

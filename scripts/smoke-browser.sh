@@ -6,6 +6,10 @@ cd "$(dirname "$0")/.."
 source scripts/smoke/source.sh
 test -f "$LOCKSONAR_SMOKE_SOURCE/pub/index.php"
 (cd scripts/smoke/browser && node -e 'require("playwright")')
+# Two simultaneous browser runs in this checkout would compete for the
+# loopback port expected by the isolated Magento base URL.
+exec 9<"$PWD/scripts/smoke-browser.sh"
+flock -w 900 9
 artifacts=$(mktemp -d /tmp/ls-browser-XXXXXXXX)
 name=${artifacts##*/}
 name=${name,,}

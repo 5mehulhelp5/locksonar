@@ -712,7 +712,10 @@
                 stStack.appendChild(el('span', 'ls-badge ls-badge-warn', 'CISA KEV'));
             }
             if (f.detection_source) {
-                stStack.appendChild(el('span', 'ls-status-note', 'Source: ' + f.detection_source));
+                var evidenceLabel = f.detection_source === 'branch-rule'
+                    ? 'Version match · Patch status unverified'
+                    : f.detection_source;
+                stStack.appendChild(el('span', 'ls-status-note', 'Source: ' + evidenceLabel));
             }
             appendFindingCell(tr, 'Status', stStack);
 
@@ -725,8 +728,8 @@
                     exposure.appendChild(el('span', 'ls-exposure-sub', 'Since ' + String(f.first_exposed_at).slice(0, 10)));
                 }
             } else {
-                exposure.appendChild(el('span', 'ls-badge ls-badge-pass', '0d'));
-                exposure.appendChild(el('span', 'ls-exposure-sub', 'Not actively exposed'));
+                exposure.appendChild(el('span', 'ls-status-note', 'Unknown'));
+                exposure.appendChild(el('span', 'ls-exposure-sub', 'Local duration unavailable'));
             }
             appendFindingCell(tr, 'Exposure', exposure);
 

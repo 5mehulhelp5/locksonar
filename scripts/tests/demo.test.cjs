@@ -194,7 +194,13 @@ test('findings keep the advisory ID first, labeled cells, and a native details c
     assert.equal(advisory.childNodes[1].firstChild.firstChild.textContent, 'APSB26-146');
     assert.equal(order.firstChild.textContent, 'Patch Order');
     assert.equal(status.firstChild.textContent, 'Status');
+    assert.ok(rows().some((item) => item.childNodes[2].childNodes[1].childNodes.some(
+        (label) => label.textContent.includes('Patch status unverified')
+    )));
     assert.equal(exposure.firstChild.textContent, 'Exposure');
+    const durations = rows().map((item) => item.childNodes[3].childNodes[1].childNodes);
+    assert.ok(durations.some((labels) => labels[0].textContent === 'Unknown'));
+    assert.ok(durations.every((labels) => labels[1]?.textContent !== 'Not actively exposed'));
     const details = mitigation.childNodes[1].firstChild;
     assert.equal(details.tagName, 'details');
     assert.equal(details.firstChild.tagName, 'summary');
