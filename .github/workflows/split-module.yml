@@ -1,16 +1,10 @@
 name: Split Magento Module Mirror (Packagist)
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - 'magento-module/**'
-      - '.github/workflows/split-module.yml'
-      - 'scripts/split-module.sh'
-      - 'scripts/tests/split-module.sh'
-  release:
-    types: [published]
-  workflow_dispatch:
+  workflow_call:
+    secrets:
+      MODULE_SPLIT_DEPLOY_KEY:
+        required: true
 
 permissions: {}
 
@@ -33,14 +27,14 @@ jobs:
       - name: Checkout scripts from this workflow revision
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
-          ref: ${{ github.workflow_sha }}
+          ref: ${{ github.sha }}
           path: split-control
           persist-credentials: false
 
       - name: Checkout source with full history
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
-          ref: ${{ github.event_name == 'workflow_dispatch' && 'refs/heads/main' || github.sha }}
+          ref: ${{ github.sha }}
           path: split-source
           fetch-depth: 0
           persist-credentials: false
@@ -51,6 +45,13 @@ jobs:
       - name: Validate magento-module/composer.json
         working-directory: split-source/magento-module
         run: composer validate --strict --no-check-publish
+
+      - name: Require current main immediately before publication
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$GITHUB_SHA"
 
       - name: Split and push magento-module subtree
         working-directory: split-source

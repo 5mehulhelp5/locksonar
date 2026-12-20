@@ -1,7 +1,15 @@
 name: CI Tests & Static Analysis
 
 on:
+  release:
+    types: [published]
   workflow_dispatch:
+    inputs:
+      target:
+        description: Optional publication after tests on main
+        type: choice
+        options: [none, pages, mirror]
+        default: none
   push:
     branches: [main]
     # App pushes emit workflow events. The publisher already verifies these bytes.
@@ -36,6 +44,7 @@ jobs:
           }
       - name: Check interaction regressions and generated reports
         run: |
+          bash scripts/tests/publication.sh
           node --check demo/assets/app.js
           node scripts/tests/demo.test.cjs
           php scripts/render-demo-reports.php
@@ -168,7 +177,7 @@ jobs:
           find Block Controller ViewModel view/adminhtml/templates -type f \( -name '*.php' -o -name '*.phtml' \) -print0 \
             | xargs -0 -n1 php -l
 
-  # Stable check for PRs. The manual integration matrix has its own release gate.
+  # Stable check for PRs. Publishing additionally requires both Magento integrations.
   required:
     name: LockSonar required checks
     needs: [demo, threat-feed, magento-module]
@@ -196,7 +205,7 @@ jobs:
             mariadb: '11.8'
     env:
       LOCKSONAR_MARIADB: ${{ matrix.mariadb }}
-    if: github.event_name == 'workflow_dispatch'
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -248,3 +257,52 @@ jobs:
             echo "### Authenticated Admin · $GITHUB_SHA"
             grep 'passed$' "$RUNNER_TEMP/locksonar-admin.txt" | sed 's/^/    /'
           } >> "$GITHUB_STEP_SUMMARY"
+
+  publication:
+    needs: [required, magento-smoke]
+    if: >-
+      always() && !cancelled() && github.repository == 'kadvora/locksonar' &&
+      needs.required.result == 'success' && needs.magento-smoke.result == 'success' &&
+      ((github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' &&
+        inputs.target != 'none') ||
+       (github.event_name == 'push' && github.ref == 'refs/heads/main') ||
+       (github.event_name == 'release' && github.ref_type == 'tag'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      pages: ${{ steps.route.outputs.pages }}
+      mirror: ${{ steps.route.outputs.mirror }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - id: route
+        env:
+          REQUIRED_RESULT: ${{ needs.required.result }}
+          BEFORE_SHA: ${{ github.event.before }}
+          TARGET: ${{ inputs.target }}
+        run: bash scripts/publication.sh >> "$GITHUB_OUTPUT"
+
+  publish-pages:
+    needs: publication
+    if: >-
+      always() && !cancelled() && needs.publication.result == 'success' &&
+      needs.publication.outputs.pages == 'true'
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/pages.yml
+
+  publish-mirror:
+    needs: publication
+    if: >-
+      always() && !cancelled() && needs.publication.result == 'success' &&
+      needs.publication.outputs.mirror == 'true'
+    permissions:
+      contents: read
+    uses: ./.github/workflows/split-module.yml
+    secrets:
+      MODULE_SPLIT_DEPLOY_KEY: ${{ secrets.MODULE_SPLIT_DEPLOY_KEY }}
