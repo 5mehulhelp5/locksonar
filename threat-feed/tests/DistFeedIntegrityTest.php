@@ -134,17 +134,35 @@ final class DistFeedIntegrityTest extends TestCase
             self::assertContains($curatedCore['id'], $distCoreIds);
         }
 
-        $distThirdPartyIds = array_column($distDecoded['third_party_advisories'], 'id');
+        $published = array_column($distDecoded['advisories'], null, 'id');
+        $hotfix = 'LSN-APSB25-88';
+        $rule = array_column($published[$hotfix]['branch_rules'], null, 'branch')['2.4.8'];
+        $extra = 'LSN-APSB25-88-CUSTOM-ATTRIBUTES';
+        $packages = array_column($distDecoded['third_party_advisories'], null, 'id');
+        // Only a historical base with neither part can predate the change.
+        $historical = getenv('LOCKSONAR_VERIFY_PUBLICATION') !== '1'
+            && $rule['file_fingerprints'] === [] && !isset($packages[$extra]);
+
         foreach ($curated['third_party_advisories'] as $curatedTp) {
             self::assertContains($curatedTp['id'], $generatedIds);
-            if ($curatedTp['id'] === 'LSN-APSB25-88-CUSTOM-ATTRIBUTES'
-                && getenv('LOCKSONAR_VERIFY_PUBLICATION') !== '1'
-                && !str_contains($distRaw, 'ServiceInputProcessor.php')
-            ) {
-                // Older signed feeds do not yet test the isolated core fix.
-                continue;
+            if ($curatedTp['id'] !== $extra || !$historical) {
+                self::assertArrayHasKey($curatedTp['id'], $packages);
             }
-            self::assertContains($curatedTp['id'], $distThirdPartyIds);
+        }
+
+        $expectedCore = array_column($curated['advisories'], null, 'id')[$hotfix];
+        $expectedRule = array_column($expectedCore['branch_rules'], null, 'branch')['2.4.8'];
+        $expectedPackage = array_column($curated['third_party_advisories'], null, 'id')[$extra];
+        foreach ($historical ? [$wire] : [$wire, $distDecoded] as $edition) {
+            $core = array_column($edition['advisories'], null, 'id')[$hotfix];
+            $actual = array_column($core['branch_rules'], null, 'branch')['2.4.8'];
+            foreach (['file_fingerprints', 'requires_base_version'] as $key) {
+                self::assertSame($expectedRule[$key], $actual[$key], $key);
+            }
+            $package = array_column($edition['third_party_advisories'], null, 'id')[$extra];
+            foreach (['composer_package', 'vulnerable_version_range', 'fixed_version'] as $key) {
+                self::assertSame($expectedPackage[$key], $package[$key], $key);
+            }
         }
     }
 }
