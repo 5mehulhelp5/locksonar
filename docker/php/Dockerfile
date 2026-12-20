@@ -1,4 +1,5 @@
-FROM php:8.4-fpm-bookworm
+ARG PHP_SERIES=8.4
+FROM php:${PHP_SERIES}-fpm-bookworm
 
 COPY --from=mlocati/php-extension-installer /usr/bin/install-php-extensions /usr/local/bin/
 

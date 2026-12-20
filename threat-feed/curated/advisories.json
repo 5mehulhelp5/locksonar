@@ -122,7 +122,13 @@
                 ],
                 "sequence_order": 1,
                 "prerequisites": [],
-                "file_fingerprints": []
+                "file_fingerprints": [
+                    {
+                        "relative_path": "vendor/magento/framework/Webapi/ServiceInputProcessor.php",
+                        "match_type": "sha256",
+                        "expected_value": "3cdc6a996dba803086027998f196e39663c018ab0909f3d8e4b0564f32b89316"
+                    }
+                ]
             },
             {
                 "branch": "2.4.7",

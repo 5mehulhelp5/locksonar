@@ -55,6 +55,10 @@
         }
     },
     "$defs": {
+        "cvssSource": {
+            "type": "string",
+            "enum": ["reported", "estimated", "curated", "unknown"]
+        },
         "severity": {
             "type": "string",
             "enum": ["CRITICAL", "HIGH", "IMPORTANT", "MODERATE", "MEDIUM", "LOW"]
@@ -315,6 +319,9 @@
                     "minimum": 0.0,
                     "maximum": 10.0
                 },
+                "cvss_source": {
+                    "$ref": "#/$defs/cvssSource"
+                },
                 "vendor_priority": {
                     "type": "string",
                     "enum": ["P1", "P2", "P3", "P4", "NONE"]
@@ -408,6 +415,9 @@
                     "type": "number",
                     "minimum": 0.0,
                     "maximum": 10.0
+                },
+                "cvss_source": {
+                    "$ref": "#/$defs/cvssSource"
                 },
                 "actively_exploited": {
                     "type": "boolean"

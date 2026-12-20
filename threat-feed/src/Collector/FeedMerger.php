@@ -10,8 +10,6 @@ use Kadvora\LockSonar\ThreatFeed\Schema\FeedValidator;
 
 final class FeedMerger
 {
-    /** @var list<float> */
-    private const SYNTHETIC_DEFAULT_CVSS_SCORES = [9.1, 7.5, 7.0, 5.3, 3.1, 5.0];
     /**
      * Deterministically merges Ring 1 (curated) and Ring 2 (OSV, Packagist, CISA KEV) datasets.
      * Curated entries always take precedence over automated Ring 2 sources.
@@ -49,6 +47,7 @@ final class FeedMerger
 
         $coreAdvisories = [];
         foreach ($curated['advisories'] as $advisory) {
+            $advisory += ['cvss_source' => 'curated'];
             $coreAdvisories[] = $this->enrichCoreAdvisoryWithKev($advisory, $cisaKevCatalog);
         }
         usort(
@@ -77,6 +76,26 @@ final class FeedMerger
             'advisories' => $coreAdvisories,
             'third_party_advisories' => $thirdPartyMerged,
         ];
+    }
+
+    /**
+     * Keep provenance through validation, then omit it from the strict v1 format.
+     * @param array<string,mixed> $feed
+     * @return array<string,mixed>
+     */
+    public function toV1WirePayload(array $feed): array
+    {
+        foreach (['advisories', 'third_party_advisories'] as $group) {
+            if (!is_array($feed[$group] ?? null)) {
+                continue;
+            }
+            foreach ($feed[$group] as $index => $entry) {
+                if (is_array($entry)) {
+                    unset($feed[$group][$index]['cvss_source']);
+                }
+            }
+        }
+        return $feed;
     }
 
     /**
@@ -148,6 +167,7 @@ final class FeedMerger
 
         // Ring 1: Curated entries take absolute precedence over automated Ring 2 sources.
         foreach ($curatedThirdParty as $entry) {
+            $entry += ['cvss_source' => 'curated'];
             $id = is_string($entry['id'] ?? null) ? trim($entry['id']) : '';
             if ($id === '' || isset($indexById[$id])) {
                 continue;
@@ -172,6 +192,7 @@ final class FeedMerger
         // Ring 2a: Packagist advisories. Curated entries always keep authoritative fields,
         // while still absorbing any newly discovered CVEs and CISA KEV flags.
         foreach ($packagistAdvisories as $entry) {
+            $entry += ['cvss_source' => 'unknown'];
             $id = is_string($entry['id'] ?? null) ? trim($entry['id']) : '';
             if ($id === '') {
                 continue;
@@ -214,9 +235,10 @@ final class FeedMerger
             }
         }
 
-        // Ring 2b: OSV advisories. Enrich matching Packagist records with real cvss_score,
+        // Ring 2b: OSV advisories. Enrich matching Packagist records with better CVSS provenance,
         // additional CVEs, fixed_version, and published_at; never overwrite Ring 1 curated fields.
         foreach ($osvAdvisories as $entry) {
+            $entry += ['cvss_source' => 'unknown'];
             $id = is_string($entry['id'] ?? null) ? trim($entry['id']) : '';
             if ($id === '') {
                 continue;
@@ -225,6 +247,14 @@ final class FeedMerger
             $package = is_string($entry['composer_package'] ?? null)
                 ? strtolower(trim($entry['composer_package']))
                 : '';
+            if (isset($indexById[$id])) {
+                $existingPackage = $merged[$indexById[$id]]['composer_package'] ?? null;
+                if (is_string($existingPackage) && strtolower(trim($existingPackage)) !== $package) {
+                    // An OSV ID can cover multiple packages. Keep the ID of the entry already in the feed.
+                    $id .= ':' . $package;
+                    $entry['id'] = $id;
+                }
+            }
             $identifiers = $this->extractAdvisoryIdentifiers($entry);
             $existingIdx = $this->findMatchingThirdPartyIndex(
                 $id,
@@ -380,19 +410,20 @@ final class FeedMerger
     {
         $target = $this->mergeAdditionalCvesAndKev($target, $osvEntry, $cisaKevCatalog);
 
-        $osvCvss = isset($osvEntry['cvss_score']) && (is_int($osvEntry['cvss_score']) || is_float($osvEntry['cvss_score']))
-            ? (float) $osvEntry['cvss_score']
-            : null;
-        $targetCvss = isset($target['cvss_score']) && (is_int($target['cvss_score']) || is_float($target['cvss_score']))
-            ? (float) $target['cvss_score']
-            : null;
-
-        if ($osvCvss !== null && $osvCvss > 0.0 && $osvCvss <= 10.0) {
-            $osvIsSyntheticDefault = $this->isSyntheticDefaultCvss($osvCvss);
-            $targetIsMissing = $targetCvss === null || $targetCvss <= 0.0;
-            if ($targetIsMissing || !$osvIsSyntheticDefault || ($this->isSyntheticDefaultCvss($targetCvss) && $osvCvss > $targetCvss)) {
-                $target['cvss_score'] = $osvCvss;
-            }
+        $osvCvss = $osvEntry['cvss_score'] ?? null;
+        $targetCvss = $target['cvss_score'] ?? null;
+        $osvSource = $osvEntry['cvss_source'] ?? 'unknown';
+        $targetSource = $target['cvss_source'] ?? 'unknown';
+        if (
+            (is_float($osvCvss) || is_int($osvCvss))
+            && $osvCvss >= 0.0 && $osvCvss <= 10.0
+            && (
+                $this->cvssSourcePriority($osvSource) > $this->cvssSourcePriority($targetSource)
+                || ($osvSource === 'estimated' && $targetSource === 'estimated' && is_numeric($targetCvss) && $osvCvss > $targetCvss)
+            )
+        ) {
+            $target['cvss_score'] = $osvCvss;
+            $target['cvss_source'] = $osvSource;
         }
 
         $targetFixed = is_string($target['fixed_version'] ?? null) ? trim($target['fixed_version']) : '';
@@ -410,15 +441,14 @@ final class FeedMerger
         return $target;
     }
 
-    private function isSyntheticDefaultCvss(float $score): bool
+    private function cvssSourcePriority(mixed $source): int
     {
-        foreach (self::SYNTHETIC_DEFAULT_CVSS_SCORES as $defaultScore) {
-            if (abs($score - $defaultScore) < 0.0001) {
-                return true;
-            }
-        }
-
-        return false;
+        return match ($source) {
+            'curated' => 3,
+            'reported' => 2,
+            'estimated' => 1,
+            default => 0,
+        };
     }
 
     /**

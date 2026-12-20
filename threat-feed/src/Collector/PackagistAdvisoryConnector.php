@@ -8,11 +8,36 @@ use DateTimeImmutable;
 use DateTimeZone;
 use JsonException;
 use RuntimeException;
+use stdClass;
 use Throwable;
 
 final class PackagistAdvisoryConnector
 {
     public const DEFAULT_ENDPOINT = 'https://packagist.org/api/security-advisories/';
+
+    // No public Packagist listing at the 2026-12-19 catalog check. Still query
+    // these names and process any records returned by the advisory service.
+    private const UNLISTED_PACKAGES = [
+        'adobe-commerce/module-commerce-aco-exporter',
+        'amasty/base',
+        'amasty/shopby',
+        'hyva-themes/magento2-default-theme',
+        'klarna/m2-payments',
+        'magento/graph-ql-bff',
+        'magento/module-saas-common',
+        'magento/services-connector',
+        'magento/services-id',
+        'paypal/module-braintree-core',
+    ];
+
+    /** @var list<string> */
+    private array $omitted = [];
+
+    /** @return list<string> */
+    public function omittedPackages(): array
+    {
+        return $this->omitted;
+    }
 
     private HttpClientInterface $httpClient;
     private string $endpoint;
@@ -31,6 +56,7 @@ final class PackagistAdvisoryConnector
      */
     public function fetchForPackages(array $packages): array
     {
+        $this->omitted = [];
         $cleanPackages = [];
         foreach ($packages as $package) {
             $normalized = strtolower(trim($package));
@@ -56,28 +82,32 @@ final class PackagistAdvisoryConnector
             $raw = $this->httpClient->get($url, ['Accept' => 'application/json']);
 
             try {
-                $decoded = json_decode($raw, true, 512, JSON_THROW_ON_ERROR);
+                $decoded = json_decode($raw, false, 512, JSON_THROW_ON_ERROR);
             } catch (JsonException $exception) {
                 throw new RuntimeException('Failed to decode Packagist advisories JSON: ' . $exception->getMessage(), 0, $exception);
             }
 
-            if (!is_array($decoded) || !isset($decoded['advisories']) || !is_array($decoded['advisories'])) {
-                continue;
+            if (!$decoded instanceof stdClass || !(($decoded->advisories ?? null) instanceof stdClass)) {
+                throw new RuntimeException('Unexpected Packagist payload: missing advisories map.');
             }
 
-            foreach ($decoded['advisories'] as $packageName => $entries) {
-                if (!is_string($packageName) || !is_array($entries)) {
+            $entriesByPackage = (array) $decoded->advisories;
+            if (array_diff(array_keys($entriesByPackage), $chunk) !== []) {
+                throw new RuntimeException('Unexpected package in Packagist response.');
+            }
+            foreach ($chunk as $packageName) {
+                if (!array_key_exists($packageName, $entriesByPackage)
+                    && in_array($packageName, self::UNLISTED_PACKAGES, true)
+                ) {
+                    $this->omitted[] = $packageName;
                     continue;
                 }
-                $normalizedPackage = strtolower(trim($packageName));
+                $entries = $entriesByPackage[$packageName] ?? null;
+                if (!is_array($entries)) {
+                    throw new RuntimeException(sprintf('Missing advisory list in Packagist response for %s.', $packageName));
+                }
                 foreach ($entries as $entry) {
-                    if (!is_array($entry)) {
-                        continue;
-                    }
-                    $normalized = $this->normalizeEntry($normalizedPackage, $entry);
-                    if ($normalized !== null) {
-                        $results[] = $normalized;
-                    }
+                    $results[] = $this->normalizeEntry($packageName, $entry);
                 }
             }
         }
@@ -96,40 +126,46 @@ final class PackagistAdvisoryConnector
     }
 
     /**
-     * @param array<mixed> $entry
-     * @return array<string, mixed>|null
+     * @return array<string, mixed>
      */
-    private function normalizeEntry(string $packageName, array $entry): ?array
+    private function normalizeEntry(string $packageName, mixed $entry): array
     {
-        $advisoryId = is_string($entry['advisoryId'] ?? null) ? trim($entry['advisoryId']) : '';
-        if ($advisoryId === '') {
-            return null;
+        if (
+            !$entry instanceof stdClass
+            || !is_string($entry->advisoryId ?? null)
+            || trim($entry->advisoryId) === ''
+            || !is_string($entry->affectedVersions ?? null)
+            || trim($entry->affectedVersions) === ''
+            || (property_exists($entry, 'packageName') && $entry->packageName !== $packageName)
+        ) {
+            throw new RuntimeException(sprintf('Incomplete Packagist advisory for %s.', $packageName));
         }
 
+        $advisoryId = trim($entry->advisoryId);
+
         $cves = [];
-        if (is_string($entry['cve'] ?? null)) {
-            $cveUpper = strtoupper(trim($entry['cve']));
+        if (is_string($entry->cve ?? null)) {
+            $cveUpper = strtoupper(trim($entry->cve));
             if (preg_match('/^CVE-\d{4}-\d{4,}$/', $cveUpper) === 1) {
                 $cves[] = $cveUpper;
             }
         }
 
-        $rawTitle = is_string($entry['title'] ?? null) && trim($entry['title']) !== ''
-            ? trim($entry['title'])
+        $rawTitle = is_string($entry->title ?? null) && trim($entry->title) !== ''
+            ? trim($entry->title)
             : sprintf('Packagist security advisory %s for %s', $advisoryId, $packageName);
 
-        $affectedVersions = is_string($entry['affectedVersions'] ?? null) && trim($entry['affectedVersions']) !== ''
-            ? trim($entry['affectedVersions'])
-            : '*';
+        $affectedVersions = trim($entry->affectedVersions);
 
         $fixedVersion = $this->extractUpperBoundVersion($affectedVersions);
         $hasUpperBound = $fixedVersion !== null || preg_match('/<=[0-9]/', $affectedVersions) === 1;
-        $severity = $this->normalizeSeverity(is_string($entry['severity'] ?? null) ? $entry['severity'] : 'medium');
+        $reportedSeverity = is_string($entry->severity ?? null) ? $this->normalizeSeverity($entry->severity) : null;
+        $severity = $reportedSeverity ?? 'MEDIUM';
         $cvssScore = $this->defaultCvssForSeverity($severity);
 
         $referenceUrls = [];
-        if (is_string($entry['link'] ?? null) && preg_match('/^https:\/\/\S+$/', trim($entry['link'])) === 1) {
-            $referenceUrls[trim($entry['link'])] = trim($entry['link']);
+        if (is_string($entry->link ?? null) && preg_match('/^https:\/\/\S+$/', trim($entry->link)) === 1) {
+            $referenceUrls[trim($entry->link)] = trim($entry->link);
         }
         if ($referenceUrls === []) {
             $referenceUrls['https://packagist.org/packages/' . $packageName] = 'https://packagist.org/packages/' . $packageName;
@@ -145,7 +181,7 @@ final class PackagistAdvisoryConnector
             $normalizedId = 'LSN-PKSA-' . $safeId;
         }
 
-        $publishedAt = $this->normalizeReportedAt($entry['reportedAt'] ?? null);
+        $publishedAt = $this->normalizeReportedAt($entry->reportedAt ?? null);
 
         return [
             'id' => $normalizedId,
@@ -155,6 +191,7 @@ final class PackagistAdvisoryConnector
             'title' => $this->sanitizeDeploymentAgnosticText($rawTitle),
             'severity' => $severity,
             'cvss_score' => $cvssScore,
+            'cvss_source' => $reportedSeverity !== null ? 'estimated' : 'unknown',
             'actively_exploited' => false,
             'vulnerable_version_range' => $affectedVersions,
             'fixed_version' => $fixedVersion,
@@ -225,7 +262,7 @@ final class PackagistAdvisoryConnector
         return null;
     }
 
-    private function normalizeSeverity(string $severity): string
+    private function normalizeSeverity(string $severity): ?string
     {
         return match (strtolower(trim($severity))) {
             'critical' => 'CRITICAL',
@@ -234,7 +271,7 @@ final class PackagistAdvisoryConnector
             'moderate' => 'MODERATE',
             'medium' => 'MEDIUM',
             'low' => 'LOW',
-            default => 'MEDIUM',
+            default => null,
         };
     }
 

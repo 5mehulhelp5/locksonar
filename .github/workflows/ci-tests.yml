@@ -1,7 +1,15 @@
 name: CI Tests & Static Analysis
 
 on:
+  release:
+    types: [published]
   workflow_dispatch:
+    inputs:
+      target:
+        description: Optional publication after tests on main
+        type: choice
+        options: [none, pages, mirror]
+        default: none
   push:
     branches: [main]
     # App pushes emit workflow events. The publisher already verifies these bytes.
@@ -15,6 +23,32 @@ permissions:
   contents: read
 
 jobs:
+  demo:
+    name: Demo and report consistency
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Keep the signed catalog from the PR base in the merge result
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          git diff --quiet "$BASE_SHA" "$GITHUB_SHA" -- threat-feed/dist/feed-v1.json threat-feed/dist/feed-v1.json.sig || {
+            echo "::error::Cannot confirm the signed pair matches the PR base. Refresh from main."
+            exit 1
+          }
+      - name: Check interaction regressions and generated reports
+        run: |
+          bash scripts/tests/publication.sh
+          node --check demo/assets/app.js
+          node scripts/tests/demo.test.cjs
+          php scripts/render-demo-reports.php
+
   threat-feed:
     name: Threat Feed (PHP ${{ matrix.php }})
     runs-on: ubuntu-latest
@@ -22,7 +56,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        php: ['8.1', '8.4']
+        php: ['8.1', '8.2', '8.3', '8.4', '8.5']
     steps:
       - name: Checkout repository
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -39,7 +73,7 @@ jobs:
       - name: Install threat-feed dependencies
         working-directory: threat-feed
         run: |
-          if [ "${{ matrix.php }}" = "8.1" ]; then
+          if [ "${{ matrix.php }}" != "8.4" ]; then
             composer update --no-interaction --prefer-dist --no-progress
           else
             composer install --no-interaction --prefer-dist --no-progress
@@ -68,7 +102,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        php: ['8.1', '8.4']
+        php: ['8.1', '8.2', '8.3', '8.4', '8.5']
     steps:
       - name: Checkout repository
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -79,7 +113,7 @@ jobs:
         uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
         with:
           php-version: ${{ matrix.php }}
-          extensions: curl, json, sodium, dom, simplexml, mbstring, intl, bcmath, soap, xsl
+          extensions: curl, json, sodium, dom, simplexml, mbstring, intl, bcmath, soap, xsl, ftp, gd, zip, sockets, pdo_mysql
           coverage: none
 
       - name: Configure public Mage-OS mirror and install Magento module dev dependencies
@@ -88,12 +122,14 @@ jobs:
           composer config --no-plugins repositories.mage-os composer https://mirror.mage-os.org/
           composer config --no-plugins allow-plugins.magento/composer-dependency-version-audit-plugin false
           composer config --no-plugins allow-plugins.magento/magento-composer-installer false
-          composer config --no-plugins audit.block-insecure false
-          composer require --dev --no-plugins --no-interaction --prefer-dist --no-progress --with-all-dependencies \
+          # Only the disposable PHP 8.1 compatibility job needs legacy transitive packages.
+          if [ "${{ matrix.php }}" = '8.1' ]; then
+            composer config --no-plugins audit.block-insecure false
+          fi
+          composer require --dev --no-plugins --no-scripts --no-interaction --prefer-dist --no-progress --with-all-dependencies \
             "magento/module-backend:*" \
             "magento/module-store:*" \
             "magento/module-config:*" \
-            "magento/module-admin-notification:*" \
             "magento/module-csp:*" \
             "phpstan/phpstan:^1.12"
 
@@ -103,7 +139,6 @@ jobs:
           php <<'PHP'
           <?php
             $factories = [
-              ["Magento\\AdminNotification\\Model", "InboxFactory", "\\Magento\\AdminNotification\\Model\\Inbox"],
               ["Magento\\Framework\\Mail", "EmailMessageInterfaceFactory", "\\Magento\\Framework\\Mail\\EmailMessageInterface"],
               ["Magento\\Framework\\Mail", "MimeMessageInterfaceFactory", "\\Magento\\Framework\\Mail\\MimeMessageInterface"],
               ["Magento\\Framework\\Mail", "MimePartInterfaceFactory", "\\Magento\\Framework\\Mail\\MimePartInterface"],
@@ -128,9 +163,13 @@ jobs:
         working-directory: magento-module
         run: composer test
 
+      - name: Check scan inventory reads and result stability
+        working-directory: magento-module
+        run: php Test/run-tool.php phpunit -c phpunit.xml --do-not-cache-result ../scripts/tests/InventoryBenchmarkTest.php
+
       - name: Run PHPStan (magento-module)
         working-directory: magento-module
-        run: composer phpstan
+        run: composer phpstan -- --memory-limit=768M
 
       - name: Validate PHP syntax across Adminhtml controllers, blocks, view models, and templates
         working-directory: magento-module
@@ -138,9 +177,10 @@ jobs:
           find Block Controller ViewModel view/adminhtml/templates -type f \( -name '*.php' -o -name '*.phtml' \) -print0 \
             | xargs -0 -n1 php -l
 
+  # Stable check for PRs. Publishing additionally requires both Magento integrations.
   required:
     name: LockSonar required checks
-    needs: [threat-feed, magento-module]
+    needs: [demo, threat-feed, magento-module]
     if: always()
     permissions: {}
     runs-on: ubuntu-latest
@@ -148,6 +188,121 @@ jobs:
     steps:
       - name: Require all automatic jobs to succeed
         env:
+          DEMO: ${{ needs.demo.result }}
           FEED: ${{ needs.threat-feed.result }}
           MODULE: ${{ needs.magento-module.result }}
-        run: test "$FEED/$MODULE" = success/success
+        run: test "$DEMO/$FEED/$MODULE" = success/success/success
+
+  magento-smoke:
+    name: Magento Open Source ${{ matrix.magento }} integration (PHP 8.4)
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - magento: '2.4.8'
+            mariadb: '11.4'
+          - magento: '2.4.9'
+            mariadb: '11.8'
+    env:
+      LOCKSONAR_MARIADB: ${{ matrix.mariadb }}
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Prepare disposable Magento sources
+        run: |
+          mkdir -p magento-env/src
+          docker build --build-arg UID="$(id -u)" --build-arg GID="$(id -g)" -f docker/php/Dockerfile -t locksonar-php:latest .
+          docker run --rm -i -v "$PWD/magento-env/src:/var/www/html" locksonar-php:latest \
+            bash -s -- "${{ matrix.magento }}" < scripts/smoke/prepare-source.sh
+
+      - name: Verify registration, DI, contention, CLI status and Admin block
+        run: |
+          set -o pipefail
+          ./scripts/smoke-magento.sh | tee "$RUNNER_TEMP/locksonar-smoke.txt"
+          {
+            echo "### Magento Open Source smoke · $GITHUB_SHA"
+            echo '    Fresh database, Composer path link twice, DI compile, two status and Admin reads'
+            grep -E '^(Magento CLI|Kadvora_LockSonar|NO_SNAPSHOT|Admin block rendered|Concurrent CLI)' "$RUNNER_TEMP/locksonar-smoke.txt" | sed 's/^/    /'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Verify archived module on fresh install and upgrade from v1.0.1
+        run: |
+          set -o pipefail
+          ./scripts/smoke-package.sh | tee "$RUNNER_TEMP/locksonar-dist.txt"
+          {
+            echo "### Archive rehearsal · $GITHUB_SHA"
+            grep -E '^(candidate source|previous source|[a-f0-9]{64} |Testing archive|Installed |Retained legacy|Native email|Admin ACL|Manual clear|Expired comparison)' "$RUNNER_TEMP/locksonar-dist.txt" | sed 's/^/    /'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Verify coordinated package and state recovery
+        run: |
+          set -o pipefail
+          ./scripts/smoke-package.sh rollback | tee "$RUNNER_TEMP/locksonar-recovery.txt"
+          grep '^Rollback verified' "$RUNNER_TEMP/locksonar-recovery.txt" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Check authenticated Admin on the candidate archive
+        run: |
+          set -o pipefail
+          npm ci --prefix scripts/smoke/browser --ignore-scripts --no-audit --no-fund
+          scripts/smoke/browser/node_modules/.bin/playwright install chromium
+          ./scripts/smoke-browser.sh | tee "$RUNNER_TEMP/locksonar-admin.txt"
+          {
+            echo "### Authenticated Admin · $GITHUB_SHA"
+            grep 'passed$' "$RUNNER_TEMP/locksonar-admin.txt" | sed 's/^/    /'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  publication:
+    needs: [required, magento-smoke]
+    if: >-
+      always() && !cancelled() && github.repository == 'kadvora/locksonar' &&
+      needs.required.result == 'success' && needs.magento-smoke.result == 'success' &&
+      ((github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' &&
+        inputs.target != 'none') ||
+       (github.event_name == 'push' && github.ref == 'refs/heads/main') ||
+       (github.event_name == 'release' && github.ref_type == 'tag'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      pages: ${{ steps.route.outputs.pages }}
+      mirror: ${{ steps.route.outputs.mirror }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - id: route
+        env:
+          REQUIRED_RESULT: ${{ needs.required.result }}
+          BEFORE_SHA: ${{ github.event.before }}
+          TARGET: ${{ inputs.target }}
+        run: bash scripts/publication.sh >> "$GITHUB_OUTPUT"
+
+  publish-pages:
+    needs: publication
+    if: >-
+      always() && !cancelled() && needs.publication.result == 'success' &&
+      needs.publication.outputs.pages == 'true'
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/pages.yml
+
+  publish-mirror:
+    needs: publication
+    if: >-
+      always() && !cancelled() && needs.publication.result == 'success' &&
+      needs.publication.outputs.mirror == 'true'
+    permissions:
+      contents: read
+    uses: ./.github/workflows/split-module.yml
+    secrets:
+      MODULE_SPLIT_DEPLOY_KEY: ${{ secrets.MODULE_SPLIT_DEPLOY_KEY }}

@@ -6,6 +6,7 @@ namespace Kadvora\LockSonar\ThreatFeed\Collector;
 
 use JsonException;
 use RuntimeException;
+use stdClass;
 
 final class CisaKevConnector
 {
@@ -36,38 +37,38 @@ final class CisaKevConnector
         $raw = $this->httpClient->get($this->endpoint, ['Accept' => 'application/json']);
 
         try {
-            $decoded = json_decode($raw, true, 512, JSON_THROW_ON_ERROR);
+            $decoded = json_decode($raw, false, 512, JSON_THROW_ON_ERROR);
         } catch (JsonException $exception) {
             throw new RuntimeException('Failed to decode CISA KEV JSON: ' . $exception->getMessage(), 0, $exception);
         }
 
-        if (!is_array($decoded) || !isset($decoded['vulnerabilities']) || !is_array($decoded['vulnerabilities'])) {
-            throw new RuntimeException('Unexpected CISA KEV payload structure: missing vulnerabilities list.');
+        if (
+            !$decoded instanceof stdClass
+            || !is_array($decoded->vulnerabilities ?? null)
+            || $decoded->vulnerabilities === []
+            || ($decoded->count ?? null) !== count($decoded->vulnerabilities)
+        ) {
+            throw new RuntimeException('Incomplete CISA KEV catalog: expected a nonempty vulnerabilities list matching count.');
         }
 
         $catalog = [];
-        foreach ($decoded['vulnerabilities'] as $entry) {
-            if (!is_array($entry)) {
-                continue;
+        foreach ($decoded->vulnerabilities as $entry) {
+            $cveId = $entry instanceof stdClass && is_string($entry->cveID ?? null) ? strtoupper(trim($entry->cveID)) : '';
+            if (!$entry instanceof stdClass || preg_match('/^CVE-\d{4}-\d{4,}$/', $cveId) !== 1 || isset($catalog[$cveId])) {
+                throw new RuntimeException('Invalid or duplicate CVE in CISA KEV catalog.');
             }
 
-            $cveId = is_string($entry['cveID'] ?? null) ? strtoupper(trim($entry['cveID'])) : '';
-            if (preg_match('/^CVE-\d{4}-\d{4,}$/', $cveId) !== 1) {
-                continue;
-            }
-
-            $dateAdded = is_string($entry['dateAdded'] ?? null) ? trim($entry['dateAdded']) : '';
+            $dateAdded = is_string($entry->dateAdded ?? null) ? trim($entry->dateAdded) : '';
             if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $dateAdded) !== 1) {
-                $dateAdded = '';
+                throw new RuntimeException(sprintf('Invalid dateAdded in CISA KEV catalog for %s.', $cveId));
             }
-
             $catalog[$cveId] = [
                 'cve_id' => $cveId,
                 'date_added' => $dateAdded,
-                'vendor_project' => is_string($entry['vendorProject'] ?? null) ? trim($entry['vendorProject']) : '',
-                'product' => is_string($entry['product'] ?? null) ? trim($entry['product']) : '',
-                'known_ransomware_campaign_use' => is_string($entry['knownRansomwareCampaignUse'] ?? null)
-                    ? trim($entry['knownRansomwareCampaignUse'])
+                'vendor_project' => is_string($entry->vendorProject ?? null) ? trim($entry->vendorProject) : '',
+                'product' => is_string($entry->product ?? null) ? trim($entry->product) : '',
+                'known_ransomware_campaign_use' => is_string($entry->knownRansomwareCampaignUse ?? null)
+                    ? trim($entry->knownRansomwareCampaignUse)
                     : 'Unknown',
             ];
         }

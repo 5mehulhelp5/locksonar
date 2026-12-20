@@ -142,7 +142,7 @@ final class CurlHttpClient implements HttpClientInterface
             throw new RuntimeException(sprintf('HTTPS %s request to %s failed (cURL #%d): %s', $method, $trimmedUrl, $errno, $error));
         }
 
-        if ($statusCode < 200 || $statusCode >= 300) {
+        if ($statusCode !== 200) {
             throw new RuntimeException(sprintf('HTTPS %s request to %s returned HTTP %d.', $method, $trimmedUrl, $statusCode));
         }
 

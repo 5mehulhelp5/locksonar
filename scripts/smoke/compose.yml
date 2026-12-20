@@ -1,0 +1,57 @@
+services:
+  db:
+    image: mariadb:${LOCKSONAR_MARIADB:-11.8}
+    environment:
+      MARIADB_ALLOW_EMPTY_ROOT_PASSWORD: "1"
+      MARIADB_DATABASE: smoke
+    tmpfs:
+      - /var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 3s
+      timeout: 5s
+      retries: 40
+  search:
+    image: opensearchproject/opensearch:2.19.1
+    environment:
+      discovery.type: single-node
+      DISABLE_INSTALL_DEMO_CONFIG: "true"
+      DISABLE_SECURITY_PLUGIN: "true"
+      OPENSEARCH_JAVA_OPTS: "-Xms512m -Xmx512m"
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:9200/_cluster/health"]
+      interval: 5s
+      timeout: 5s
+      retries: 40
+  test:
+    image: ${LOCKSONAR_SMOKE_IMAGE:-locksonar-php:latest}
+    depends_on:
+      db:
+        condition: service_healthy
+      search:
+        condition: service_healthy
+    tmpfs:
+      - /var/www/html:mode=1777
+    environment:
+      COMPOSER_DISABLE_NETWORK: "1"
+      COMPOSER_HOME: /tmp/composer
+    volumes:
+      - .:/smoke:ro
+      - ../../magento-module:/module:ro
+      - ${LOCKSONAR_SMOKE_SOURCE:-../../magento-env/src}/vendor:/source/vendor:ro
+      - ${LOCKSONAR_SMOKE_SOURCE:-../../magento-env/src}/bin:/source/bin:ro
+      - ${LOCKSONAR_SMOKE_SOURCE:-../../magento-env/src}/lib:/source/lib:ro
+      - ${LOCKSONAR_SMOKE_SOURCE:-../../magento-env/src}/setup:/source/setup:ro
+      - ${LOCKSONAR_SMOKE_SOURCE:-../../magento-env/src}/composer.json:/source/composer.json:ro
+      - ${LOCKSONAR_SMOKE_SOURCE:-../../magento-env/src}/composer.lock:/source/composer.lock:ro
+      - ${LOCKSONAR_SMOKE_SOURCE:-../../magento-env/src}/app/autoload.php:/source/app/autoload.php:ro
+      - ${LOCKSONAR_SMOKE_SOURCE:-../../magento-env/src}/app/bootstrap.php:/source/app/bootstrap.php:ro
+      - ${LOCKSONAR_SMOKE_SOURCE:-../../magento-env/src}/app/etc/di.xml:/source/app/etc/di.xml:ro
+      - ${LOCKSONAR_SMOKE_SOURCE:-../../magento-env/src}/app/etc/db_schema.xml:/source/app/etc/db_schema.xml:ro
+      - ${LOCKSONAR_SMOKE_SOURCE:-../../magento-env/src}/app/etc/vendor_path.php:/source/app/etc/vendor_path.php:ro
+      - ${LOCKSONAR_SMOKE_SOURCE:-../../magento-env/src}/app/etc/NonComposerComponentRegistration.php:/source/app/etc/NonComposerComponentRegistration.php:ro
+      - ${LOCKSONAR_SMOKE_SOURCE:-../../magento-env/src}/app/etc/registration_globlist.php:/source/app/etc/registration_globlist.php:ro
+    entrypoint: ["bash", "/smoke/run.sh"]
+networks:
+  default:
+    internal: true

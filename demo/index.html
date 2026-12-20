@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none';">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none';">
     <title>LockSonar Interactive Demo — Passive Security &amp; PCI-DSS 4.0 Monitor for Magento</title>
     <meta name="description" content="Explore LockSonar in action: passive, strictly read-only vulnerability monitoring, isolated patch verification, PCI-DSS 4.0 posture checks, and multi-channel alerts for Magento Open Source, Mage-OS, and Adobe Commerce.">
     <link rel="canonical" href="https://kadvora.github.io/locksonar/">
@@ -11,7 +11,7 @@
 
     <meta property="og:type" content="website">
     <meta property="og:title" content="LockSonar — Interactive Security Monitor Demo for Magento &amp; Mage-OS">
-    <meta property="og:description" content="Inspect live vulnerability findings, Ed25519-verified threat intelligence, PCI-DSS 4.0 checks, printable executive reports, and Telegram/Email/Webhook alerts in a safe read-only sandbox.">
+    <meta property="og:description" content="Explore simulated vulnerability findings, feed indicators, PCI-DSS 4.0 checks, printable executive reports, and alert previews in a read-only demo.">
     <meta property="og:url" content="https://kadvora.github.io/locksonar/">
     <meta property="og:image" content="https://kadvora.github.io/locksonar/assets/social-preview.png">
     <meta property="og:image:width" content="1280">
@@ -22,9 +22,6 @@
     <meta name="twitter:description" content="Passive, strictly read-only vulnerability monitoring and PCI-DSS 4.0 posture checks for Magento 2, Mage-OS, and Adobe Commerce.">
     <meta name="twitter:image" content="https://kadvora.github.io/locksonar/assets/social-preview.png">
 
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="assets/styles.css">
 </head>
 <body>
@@ -35,7 +32,7 @@
         <div class="demo-bar-inner">
             <div class="demo-bar-meta">
                 <span class="demo-pill">INTERACTIVE DEMO</span>
-                <span class="demo-bar-text">Client-side read-only snapshot built from real LockSonar scan data.</span>
+                <span class="demo-bar-text">Synthetic store scenarios. Scans replay bundled data and alerts stay in the demo.</span>
             </div>
             <div class="demo-bar-controls">
                 <div class="demo-scenario-switch" role="group" aria-label="Store security scenario">
@@ -93,16 +90,17 @@
                             <span class="ls-chip ls-chip-readonly">PASSIVE READ-ONLY</span>
                             <span class="ls-chip ls-chip-neutral" data-role="store-label">Acme Commerce Store</span>
                         </div>
-                        <p class="ls-topbar-sub" data-role="ls-last-snapshot">Loading passive security snapshot...</p>
+                        <p class="ls-topbar-sub" data-role="ls-last-snapshot">Loading demo snapshot…</p>
                     </div>
                 </div>
-                <nav class="ls-workspace-tabs" role="tablist" aria-label="LockSonar views">
+                <div class="ls-workspace-tabs" role="tablist" aria-label="LockSonar views" aria-orientation="horizontal">
                     <button type="button"
                             class="ls-tab-btn is-active"
                             role="tab"
                             id="tab-dashboard"
                             aria-selected="true"
                             aria-controls="panel-dashboard"
+                            tabindex="0"
                             data-role="workspace-tab"
                             data-tab="dashboard">
                         Dashboard
@@ -113,6 +111,7 @@
                             id="tab-executive"
                             aria-selected="false"
                             aria-controls="panel-executive"
+                            tabindex="-1"
                             data-role="workspace-tab"
                             data-tab="executive">
                         Executive Report
@@ -123,11 +122,12 @@
                             id="tab-alerts"
                             aria-selected="false"
                             aria-controls="panel-alerts"
+                            tabindex="-1"
                             data-role="workspace-tab"
                             data-tab="alerts">
                         Alert Previews
                     </button>
-                </nav>
+                </div>
             </header>
 
             <!-- Floating Toast Notification -->
@@ -149,7 +149,7 @@
             <main id="main-workspace">
                 <!-- Loading / Error Fallback -->
                 <div class="ls-panel ls-load-state" data-role="load-state">
-                    <p>Loading LockSonar threat snapshot and signed feed proof...</p>
+                    <p>Loading the bundled LockSonar snapshot…</p>
                 </div>
 
                 <!-- TAB 1: SECURITY DASHBOARD -->
@@ -157,6 +157,7 @@
                      class="ls-dashboard-content"
                      role="tabpanel"
                      aria-labelledby="tab-dashboard"
+                     tabindex="0"
                      data-role="tab-panel"
                      data-panel="dashboard"
                      hidden>
@@ -177,7 +178,7 @@
 
                         <article class="ls-kpi-card">
                             <div class="ls-kpi-head">
-                                <span class="ls-kpi-label">Detected Environment</span>
+                                <span class="ls-kpi-label">Sample Environment</span>
                                 <span class="ls-badge ls-badge-info" data-role="kpi-php-badge">PHP</span>
                             </div>
                             <div class="ls-kpi-title" data-role="kpi-env-title">—</div>
@@ -186,7 +187,7 @@
 
                         <article class="ls-kpi-card">
                             <div class="ls-kpi-head">
-                                <span class="ls-kpi-label">Feed &amp; Ed25519 Proof</span>
+                                <span class="ls-kpi-label">Sample Feed &amp; Ed25519 Status</span>
                                 <div class="ls-badge-group">
                                     <span class="ls-badge ls-badge-pass" data-role="kpi-sig-badge">VALID</span>
                                     <span class="ls-badge ls-badge-info" data-role="kpi-fresh-badge">FRESH</span>
@@ -210,7 +211,7 @@
                                         class="ls-btn ls-btn-primary ls-btn-block"
                                         data-role="ls-run-scan">
                                     <span class="ls-btn-spinner" aria-hidden="true"></span>
-                                    <span data-role="ls-btn-label">Run Scan Now</span>
+                                    <span data-role="ls-btn-label">Simulate Scan</span>
                                 </button>
                             </div>
                         </article>
@@ -220,7 +221,7 @@
                     <section class="ls-export-bar" aria-label="One-click report exports">
                         <div class="ls-export-label">
                             <strong>1-Click Evidence &amp; Engineering Export</strong>
-                            <span>Deployment-agnostic briefs ready for Jira, GitLab, GitHub, or client audits.</span>
+                            <span>Export sample findings as a technical brief or printable report.</span>
                         </div>
                         <div class="ls-export-actions">
                             <button type="button"
@@ -246,7 +247,7 @@
                         <div class="ls-panel-header">
                             <div>
                                 <h2 id="findings-heading">Prioritized Vulnerabilities &amp; Isolated Patches</h2>
-                                <p>Sorted by real risk priority by default (active exposure, active exploitation, severity, and CVSS). Click any column header to re-sort, including chronological patch order.</p>
+                                <p>Sample findings start in risk order, based on exposure, exploitation, severity, and CVSS. Use the sort buttons to change the order.</p>
                             </div>
                             <span class="ls-count-pill" data-role="ls-findings-count">0 findings</span>
                         </div>
@@ -257,7 +258,7 @@
                         </div>
 
                         <div data-role="findings-table-section">
-                            <div class="ls-table-toolbar" role="toolbar" aria-label="Filter and search findings">
+                            <div class="ls-table-toolbar" role="group" aria-label="Filter and search findings">
                                 <div class="ls-filter-group" data-role="filter-group">
                                     <button type="button" class="ls-filter-btn is-active" data-role="ls-filter" data-filter="all" aria-pressed="true">
                                         <span>All</span>
@@ -299,7 +300,7 @@
                                                 aria-label="Clear search"
                                                 hidden>&times;</button>
                                     </div>
-                                    <div class="ls-sort-indicator">
+                                    <div class="ls-sort-indicator" role="status">
                                         <span>Sorted by:</span>
                                         <strong data-role="ls-sort-label">Risk Priority (Highest first)</strong>
                                     </div>
@@ -307,10 +308,22 @@
                             </div>
 
                             <div class="ls-table-wrap">
-                                <table class="ls-table">
-                                    <thead>
-                                        <tr>
-                                            <th scope="col" class="ls-col-order" aria-sort="none">
+                                <table class="ls-table" role="table" aria-labelledby="findings-heading">
+                                    <thead role="rowgroup">
+                                        <tr role="row">
+                                            <th scope="col" role="columnheader" class="ls-col-advisory" aria-sort="descending">
+                                                <button type="button"
+                                                        class="ls-sort-btn is-sorted is-desc"
+                                                        aria-label="Advisory &amp; Severity, sort by risk priority"
+                                                        data-role="ls-sort"
+                                                        data-sort-key="priority"
+                                                        data-sort-label="Risk Priority"
+                                                        data-default-dir="desc">
+                                                    <span>Advisory &amp; Severity</span>
+                                                    <span class="ls-sort-arrows" aria-hidden="true"></span>
+                                                </button>
+                                            </th>
+                                            <th scope="col" role="columnheader" class="ls-col-order">
                                                 <button type="button"
                                                         class="ls-sort-btn"
                                                         data-role="ls-sort"
@@ -321,18 +334,7 @@
                                                     <span class="ls-sort-arrows" aria-hidden="true"></span>
                                                 </button>
                                             </th>
-                                            <th scope="col" class="ls-col-advisory" aria-sort="descending">
-                                                <button type="button"
-                                                        class="ls-sort-btn is-sorted is-desc"
-                                                        data-role="ls-sort"
-                                                        data-sort-key="priority"
-                                                        data-sort-label="Risk Priority"
-                                                        data-default-dir="desc">
-                                                    <span>Advisory &amp; Severity</span>
-                                                    <span class="ls-sort-arrows" aria-hidden="true"></span>
-                                                </button>
-                                            </th>
-                                            <th scope="col" class="ls-col-status" aria-sort="none">
+                                            <th scope="col" role="columnheader" class="ls-col-status">
                                                 <button type="button"
                                                         class="ls-sort-btn"
                                                         data-role="ls-sort"
@@ -343,7 +345,7 @@
                                                     <span class="ls-sort-arrows" aria-hidden="true"></span>
                                                 </button>
                                             </th>
-                                            <th scope="col" class="ls-col-exposure" aria-sort="none">
+                                            <th scope="col" role="columnheader" class="ls-col-exposure">
                                                 <button type="button"
                                                         class="ls-sort-btn"
                                                         data-role="ls-sort"
@@ -354,10 +356,10 @@
                                                     <span class="ls-sort-arrows" aria-hidden="true"></span>
                                                 </button>
                                             </th>
-                                            <th scope="col" class="ls-col-mitigation">Layered Mitigation Checklist</th>
+                                            <th scope="col" role="columnheader" class="ls-col-mitigation">Layered Mitigation Checklist</th>
                                         </tr>
                                     </thead>
-                                    <tbody data-role="ls-findings-tbody"></tbody>
+                                    <tbody role="rowgroup" data-role="ls-findings-tbody"></tbody>
                                 </table>
                             </div>
                         </div>
@@ -381,6 +383,7 @@
                      class="ls-tab-panel"
                      role="tabpanel"
                      aria-labelledby="tab-executive"
+                     tabindex="0"
                      data-role="tab-panel"
                      data-panel="executive"
                      hidden>
@@ -388,7 +391,8 @@
                         <div class="ls-panel-header">
                             <div>
                                 <h2>Printable Executive &amp; PCI-DSS 4.0 Report</h2>
-                                <p>Exact print-ready HTML document rendered by <code>ExecutiveReportGenerator</code> for client briefings, compliance teams, and auditors.</p>
+                                <p>This sample report shows bundled findings and selected PCI-DSS posture checks. It provides no live assessment or evidence of compliance.</p>
+                                <p>Select <strong>Print / Save as PDF</strong>, then choose <strong>Save as PDF</strong> in your browser’s print dialog.</p>
                             </div>
                             <div class="ls-panel-actions">
                                 <button type="button" class="ls-btn ls-btn-secondary" data-role="download-executive">
@@ -413,6 +417,7 @@
                      class="ls-tab-panel"
                      role="tabpanel"
                      aria-labelledby="tab-alerts"
+                     tabindex="0"
                      data-role="tab-panel"
                      data-panel="alerts"
                      hidden>
@@ -420,7 +425,7 @@
                         <div class="ls-panel-header">
                             <div>
                                 <h2>Multi-Channel Alert Previews</h2>
-                                <p>Inspect the exact deduplicated, deployment-agnostic payloads LockSonar dispatches via Telegram, Email, and HMAC-SHA256 signed Webhooks.</p>
+                                <p>Preview sample Telegram, email, and signed webhook payloads for the selected scenario. All previews stay in your browser.</p>
                             </div>
                             <div class="ls-alert-controls">
                                 <div class="ls-segmented" role="group" aria-label="Notification channel">

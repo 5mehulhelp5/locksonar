@@ -34,7 +34,13 @@ ADMIN_CODE="$(curl -sL -o /dev/null -w "%{http_code}" "http://localhost:${MAGENT
 echo "Admin HTTP status: ${ADMIN_CODE}"
 test "${ADMIN_CODE}" = "200"
 
-echo "==> 6. Magento Cron Smoke Test"
-docker compose exec -T php php /var/www/html/bin/magento cron:run
+echo "==> 6. LockSonar registration and read-only status"
+docker compose exec -T php php /var/www/html/bin/magento module:status --enabled | grep -Fx Kadvora_LockSonar
+docker compose exec -T php php /var/www/html/bin/magento locksonar:status --format=json | \
+  docker compose exec -T php php -r '
+    $s = json_decode(stream_get_contents(STDIN), true, 512, JSON_THROW_ON_ERROR);
+    if (($s["status"] ?? null) !== "NO_SNAPSHOT" && !isset($s["overall_status"])) { exit(1); }
+    echo "LOCKSONAR_STATUS_OK", PHP_EOL;
+  '
 
 echo "==> ALL MAGENTO VERIFICATION CHECKS PASSED."

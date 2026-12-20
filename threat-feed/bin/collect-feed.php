@@ -5,12 +5,10 @@ declare(strict_types=1);
 
 require_once dirname(__DIR__) . '/vendor/autoload.php';
 
-use Kadvora\LockSonar\ThreatFeed\Collector\CisaKevConnector;
 use Kadvora\LockSonar\ThreatFeed\Collector\CuratedLoader;
 use Kadvora\LockSonar\ThreatFeed\Collector\CurlHttpClient;
 use Kadvora\LockSonar\ThreatFeed\Collector\FeedMerger;
-use Kadvora\LockSonar\ThreatFeed\Collector\OsvConnector;
-use Kadvora\LockSonar\ThreatFeed\Collector\PackagistAdvisoryConnector;
+use Kadvora\LockSonar\ThreatFeed\Collector\SourceCollector;
 use Kadvora\LockSonar\ThreatFeed\Guard\RegressionGuard;
 use Kadvora\LockSonar\ThreatFeed\Schema\FeedValidator;
 
@@ -57,22 +55,21 @@ exit((static function (): int {
 
         if (is_string($options['sequence'] ?? null) && trim($options['sequence']) !== '') {
             $seqRaw = trim($options['sequence']);
-            if (preg_match('/^\d+$/', $seqRaw) !== 1) {
+            $validatedSequence = filter_var(ltrim($seqRaw, '0'), FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+            if (preg_match('/^\d+$/', $seqRaw) !== 1 || $validatedSequence === false) {
                 throw new InvalidArgumentException('--sequence must be a positive integer.');
             }
-            $sequenceNumber = (int) $seqRaw;
+            $sequenceNumber = $validatedSequence;
         } elseif ($previousFeed !== null && is_int($previousFeed['sequence_number'] ?? null)) {
+            if ($previousFeed['sequence_number'] === PHP_INT_MAX) {
+                throw new RuntimeException('Previous sequence_number cannot be incremented.');
+            }
             $sequenceNumber = $previousFeed['sequence_number'] + 1;
         } else {
             $sequenceNumber = (int) (new DateTimeImmutable('now', new DateTimeZone('UTC')))->format('Ymd') * 100 + 1;
         }
 
-        /** @var list<array<string, mixed>> $osvAdvisories */
-        $osvAdvisories = [];
-        /** @var list<array<string, mixed>> $packagistAdvisories */
-        $packagistAdvisories = [];
-        /** @var array<string, array{cve_id: string, date_added: string, vendor_project: string, product: string, known_ransomware_campaign_use: string}> $cisaKevCatalog */
-        $cisaKevCatalog = [];
+        $sources = ['osv' => [], 'packagist' => [], 'cisa_kev' => []];
 
         if (!$isOffline) {
             $packages = [];
@@ -92,47 +89,38 @@ exit((static function (): int {
             ksort($packages, SORT_STRING);
             $packageList = array_values($packages);
 
-            $httpClient = new CurlHttpClient(10, 5);
-
-            try {
-                $cisaKevCatalog = (new CisaKevConnector($httpClient))->fetchCatalog();
-            } catch (Throwable $e) {
-                fwrite(STDERR, 'Warning: CISA KEV fetch skipped: ' . $e->getMessage() . "\n");
-            }
-
-            if ($packageList !== []) {
-                try {
-                    $packagistAdvisories = (new PackagistAdvisoryConnector($httpClient))->fetchForPackages($packageList);
-                } catch (Throwable $e) {
-                    fwrite(STDERR, 'Warning: Packagist fetch skipped: ' . $e->getMessage() . "\n");
+            $sources = (new SourceCollector(new CurlHttpClient(10, 5)))->collect(
+                $packageList,
+                static function (array $status): void {
+                    fwrite(STDERR, 'Source status ' . json_encode($status, JSON_INVALID_UTF8_SUBSTITUTE | JSON_THROW_ON_ERROR) . "\n");
                 }
-
-                try {
-                    $osvAdvisories = (new OsvConnector($httpClient))->fetchForPackages($packageList);
-                } catch (Throwable $e) {
-                    fwrite(STDERR, 'Warning: OSV fetch skipped: ' . $e->getMessage() . "\n");
-                }
-            }
+            );
         }
 
         $merger = new FeedMerger();
-        $feed = $merger->merge(
+        $inMemoryFeed = $merger->merge(
             $curated,
-            $osvAdvisories,
-            $packagistAdvisories,
-            $cisaKevCatalog,
+            $sources['osv'],
+            $sources['packagist'],
+            $sources['cisa_kev'],
             $sequenceNumber
         );
 
         $validator = new FeedValidator();
-        $errors = $validator->validate($feed);
+        $inMemoryErrors = $validator->validate($inMemoryFeed);
+        if ($inMemoryErrors !== []) {
+            throw new RuntimeException("Generated feed failed schema validation:\n - " . implode("\n - ", $inMemoryErrors));
+        }
+
+        $feed = $merger->toV1WirePayload($inMemoryFeed);
+        $errors = $validator->validateV1Wire($feed);
         if ($errors !== []) {
-            throw new RuntimeException("Generated feed failed schema validation:\n - " . implode("\n - ", $errors));
+            throw new RuntimeException("Generated feed failed v1.0.0 wire validation:\n - " . implode("\n - ", $errors));
         }
 
         if ($previousFeed !== null) {
             $guard = new RegressionGuard();
-            $guard->assertNoRegression($previousFeed, $feed);
+            $guard->assertNoRegression($previousFeed, $feed, requireStrictSequenceIncrease: !$isOffline);
         }
 
         $outDir = dirname($outPath);

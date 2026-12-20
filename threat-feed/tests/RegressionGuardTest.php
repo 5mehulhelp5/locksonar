@@ -38,7 +38,29 @@ final class RegressionGuardTest extends TestCase
 
         $guard = new RegressionGuard();
         self::assertSame([], $guard->check($previous, $candidate));
-        $guard->assertNoRegression($previous, $candidate);
+        $guard->assertNoRegression($previous, $candidate, requireStrictSequenceIncrease: true);
+    }
+
+    public function testEqualSequenceIsAllowedForOfflineRebuildButBlockedForPublication(): void
+    {
+        $feed = ['sequence_number' => 42];
+        $guard = new RegressionGuard();
+        $guard->assertNoRegression($feed, $feed);
+
+        $this->expectException(RegressionException::class);
+        $this->expectExceptionMessage('sequence_number must strictly increase');
+        $guard->assertNoRegression($feed, $feed, requireStrictSequenceIncrease: true);
+    }
+
+    public function testPublicationRequiresValidPreviousSequence(): void
+    {
+        $this->expectException(RegressionException::class);
+        $this->expectExceptionMessage('must be positive integers');
+        (new RegressionGuard())->assertNoRegression(
+            ['sequence_number' => '42'],
+            ['sequence_number' => 43],
+            requireStrictSequenceIncrease: true
+        );
     }
 
     public function testBlocksWhenSequenceNumberDecreases(): void
@@ -59,7 +81,7 @@ final class RegressionGuardTest extends TestCase
 
         $this->expectException(RegressionException::class);
         $this->expectExceptionMessage('sequence_number regressed');
-        $guard->assertNoRegression($previous, $candidate);
+        $guard->assertNoRegression($previous, $candidate, requireStrictSequenceIncrease: true);
     }
 
     public function testBlocksWhenCoreAdvisoryDisappears(): void

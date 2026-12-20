@@ -13,6 +13,8 @@ final class FeedValidator
     public const SCHEMA_VERSION = '1.0.0';
     public const FEED_ID = 'locksonar-community-v1';
 
+    private const CVSS_SOURCES = ['reported', 'estimated', 'curated', 'unknown'];
+
     /** @var list<string> */
     private const ROOT_KEYS = [
         'schema_version',
@@ -74,9 +76,16 @@ final class FeedValidator
     ];
 
     /** @var list<string> */
+    private const THIRD_PARTY_WIRE_V1_OPTIONAL_KEYS = [
+        'cwe',
+        'published_at',
+    ];
+
+    /** @var list<string> */
     private const THIRD_PARTY_OPTIONAL_KEYS = [
         'cwe',
         'published_at',
+        'cvss_source',
     ];
 
     /** @var list<string> */
@@ -176,11 +185,13 @@ final class FeedValidator
     ];
 
     /**
-     * Decodes raw JSON and validates it against the strict LockSonar feed v1 specification.
+     * Decodes raw JSON and validates it against the LockSonar feed v1 specification.
+     * When $strictV1Wire is true, optional reader-only fields (such as cvss_source) are rejected
+     * so signed 1.0.0 wire output remains compatible with strict legacy 1.0.0 validators.
      *
      * @return list<string>
      */
-    public function validateJson(string $rawJson): array
+    public function validateJson(string $rawJson, bool $strictV1Wire = false): array
     {
         try {
             $decoded = json_decode($rawJson, true, 512, JSON_THROW_ON_ERROR);
@@ -192,7 +203,28 @@ final class FeedValidator
             return ['Root JSON value must be an object.'];
         }
 
-        return $this->validate($decoded);
+        return $this->validate($decoded, $strictV1Wire);
+    }
+
+    /**
+     * Decodes raw JSON and enforces the strict v1.0.0 wire contract (rejecting cvss_source).
+     *
+     * @return list<string>
+     */
+    public function validateV1WireJson(string $rawJson): array
+    {
+        return $this->validateJson($rawJson, true);
+    }
+
+    /**
+     * Validates a decoded feed against the strict v1.0.0 wire contract (rejecting cvss_source).
+     *
+     * @param array<mixed> $feed
+     * @return list<string>
+     */
+    public function validateV1Wire(array $feed): array
+    {
+        return $this->validate($feed, true);
     }
 
     /**
@@ -201,7 +233,7 @@ final class FeedValidator
      * @param array<mixed> $feed
      * @return list<string>
      */
-    public function validate(array $feed): array
+    public function validate(array $feed, bool $strictV1Wire = false): array
     {
         $errors = [];
 
@@ -252,7 +284,7 @@ final class FeedValidator
                     $errors[] = sprintf('%s must be an object.', $path);
                     continue;
                 }
-                $this->validateAdvisory($advisory, $path, $knownBranches, $seenAdvisoryIds, $errors);
+                $this->validateAdvisory($advisory, $path, $knownBranches, $seenAdvisoryIds, $errors, $strictV1Wire);
             }
         }
 
@@ -270,7 +302,7 @@ final class FeedValidator
                     $errors[] = sprintf('%s must be an object.', $path);
                     continue;
                 }
-                $this->validateThirdPartyAdvisory($thirdParty, $path, $seenThirdPartyIds, $errors);
+                $this->validateThirdPartyAdvisory($thirdParty, $path, $seenThirdPartyIds, $errors, $strictV1Wire);
             }
         }
 
@@ -360,9 +392,16 @@ final class FeedValidator
         string $path,
         array $knownBranches,
         array &$seenIds,
-        array &$errors
+        array &$errors,
+        bool $strictV1Wire = false
     ): void {
-        $this->validateExactKeys($advisory, self::ADVISORY_KEYS, $path, $errors);
+        $this->validateExactKeys(
+            $advisory,
+            self::ADVISORY_KEYS,
+            $path,
+            $errors,
+            $strictV1Wire ? [] : ['cvss_source']
+        );
 
         $id = $advisory['id'] ?? null;
         if (!is_string($id) || trim($id) === '') {
@@ -399,7 +438,7 @@ final class FeedValidator
             $errors[] = sprintf('%s.severity must be one of: %s.', $path, implode(', ', self::SEVERITIES));
         }
 
-        $this->validateCvss($advisory['cvss_score'] ?? null, $path . '.cvss_score', $errors);
+        $this->validateCvss($advisory, $path, $errors, $strictV1Wire);
 
         if (
             !is_string($advisory['vendor_priority'] ?? null)
@@ -461,9 +500,16 @@ final class FeedValidator
         array $thirdParty,
         string $path,
         array &$seenIds,
-        array &$errors
+        array &$errors,
+        bool $strictV1Wire = false
     ): void {
-        $this->validateExactKeys($thirdParty, self::THIRD_PARTY_KEYS, $path, $errors, self::THIRD_PARTY_OPTIONAL_KEYS);
+        $this->validateExactKeys(
+            $thirdParty,
+            self::THIRD_PARTY_KEYS,
+            $path,
+            $errors,
+            $strictV1Wire ? self::THIRD_PARTY_WIRE_V1_OPTIONAL_KEYS : self::THIRD_PARTY_OPTIONAL_KEYS
+        );
 
         $id = $thirdParty['id'] ?? null;
         if (!is_string($id) || trim($id) === '') {
@@ -502,7 +548,7 @@ final class FeedValidator
             $errors[] = sprintf('%s.severity must be one of: %s.', $path, implode(', ', self::SEVERITIES));
         }
 
-        $this->validateCvss($thirdParty['cvss_score'] ?? null, $path . '.cvss_score', $errors);
+        $this->validateCvss($thirdParty, $path, $errors, $strictV1Wire);
 
         if (!is_bool($thirdParty['actively_exploited'] ?? null)) {
             $errors[] = sprintf('%s.actively_exploited must be a boolean.', $path);
@@ -810,17 +856,27 @@ final class FeedValidator
     }
 
     /**
+     * @param array<mixed> $advisory
      * @param list<string> $errors
      */
-    private function validateCvss(mixed $score, string $path, array &$errors): void
+    private function validateCvss(array $advisory, string $path, array &$errors, bool $strictV1Wire = false): void
     {
+        if (
+            !$strictV1Wire
+            && array_key_exists('cvss_source', $advisory)
+            && !in_array($advisory['cvss_source'], self::CVSS_SOURCES, true)
+        ) {
+            $errors[] = sprintf('%s.cvss_source must be one of: %s.', $path, implode(', ', self::CVSS_SOURCES));
+        }
+
+        $score = $advisory['cvss_score'] ?? null;
         if (!is_int($score) && !is_float($score)) {
-            $errors[] = sprintf('%s must be a number between 0.0 and 10.0.', $path);
+            $errors[] = sprintf('%s.cvss_score must be a number between 0.0 and 10.0.', $path);
             return;
         }
 
         if ($score < 0.0 || $score > 10.0) {
-            $errors[] = sprintf('%s must be between 0.0 and 10.0.', $path);
+            $errors[] = sprintf('%s.cvss_score must be between 0.0 and 10.0.', $path);
         }
     }
 

@@ -37,7 +37,7 @@ final class DistFeedIntegrityTest extends TestCase
         );
 
         $validator = new FeedValidator();
-        self::assertSame([], $validator->validateJson($rawJson));
+        self::assertSame([], $validator->validateV1WireJson($rawJson));
         self::assertNull(
             $validator->findProhibitedCommand($rawJson),
             'dist/feed-v1.json must never contain prohibited deployment or patching commands.'
@@ -121,16 +121,48 @@ final class DistFeedIntegrityTest extends TestCase
         // Curated offline merge must validate cleanly against schema
         $curatedOnly = (new FeedMerger())->merge($curated, [], [], [], $distDecoded['sequence_number']);
         self::assertSame([], $validator->validate($curatedOnly));
+        $wire = (new FeedMerger())->toV1WirePayload($curatedOnly);
+        self::assertSame([], $validator->validateV1Wire($wire));
+        self::assertStringNotContainsString('"cvss_source"', json_encode($wire, JSON_THROW_ON_ERROR));
+        self::assertArrayHasKey('cvss_source', $curatedOnly['advisories'][0]);
 
-        // Every curated advisory ID must be present in the published dist feed
+        // The signed base precedes new rules. The first collection and every
+        // subsequent publication must include the complete curated set.
+        $generatedIds = array_column($curatedOnly['third_party_advisories'], 'id');
         $distCoreIds = array_column($distDecoded['advisories'], 'id');
         foreach ($curated['advisories'] as $curatedCore) {
             self::assertContains($curatedCore['id'], $distCoreIds);
         }
 
-        $distThirdPartyIds = array_column($distDecoded['third_party_advisories'], 'id');
+        $published = array_column($distDecoded['advisories'], null, 'id');
+        $hotfix = 'LSN-APSB25-88';
+        $rule = array_column($published[$hotfix]['branch_rules'], null, 'branch')['2.4.8'];
+        $extra = 'LSN-APSB25-88-CUSTOM-ATTRIBUTES';
+        $packages = array_column($distDecoded['third_party_advisories'], null, 'id');
+        // Only a historical base with neither part can predate the change.
+        $historical = getenv('LOCKSONAR_VERIFY_PUBLICATION') !== '1'
+            && $rule['file_fingerprints'] === [] && !isset($packages[$extra]);
+
         foreach ($curated['third_party_advisories'] as $curatedTp) {
-            self::assertContains($curatedTp['id'], $distThirdPartyIds);
+            self::assertContains($curatedTp['id'], $generatedIds);
+            if ($curatedTp['id'] !== $extra || !$historical) {
+                self::assertArrayHasKey($curatedTp['id'], $packages);
+            }
+        }
+
+        $expectedCore = array_column($curated['advisories'], null, 'id')[$hotfix];
+        $expectedRule = array_column($expectedCore['branch_rules'], null, 'branch')['2.4.8'];
+        $expectedPackage = array_column($curated['third_party_advisories'], null, 'id')[$extra];
+        foreach ($historical ? [$wire] : [$wire, $distDecoded] as $edition) {
+            $core = array_column($edition['advisories'], null, 'id')[$hotfix];
+            $actual = array_column($core['branch_rules'], null, 'branch')['2.4.8'];
+            foreach (['file_fingerprints', 'requires_base_version'] as $key) {
+                self::assertSame($expectedRule[$key], $actual[$key], $key);
+            }
+            $package = array_column($edition['third_party_advisories'], null, 'id')[$extra];
+            foreach (['composer_package', 'vulnerable_version_range', 'fixed_version'] as $key) {
+                self::assertSame($expectedPackage[$key], $package[$key], $key);
+            }
         }
     }
 }
