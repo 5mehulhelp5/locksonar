@@ -5,7 +5,7 @@ declare(strict_types=1);
 $variant = $argv[1];
 $prefix = '/artifacts/' . $variant;
 $module = 'kadvora/module-locksonar';
-$version = $variant === 'previous' ? '1.0.1' : '1.0.2-RC1';
+$version = $variant === 'previous' ? '1.0.1' : '2.0.0-beta.1';
 $ref = file_get_contents($prefix . '.ref');
 if ($argv[2] === 'prepare') {
     $project = json_decode(file_get_contents('composer.json'), true, flags: JSON_THROW_ON_ERROR);
