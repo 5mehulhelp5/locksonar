@@ -54,6 +54,29 @@ final class SourceCollectorTest extends TestCase
         self::assertSame(2, $statuses['osv']['packages_requested']);
     }
 
+    public function testCustomAttributesOmissionDoesNotHideFutureAdvisories(): void
+    {
+        $package = 'magento/out-of-process-custom-attributes';
+        foreach ([false, true] as $listed) {
+            $map = ['example/first' => []];
+            if ($listed) {
+                $map[$package] = [['advisoryId' => 'PKSA-TEST', 'affectedVersions' => '<0.4.0']];
+            }
+            $payload = json_encode(['advisories' => $map], JSON_THROW_ON_ERROR);
+            $collector = $this->collector(self::KEV, $payload, '{}', '{}');
+            $statuses = [];
+            $sources = $collector->collect(
+                ['example/first', $package],
+                static function (array $status) use (&$statuses): void {
+                    $statuses[$status['source']] = $status;
+                }
+            );
+            self::assertSame($listed ? [] : [$package], $statuses['packagist']['packages_without_data'] ?? null);
+            self::assertSame($listed ? [$package] : [], array_column($sources['packagist'], 'composer_package'));
+            self::assertSame(2, $statuses['osv']['packages_requested']);
+        }
+    }
+
     #[DataProvider('failedSourceResponses')]
     public function testFailureBlocksCollection(
         string $failedSource,

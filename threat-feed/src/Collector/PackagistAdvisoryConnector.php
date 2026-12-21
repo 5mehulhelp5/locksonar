@@ -15,7 +15,7 @@ final class PackagistAdvisoryConnector
 {
     public const DEFAULT_ENDPOINT = 'https://packagist.org/api/security-advisories/';
 
-    // No public Packagist listing at the 2026-12-19 catalog check. Still query
+    // No public Packagist listing at the respective catalog checks. Still query
     // these names and process any records returned by the advisory service.
     private const UNLISTED_PACKAGES = [
         'adobe-commerce/module-commerce-aco-exporter',
@@ -25,6 +25,7 @@ final class PackagistAdvisoryConnector
         'klarna/m2-payments',
         'magento/graph-ql-bff',
         'magento/module-saas-common',
+        'magento/out-of-process-custom-attributes', // Verified 2026-12-21.
         'magento/services-connector',
         'magento/services-id',
         'paypal/module-braintree-core',
