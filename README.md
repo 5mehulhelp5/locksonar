@@ -6,7 +6,7 @@
 
 **Review Magento patch evidence, catalog matches and configuration checks.**
 
-Passive monitoring for Magento Open Source. Adobe Commerce and Mage-OS integration remains unverified.
+Passive monitoring for Magento Open Source. Try the interactive demo with synthetic data or test the beta in a disposable store.
 
 [![Live Interactive Demo](https://img.shields.io/badge/Live%20Demo-Interactive%20Sandbox-0284C7?logo=githubpages&logoColor=white)](https://kadvora.github.io/locksonar/)
 [![Packagist Version](https://img.shields.io/packagist/v/kadvora/module-locksonar?label=Packagist&color=0F766E)](https://packagist.org/packages/kadvora/module-locksonar)
@@ -18,6 +18,14 @@ Passive monitoring for Magento Open Source. Adobe Commerce and Mage-OS integrati
 
 </div>
 
+## Try v2.0.0-beta.1
+
+**For isolated testing only.** Use Magento Open Source 2.4.8 or 2.4.9 with PHP 8.4 and synthetic data. Keep outbound alerts off. The demo needs no installation.
+
+[Install and run your first scan](magento-module/OPERATIONS.md#try-the-beta) · [Changes since v1.0.1](magento-module/CHANGELOG.md) · [Tested environments](magento-module/COMPATIBILITY.md)
+
+Upgrading from 1.x? Executive webhooks and executive Cloud Relay messages now use a smaller schema 2.0 payload. Check your receiver before enabling delivery.
+
 ![LockSonar Adminhtml Security Dashboard](docs/assets/dashboard.png)
 
 ---
@@ -26,10 +34,6 @@ Passive monitoring for Magento Open Source. Adobe Commerce and Mage-OS integrati
 
 LockSonar compares local package metadata and patch evidence with a signed catalog. The dashboard identifies gaps in coverage and keeps the previous assessment visible when a refresh fails.
 
-**Verified reference environment** — Magento Open Source 2.4.9 with PHP 8.4.28. Read the [compatibility matrix, coverage limits and data guide](magento-module/COMPATIBILITY.md) before enabling alerts.
-
-[Operator guide](magento-module/OPERATIONS.md) · [Release notes](magento-module/CHANGELOG.md)
-
 ## What It Does
 
 | Area | What you get |
@@ -37,17 +41,17 @@ LockSonar compares local package metadata and patch evidence with a signed catal
 | **Signed catalog** | Verifies the downloaded edition before use. The producer combines curated entries with CISA KEV, OSV and Packagist data. |
 | **Patch evidence** | Distinguishes declared patches, applied records and file evidence. Detecting a tool alone cannot confirm patch status. |
 | **Third-party extensions** | Compares installed versions with entries in a finite watchlist and curated catalog. Private or unlisted packages can lack coverage. |
-| **PCI-DSS 4.0 Health Checks** | Audits 6 critical store settings: production mode, Admin 2FA, Checkout CSP, `env.php` file permissions, anonymous API access, and admin account changes. |
+| **Configuration checks** | Reviews six signals related to PCI DSS 4.0 including production mode, Admin 2FA, Checkout CSP, `env.php` file permissions, anonymous API access, and admin account changes. This cannot establish compliance. |
 | **Optional alerts and reports** | Email, Telegram, webhook and Cloud Relay support per-channel receipts. Technical briefs and printable executive reports are available in Admin. |
 
-**Catalog snapshot** — Signed edition `2026121608` (16 December 2026) contains 191 third-party records for 23 package names. The watchlist has 30 names. None of the 25 core rules in that edition includes a direct file fingerprint. The dashboard reports production inventory availability, matching rules and conclusive file checks separately for the loaded edition.
+**How to read a result.** Check the last successful assessment and coverage first. File checks apply only where the signed catalog supplies a matching rule and the local evidence is conclusive. Even a `PROTECTED` result is limited to the checks performed.
 
 ## Safety Guarantees
 
 - **Read-only assessment** — Scan state is stored in Magento flags and operational events in the LockSonar log. The module leaves code, store configuration, schema and Admin Inbox unchanged.
-- **Zero Storefront Impact:** Runs exclusively in Magento Admin and CLI—never loads on customer pages, checkout, or public APIs.
-- **Safe by Default:** All scheduled scans and alert channels start disabled until you explicitly opt in.
-- **Zero Secret Exposure:** Never reads or logs `app/etc/env.php` values; all credentials are stored encrypted by Magento.
+- **Storefront** — Assessments run through Admin, CLI or cron. The module adds no storefront routes or checkout scripts.
+- **Defaults** — Scheduled scans and alert channels start disabled.
+- **Secrets** — The permissions check reads file metadata. It leaves the contents of `app/etc/env.php` private.
 
 ## Executive Reports & Multi-Channel Alerts
 
@@ -61,20 +65,21 @@ Export ready-to-paste **Technical Briefs** (Markdown / JSON) for your dev team, 
 
 </details>
 
-## Quick Start (Local Sandbox)
+## Contributor sandbox
 
-Spin up a local Magento Open Source 2.4.9 test environment with the signed threat feed and Mailpit inbox (`127.0.0.1:8088`, feed `:8089`, Mailpit `:8025`):
+For a package installation, follow the [beta guide](magento-module/OPERATIONS.md#try-the-beta). The Docker sandbox runs the **checked-out source**. Use a fresh clone, Docker Compose and an empty `magento-env/src`. Keep the stack private. The installer uses development credentials, attempts to disable Admin 2FA, enables account sharing and uses HTTP for a local copy of the signed catalog. It changes existing sandbox settings on rerun.
 
 ```bash
-cp .env.example .env && ./scripts/start.sh
 ./scripts/install-magento.sh
 docker compose exec -T php php /var/www/html/bin/magento locksonar:scan
 docker compose exec -T php php /var/www/html/bin/magento locksonar:status --format=json
 ```
 
+The default local ports are 8088 for Magento, 8089 for the catalog and 8025 for Mailpit. A checkout can contain a stale edition. Review the feed status before interpreting results.
+
 ### Isolated integration check
 
-After preparing the sandbox sources and the local PHP image, run `./scripts/smoke-magento.sh`. The script starts temporary MariaDB and OpenSearch containers on an internal network. It links the package twice, installs Magento on a fresh database, compiles DI and checks a concurrent CLI conflict, the initial status and the Admin block. It uses no existing database or Admin session. The manual CI job prepares the source tree separately.
+After preparing the sandbox sources and the local PHP image, run `./scripts/smoke-magento.sh`. The script starts temporary MariaDB and OpenSearch containers on an internal network. It links the package twice, installs Magento on a fresh database, compiles DI and checks a concurrent CLI conflict, the initial status and the Admin block. It uses no existing database or Admin session. The CI integration job prepares the source tree separately.
 
 ## Project Structure & Tests
 
@@ -82,7 +87,7 @@ After preparing the sandbox sources and the local PHP image, run `./scripts/smok
 - `threat-feed/` — Multi-source advisory collector, schema validator, and Ed25519 signer.
 - `demo/` — Zero-backend interactive browser demo deployed to [GitHub Pages](https://kadvora.github.io/locksonar/).
 - `docker/` & `scripts/` — Local PHP 8.4, Nginx, MariaDB, OpenSearch, Valkey, and Mailpit stack.
-- `.github/workflows/` — Automated PHP 8.1 / 8.4 CI matrix, scheduled signed feed pipeline, GitHub Pages demo deployment, and Composer mirror subtree split.
+- `.github/workflows/` — Automated PHP 8.1–8.5 CI matrix, scheduled signed feed pipeline, GitHub Pages demo deployment, and Composer mirror subtree split.
 
 ```bash
 docker compose exec -T php composer --working-dir=/var/www/locksonar/magento-module test

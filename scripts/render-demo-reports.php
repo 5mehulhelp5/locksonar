@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 use Kadvora\LockSonar\Api\Data\ScanSnapshot;
+use Kadvora\LockSonar\Model\Notifier\MessageFormatter;
 use Kadvora\LockSonar\Model\Report\ExecutiveReportGenerator;
 use Kadvora\LockSonar\Model\Report\TechnicalBriefGenerator;
 
@@ -14,6 +15,7 @@ $file = dirname(__DIR__) . '/demo/data/demo-snapshots.json';
 $demo = json_decode(file_get_contents($file), true, 512, JSON_THROW_ON_ERROR);
 $generator = new ExecutiveReportGenerator();
 $brief = new TechnicalBriefGenerator();
+$formatter = new MessageFormatter();
 $changed = [];
 foreach ($demo['scenarios'] as $name => $scenario) {
     $snapshot = ScanSnapshot::fromArray($scenario['snapshot']);
@@ -23,8 +25,23 @@ foreach ($demo['scenarios'] as $name => $scenario) {
         'brief_json' => $brief->generateJson($snapshot, $label),
         'executive_html' => $generator->generateHtml($snapshot, $label),
     ];
-    if ($exports !== $scenario['exports']) {
+    $webhook = $scenario['alerts']['webhook'];
+    $webhook['payload'] = $formatter->buildWebhookPayload(
+        $snapshot,
+        $scenario['alerts']['event_type'],
+        MessageFormatter::PROFILE_TECHNICAL,
+        $label,
+        $webhook['payload']['store_context']['base_url_host']
+    );
+    $webhook['headers'] = [
+        'Content-Type' => 'application/json; charset=utf-8',
+        'X-LockSonar-Event' => $webhook['payload']['event_type'],
+        'X-LockSonar-Schema-Version' => $webhook['payload']['schema_version'],
+        'X-LockSonar-Signature' => 'sha256=<example only>',
+    ];
+    if ($exports !== $scenario['exports'] || $webhook !== $scenario['alerts']['webhook']) {
         $changed[] = $name;
+        $demo['scenarios'][$name]['alerts']['webhook'] = $webhook;
         $demo['scenarios'][$name]['exports'] = $exports;
     }
 }

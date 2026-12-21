@@ -32,7 +32,7 @@
         <div class="demo-bar-inner">
             <div class="demo-bar-meta">
                 <span class="demo-pill">INTERACTIVE DEMO</span>
-                <span class="demo-bar-text">Synthetic store scenarios. Scans replay bundled data and alerts stay in the demo.</span>
+                <span class="demo-bar-text">Two simulated Magento 2.4.9 stores. Scans replay sample data. No alerts are sent.</span>
             </div>
             <div class="demo-bar-controls">
                 <div class="demo-scenario-switch" role="group" aria-label="Store security scenario">
@@ -42,7 +42,7 @@
                             data-scenario="exposed"
                             aria-pressed="true">
                         <span class="demo-dot demo-dot-fail" aria-hidden="true"></span>
-                        <span>Exposed Store (2.4.9)</span>
+                        <span>Active exposures</span>
                     </button>
                     <button type="button"
                             class="demo-scenario-btn"
@@ -50,7 +50,7 @@
                             data-scenario="hardened"
                             aria-pressed="false">
                         <span class="demo-dot demo-dot-pass" aria-hidden="true"></span>
-                        <span>Hardened Store (Protected)</span>
+                        <span>Mitigated findings</span>
                     </button>
                 </div>
                 <a class="demo-repo-link"
@@ -253,8 +253,8 @@
                         </div>
 
                         <div class="ls-protected-box" data-role="protected-empty-box" hidden>
-                            <strong>No Active Vulnerability Exposures Detected</strong>
-                            <p>All tracked core advisories, isolated security patches, and third-party extension advisories match a protected state for this snapshot.</p>
+                            <strong>No active exposures in this sample</strong>
+                            <p>Two findings are mitigated by disabled modules. PROTECTED applies only to the checks in this snapshot.</p>
                         </div>
 
                         <div data-role="findings-table-section">
@@ -501,14 +501,14 @@
                                     <div class="ls-code-card">
                                         <div class="ls-code-card-head">
                                             <strong>HTTP Request Headers</strong>
-                                            <span>HMAC-SHA256 signed body</span>
+                                            <span>Example HMAC header</span>
                                         </div>
                                         <pre class="ls-code-block" data-role="webhook-headers"></pre>
                                     </div>
                                     <div class="ls-code-card">
                                         <div class="ls-code-card-head">
-                                            <strong>Versioned JSON Payload</strong>
-                                            <span>schema_version: 1.0</span>
+                                            <strong>Technical webhook</strong>
+                                            <span>Technical 1.0 · Executive uses 2.0</span>
                                         </div>
                                         <pre class="ls-code-block" data-role="webhook-payload"></pre>
                                     </div>
