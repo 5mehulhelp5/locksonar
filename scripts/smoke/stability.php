@@ -36,7 +36,7 @@ $feed = new class($argv[1]) implements FeedClientInterface {
         }
         return FeedFetchResult::success(['third_party_advisories' => [[
             'id' => 'LOCAL-1', 'title' => 'Local fixture', 'composer_package' => 'kadvora/module-locksonar',
-            'vulnerable_version_range' => '<2', 'severity' => 'IMPORTANT',
+            'vulnerable_version_range' => '>=1', 'severity' => 'IMPORTANT',
         ]]], new FeedMetadata('1', 'local-fixture', gmdate('c'), 42, true, false, gmdate('c')));
     }
 };

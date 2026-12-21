@@ -79,7 +79,7 @@ $feed = new class($stage) implements FeedClientInterface {
     public function __construct(private string $stage) {}
     public function fetch(bool $allowFeedReset = false): FeedFetchResult
     {
-        $range = in_array($this->stage, ['first', 'restored', 'oversize'], true) ? '<2' : '<1';
+        $range = in_array($this->stage, ['first', 'restored', 'oversize'], true) ? '>=1' : '<1';
         $ids = $this->stage === 'oversize' ? range(1, 1000) : [1];
         return FeedFetchResult::success(['third_party_advisories' => array_map(static fn (int $id): array => [
             'id' => 'LOCAL-' . $id, 'title' => 'Local fixture', 'composer_package' => 'kadvora/module-locksonar',
