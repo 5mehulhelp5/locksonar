@@ -1,8 +1,8 @@
 {
     "schema_version": "1.0.0",
     "feed_id": "locksonar-community-v1",
-    "generated_at": "2026-12-21T03:32:34Z",
-    "sequence_number": 2026121626,
+    "generated_at": "2026-12-21T13:57:50Z",
+    "sequence_number": 2026121627,
     "branches": {
         "2.4.9": {
             "latest_base_release": "2.4.9",
@@ -1370,6 +1370,35 @@
             "published_at": "2026-12-16T08:12:16Z"
         },
         {
+            "id": "LSN-PKSA-1zb7-nm1s-bjpc",
+            "composer_package": "phpseclib/phpseclib",
+            "magento_module_name": "",
+            "cves": [],
+            "title": "X509::validateSignature() re-fetches an AIA intermediate without bound when it isn't the certificate's issuer",
+            "severity": "MEDIUM",
+            "cvss_score": 5.3,
+            "actively_exploited": false,
+            "vulnerable_version_range": ">=1.0.11,<=1.0.32|>=2.0.11,<=2.0.57|>=3.0.0,<=3.0.59",
+            "fixed_version": null,
+            "remediation_status": "UPGRADE_REQUIRED",
+            "mitigations": [
+                {
+                    "layer": "waf",
+                    "description": "Apply WAF inspection and restrict exposure of features relying on phpseclib/phpseclib until a fixed release is rolled out via your change-management process."
+                }
+            ],
+            "post_patch_hygiene": {
+                "required_if_exposed": false,
+                "steps": [
+                    "Inspect server access and exception logs for exploitation attempts targeting the affected component."
+                ]
+            },
+            "reference_urls": [
+                "https://github.com/phpseclib/phpseclib/security/advisories/GHSA-jqgg-pv58-7mjm"
+            ],
+            "published_at": "2026-12-21T10:20:45Z"
+        },
+        {
             "id": "LSN-PKSA-21g2-dzjv-sky5",
             "composer_package": "twig/twig",
             "magento_module_name": "",
@@ -1643,6 +1672,35 @@
                 "https://github.com/webonyx/graphql-php/security/advisories/GHSA-64g5-xmf8-4gxm"
             ],
             "published_at": "2026-12-04T08:57:26Z"
+        },
+        {
+            "id": "LSN-PKSA-2s18-zh62-vrhg",
+            "composer_package": "phpseclib/phpseclib",
+            "magento_module_name": "",
+            "cves": [],
+            "title": "`Ed25519::addPoint()` and `Ed448::addPoint()` return the point at infinity for two different points with the same stored `X`",
+            "severity": "LOW",
+            "cvss_score": 3.1,
+            "actively_exploited": false,
+            "vulnerable_version_range": ">=3.0.0,<=3.0.59|>=4.0.0,<=4.0.4",
+            "fixed_version": null,
+            "remediation_status": "UPGRADE_REQUIRED",
+            "mitigations": [
+                {
+                    "layer": "waf",
+                    "description": "Apply WAF inspection and restrict exposure of features relying on phpseclib/phpseclib until a fixed release is rolled out via your change-management process."
+                }
+            ],
+            "post_patch_hygiene": {
+                "required_if_exposed": false,
+                "steps": [
+                    "Inspect server access and exception logs for exploitation attempts targeting the affected component."
+                ]
+            },
+            "reference_urls": [
+                "https://github.com/phpseclib/phpseclib/security/advisories/GHSA-h45f-634f-m67v"
+            ],
+            "published_at": "2026-12-21T05:51:09Z"
         },
         {
             "id": "LSN-PKSA-2wrf-1xmk-1pky",
@@ -2464,6 +2522,35 @@
             "published_at": "2026-12-09T20:47:12Z"
         },
         {
+            "id": "LSN-PKSA-72qk-dz7d-qj3y",
+            "composer_package": "phpseclib/phpseclib",
+            "magento_module_name": "",
+            "cves": [],
+            "title": "PBES2/PBKDF2 keyLength DoS still reachable via desCBC — DES lacks setKeyLength override (incomplete fix for GHSA-f6hj-qcr5-v472)",
+            "severity": "HIGH",
+            "cvss_score": 7.5,
+            "actively_exploited": false,
+            "vulnerable_version_range": ">=4.0.0,<=4.0.4",
+            "fixed_version": null,
+            "remediation_status": "UPGRADE_REQUIRED",
+            "mitigations": [
+                {
+                    "layer": "waf",
+                    "description": "Apply WAF inspection and restrict exposure of features relying on phpseclib/phpseclib until a fixed release is rolled out via your change-management process."
+                }
+            ],
+            "post_patch_hygiene": {
+                "required_if_exposed": false,
+                "steps": [
+                    "Inspect server access and exception logs for exploitation attempts targeting the affected component."
+                ]
+            },
+            "reference_urls": [
+                "https://github.com/phpseclib/phpseclib/security/advisories/GHSA-478c-p38v-pmrx"
+            ],
+            "published_at": "2026-12-21T10:17:26Z"
+        },
+        {
             "id": "LSN-PKSA-79z7-fk71-yjw2",
             "composer_package": "symfony/mailer",
             "magento_module_name": "",
@@ -2708,6 +2795,35 @@
                 "https://symfony.com/cve-2026-149618"
             ],
             "published_at": "2026-12-16T08:12:16Z"
+        },
+        {
+            "id": "LSN-PKSA-83q9-qkgb-gvjx",
+            "composer_package": "phpseclib/phpseclib",
+            "magento_module_name": "",
+            "cves": [],
+            "title": "Missing PKCS#12 MAC Verification in `PFX::load()` (phpseclib4) Allows Tampered PFX/P12 Files to Load as Valid",
+            "severity": "LOW",
+            "cvss_score": 3.1,
+            "actively_exploited": false,
+            "vulnerable_version_range": ">=4.0.0,<=4.0.4",
+            "fixed_version": null,
+            "remediation_status": "UPGRADE_REQUIRED",
+            "mitigations": [
+                {
+                    "layer": "waf",
+                    "description": "Apply WAF inspection and restrict exposure of features relying on phpseclib/phpseclib until a fixed release is rolled out via your change-management process."
+                }
+            ],
+            "post_patch_hygiene": {
+                "required_if_exposed": false,
+                "steps": [
+                    "Inspect server access and exception logs for exploitation attempts targeting the affected component."
+                ]
+            },
+            "reference_urls": [
+                "https://github.com/phpseclib/phpseclib/security/advisories/GHSA-v9pj-8jqg-p4f2"
+            ],
+            "published_at": "2026-12-21T05:52:56Z"
         },
         {
             "id": "LSN-PKSA-879x-hms2-k3mp",
@@ -3411,6 +3527,37 @@
                 "https://symfony.com/cve-2026-45075"
             ],
             "published_at": "2026-05-20T08:00:00Z"
+        },
+        {
+            "id": "LSN-PKSA-f86z-x44d-xqqr",
+            "composer_package": "twig/twig",
+            "magento_module_name": "",
+            "cves": [
+                "CVE-2026-156285"
+            ],
+            "title": "CVE-2026-156285: Blocks of embed tags ignore the strategy of an enclosing autoescape tag",
+            "severity": "LOW",
+            "cvss_score": 3.1,
+            "actively_exploited": false,
+            "vulnerable_version_range": ">=1.0.0,<2.0.0|>=2.0.0,<3.0.0|>=3.0.0,<3.32.1",
+            "fixed_version": "3.32.1",
+            "remediation_status": "UPGRADE_REQUIRED",
+            "mitigations": [
+                {
+                    "layer": "waf",
+                    "description": "Apply WAF inspection and restrict exposure of features relying on twig/twig until a fixed release is rolled out via your change-management process."
+                }
+            ],
+            "post_patch_hygiene": {
+                "required_if_exposed": false,
+                "steps": [
+                    "Inspect server access and exception logs for exploitation attempts targeting the affected component."
+                ]
+            },
+            "reference_urls": [
+                "https://symfony.com/cve-2026-156285"
+            ],
+            "published_at": "2026-12-21T07:59:51Z"
         },
         {
             "id": "LSN-PKSA-f8b8-pbjy-s9k8",
@@ -4179,6 +4326,37 @@
             "published_at": "2026-11-23T16:31:37Z"
         },
         {
+            "id": "LSN-PKSA-hw1r-dr9r-zdcm",
+            "composer_package": "twig/twig",
+            "magento_module_name": "",
+            "cves": [
+                "CVE-2026-156288"
+            ],
+            "title": "CVE-2026-156288: Sandbox `__toString()` policy bypass via the array union and arithmetic operators",
+            "severity": "MEDIUM",
+            "cvss_score": 5.3,
+            "actively_exploited": false,
+            "vulnerable_version_range": ">=1.0.0,<2.0.0|>=2.0.0,<3.0.0|>=3.0.0,<3.32.1",
+            "fixed_version": "3.32.1",
+            "remediation_status": "UPGRADE_REQUIRED",
+            "mitigations": [
+                {
+                    "layer": "waf",
+                    "description": "Apply WAF inspection and restrict exposure of features relying on twig/twig until a fixed release is rolled out via your change-management process."
+                }
+            ],
+            "post_patch_hygiene": {
+                "required_if_exposed": false,
+                "steps": [
+                    "Inspect server access and exception logs for exploitation attempts targeting the affected component."
+                ]
+            },
+            "reference_urls": [
+                "https://symfony.com/cve-2026-156288"
+            ],
+            "published_at": "2026-12-21T07:59:51Z"
+        },
+        {
             "id": "LSN-PKSA-jdbf-c13g-8q6r",
             "composer_package": "symfony/mime",
             "magento_module_name": "",
@@ -4330,6 +4508,35 @@
                 "https://github.com/webonyx/graphql-php/security/advisories/GHSA-3q8h-w9h9-m9mh"
             ],
             "published_at": "2026-12-02T11:57:15Z"
+        },
+        {
+            "id": "LSN-PKSA-jvzs-t8fx-6k9q",
+            "composer_package": "phpseclib/phpseclib",
+            "magento_module_name": "",
+            "cves": [],
+            "title": "SSH agent forwarding allowlist bypass via multi-packet smuggling",
+            "severity": "MEDIUM",
+            "cvss_score": 5.3,
+            "actively_exploited": false,
+            "vulnerable_version_range": "<=1.0.32|>=2.0.0,<=2.0.57|>=3.0.0,<=3.0.59|>=4.0.0,<=4.0.4",
+            "fixed_version": null,
+            "remediation_status": "UPGRADE_REQUIRED",
+            "mitigations": [
+                {
+                    "layer": "waf",
+                    "description": "Apply WAF inspection and restrict exposure of features relying on phpseclib/phpseclib until a fixed release is rolled out via your change-management process."
+                }
+            ],
+            "post_patch_hygiene": {
+                "required_if_exposed": false,
+                "steps": [
+                    "Inspect server access and exception logs for exploitation attempts targeting the affected component."
+                ]
+            },
+            "reference_urls": [
+                "https://github.com/phpseclib/phpseclib/security/advisories/GHSA-w4f5-wcmq-g3p7"
+            ],
+            "published_at": "2026-12-21T10:19:50Z"
         },
         {
             "id": "LSN-PKSA-k1b4-kshy-xgbh",
@@ -4822,6 +5029,35 @@
             "published_at": "2026-05-20T08:00:00Z"
         },
         {
+            "id": "LSN-PKSA-n28x-2d63-y9w8",
+            "composer_package": "phpseclib/phpseclib",
+            "magento_module_name": "",
+            "cves": [],
+            "title": "No size limit on RSA and DSA public keys: one signature check with an attacker's key (CSR, certificate, SSH host key, JWK) costs seconds to minutes of CPU",
+            "severity": "HIGH",
+            "cvss_score": 7.5,
+            "actively_exploited": false,
+            "vulnerable_version_range": ">=0.2.0,<=1.0.32|>=2.0.0,<=2.0.57|>=3.0.0,<=3.0.59|>=4.0.0,<=4.0.4",
+            "fixed_version": null,
+            "remediation_status": "UPGRADE_REQUIRED",
+            "mitigations": [
+                {
+                    "layer": "waf",
+                    "description": "Apply WAF inspection and restrict exposure of features relying on phpseclib/phpseclib until a fixed release is rolled out via your change-management process."
+                }
+            ],
+            "post_patch_hygiene": {
+                "required_if_exposed": false,
+                "steps": [
+                    "Inspect server access and exception logs for exploitation attempts targeting the affected component."
+                ]
+            },
+            "reference_urls": [
+                "https://github.com/phpseclib/phpseclib/security/advisories/GHSA-xhwq-rw23-wrqv"
+            ],
+            "published_at": "2026-12-21T10:14:05Z"
+        },
+        {
             "id": "LSN-PKSA-n7sg-8f52-pqtf",
             "composer_package": "twig/twig",
             "magento_module_name": "",
@@ -5283,6 +5519,37 @@
             "published_at": "2026-12-16T08:36:50Z"
         },
         {
+            "id": "LSN-PKSA-rgff-47cp-r7qy",
+            "composer_package": "twig/twig",
+            "magento_module_name": "",
+            "cves": [
+                "CVE-2026-156287"
+            ],
+            "title": "CVE-2026-156287: Sandbox bypass when renders that use the `sandbox` tag or a sandboxed `include()` run interleaved",
+            "severity": "HIGH",
+            "cvss_score": 7.5,
+            "actively_exploited": false,
+            "vulnerable_version_range": ">=1.0.0,<2.0.0|>=2.0.0,<3.0.0|>=3.0.0,<3.32.1",
+            "fixed_version": "3.32.1",
+            "remediation_status": "UPGRADE_REQUIRED",
+            "mitigations": [
+                {
+                    "layer": "waf",
+                    "description": "Apply WAF inspection and restrict exposure of features relying on twig/twig until a fixed release is rolled out via your change-management process."
+                }
+            ],
+            "post_patch_hygiene": {
+                "required_if_exposed": false,
+                "steps": [
+                    "Inspect server access and exception logs for exploitation attempts targeting the affected component."
+                ]
+            },
+            "reference_urls": [
+                "https://symfony.com/cve-2026-156287"
+            ],
+            "published_at": "2026-12-21T07:59:51Z"
+        },
+        {
             "id": "LSN-PKSA-rhzp-d9k8-shyq",
             "composer_package": "symfony/http-foundation",
             "magento_module_name": "",
@@ -5372,6 +5639,35 @@
                 "https://github.com/predis/predis/security/advisories/GHSA-9gpg-4h23-3w4q"
             ],
             "published_at": "2026-10-08T16:47:00Z"
+        },
+        {
+            "id": "LSN-PKSA-s4gf-fjby-xh2x",
+            "composer_package": "phpseclib/phpseclib",
+            "magento_module_name": "",
+            "cves": [],
+            "title": "AES-GCM decryption with a bad tag causes infinite recursion (DoS)",
+            "severity": "MEDIUM",
+            "cvss_score": 5.3,
+            "actively_exploited": false,
+            "vulnerable_version_range": ">=3.0.0,<=3.0.59|>=4.0.0,<=4.0.4",
+            "fixed_version": null,
+            "remediation_status": "UPGRADE_REQUIRED",
+            "mitigations": [
+                {
+                    "layer": "waf",
+                    "description": "Apply WAF inspection and restrict exposure of features relying on phpseclib/phpseclib until a fixed release is rolled out via your change-management process."
+                }
+            ],
+            "post_patch_hygiene": {
+                "required_if_exposed": false,
+                "steps": [
+                    "Inspect server access and exception logs for exploitation attempts targeting the affected component."
+                ]
+            },
+            "reference_urls": [
+                "https://github.com/phpseclib/phpseclib/security/advisories/GHSA-3c9g-3m49-9wp6"
+            ],
+            "published_at": "2026-12-21T05:55:00Z"
         },
         {
             "id": "LSN-PKSA-sf9j-1gs7-xzvx",
@@ -5525,6 +5821,35 @@
             "published_at": "2019-11-13T08:00:00Z"
         },
         {
+            "id": "LSN-PKSA-snpr-wbmx-3qps",
+            "composer_package": "phpseclib/phpseclib",
+            "magento_module_name": "",
+            "cves": [],
+            "title": "SFTP::get() runs a server-chosen local file name such as \"system\" as a PHP function",
+            "severity": "HIGH",
+            "cvss_score": 7.5,
+            "actively_exploited": false,
+            "vulnerable_version_range": ">=1.0.20,<=1.0.32|>=2.0.30,<=2.0.57|>=3.0.0,<=3.0.59|>=4.0.0,<=4.0.4",
+            "fixed_version": null,
+            "remediation_status": "UPGRADE_REQUIRED",
+            "mitigations": [
+                {
+                    "layer": "waf",
+                    "description": "Apply WAF inspection and restrict exposure of features relying on phpseclib/phpseclib until a fixed release is rolled out via your change-management process."
+                }
+            ],
+            "post_patch_hygiene": {
+                "required_if_exposed": false,
+                "steps": [
+                    "Inspect server access and exception logs for exploitation attempts targeting the affected component."
+                ]
+            },
+            "reference_urls": [
+                "https://github.com/phpseclib/phpseclib/security/advisories/GHSA-r4vx-8c4x-f5m8"
+            ],
+            "published_at": "2026-12-21T05:59:05Z"
+        },
+        {
             "id": "LSN-PKSA-stmn-hvzq-wph6",
             "composer_package": "guzzlehttp/guzzle",
             "magento_module_name": "",
@@ -5585,6 +5910,35 @@
                 "https://symfony.com/cve-2026-133768"
             ],
             "published_at": "2026-11-24T12:48:46Z"
+        },
+        {
+            "id": "LSN-PKSA-t1r1-s83d-4yzr",
+            "composer_package": "phpseclib/phpseclib",
+            "magento_module_name": "",
+            "cves": [],
+            "title": "X509: certificate fetched via AIA caIssuers is added to the trusted CA set without CA/validity checks, letting any end-entity certificate from a trusted CA issue certificates that validateSignature() accepts",
+            "severity": "CRITICAL",
+            "cvss_score": 9.1,
+            "actively_exploited": false,
+            "vulnerable_version_range": ">=3.0.0,<=3.0.59",
+            "fixed_version": null,
+            "remediation_status": "UPGRADE_REQUIRED",
+            "mitigations": [
+                {
+                    "layer": "waf",
+                    "description": "Apply WAF inspection and restrict exposure of features relying on phpseclib/phpseclib until a fixed release is rolled out via your change-management process."
+                }
+            ],
+            "post_patch_hygiene": {
+                "required_if_exposed": true,
+                "steps": [
+                    "Inspect server access and exception logs for exploitation attempts targeting the affected component."
+                ]
+            },
+            "reference_urls": [
+                "https://github.com/phpseclib/phpseclib/security/advisories/GHSA-h5jj-mmf9-4f37"
+            ],
+            "published_at": "2026-12-21T05:54:35Z"
         },
         {
             "id": "LSN-PKSA-t4rz-hp2g-57t1",
@@ -5740,6 +6094,35 @@
                 "https://symfony.com/cve-2026-149636"
             ],
             "published_at": "2026-12-16T08:16:58Z"
+        },
+        {
+            "id": "LSN-PKSA-tkst-59hc-x22x",
+            "composer_package": "phpseclib/phpseclib",
+            "magento_module_name": "",
+            "cves": [],
+            "title": "Immediate SSH2 zlib decompression has no output limit",
+            "severity": "MEDIUM",
+            "cvss_score": 5.3,
+            "actively_exploited": false,
+            "vulnerable_version_range": "<=1.0.32|>=2.0.0,<=2.0.57|>=3.0.0,<=3.0.59|>=4.0.0,<=4.0.4",
+            "fixed_version": null,
+            "remediation_status": "UPGRADE_REQUIRED",
+            "mitigations": [
+                {
+                    "layer": "waf",
+                    "description": "Apply WAF inspection and restrict exposure of features relying on phpseclib/phpseclib until a fixed release is rolled out via your change-management process."
+                }
+            ],
+            "post_patch_hygiene": {
+                "required_if_exposed": false,
+                "steps": [
+                    "Inspect server access and exception logs for exploitation attempts targeting the affected component."
+                ]
+            },
+            "reference_urls": [
+                "https://github.com/phpseclib/phpseclib/security/advisories/GHSA-3772-87qh-299p"
+            ],
+            "published_at": "2026-12-21T10:18:59Z"
         },
         {
             "id": "LSN-PKSA-ts7w-qjfc-3p2g",
@@ -6046,6 +6429,35 @@
             "published_at": "2026-09-29T18:10:14Z"
         },
         {
+            "id": "LSN-PKSA-wjtf-vg87-7581",
+            "composer_package": "phpseclib/phpseclib",
+            "magento_module_name": "",
+            "cves": [],
+            "title": "SSH2: channel data for channel 4 reaches the local ssh-agent with no agent channel open and no forwarding request",
+            "severity": "HIGH",
+            "cvss_score": 7.5,
+            "actively_exploited": false,
+            "vulnerable_version_range": ">=1.0.0,<=1.0.32|>=2.0.0,<=2.0.57|>=3.0.0,<=3.0.59|>=4.0.0,<=4.0.4",
+            "fixed_version": null,
+            "remediation_status": "UPGRADE_REQUIRED",
+            "mitigations": [
+                {
+                    "layer": "waf",
+                    "description": "Apply WAF inspection and restrict exposure of features relying on phpseclib/phpseclib until a fixed release is rolled out via your change-management process."
+                }
+            ],
+            "post_patch_hygiene": {
+                "required_if_exposed": false,
+                "steps": [
+                    "Inspect server access and exception logs for exploitation attempts targeting the affected component."
+                ]
+            },
+            "reference_urls": [
+                "https://github.com/phpseclib/phpseclib/security/advisories/GHSA-5hm9-gccv-p9qx"
+            ],
+            "published_at": "2026-12-21T10:12:44Z"
+        },
+        {
             "id": "LSN-PKSA-wtxr-p26d-nn42",
             "composer_package": "symfony/mime",
             "magento_module_name": "",
@@ -6168,6 +6580,35 @@
             "published_at": "2026-12-03T15:41:16Z"
         },
         {
+            "id": "LSN-PKSA-xks1-43v4-4r48",
+            "composer_package": "phpseclib/phpseclib",
+            "magento_module_name": "",
+            "cves": [],
+            "title": "CWE-1333 ReDoS in phpseclib 4.0.4",
+            "severity": "MEDIUM",
+            "cvss_score": 5.3,
+            "actively_exploited": false,
+            "vulnerable_version_range": ">=3.0.0,<=3.0.59|>=4.0.0,<=4.0.4",
+            "fixed_version": null,
+            "remediation_status": "UPGRADE_REQUIRED",
+            "mitigations": [
+                {
+                    "layer": "waf",
+                    "description": "Apply WAF inspection and restrict exposure of features relying on phpseclib/phpseclib until a fixed release is rolled out via your change-management process."
+                }
+            ],
+            "post_patch_hygiene": {
+                "required_if_exposed": false,
+                "steps": [
+                    "Inspect server access and exception logs for exploitation attempts targeting the affected component."
+                ]
+            },
+            "reference_urls": [
+                "https://github.com/phpseclib/phpseclib/security/advisories/GHSA-mh3j-5pvc-v99p"
+            ],
+            "published_at": "2026-12-21T05:52:01Z"
+        },
+        {
             "id": "LSN-PKSA-xmwy-rmx5-m7h4",
             "composer_package": "symfony/http-foundation",
             "magento_module_name": "",
@@ -6259,6 +6700,35 @@
                 "https://symfony.com/blog/cve-2026-48807-sandbox-tostring-policy-bypass-via-traversable-in-join-replace-and-in-not-in-operators"
             ],
             "published_at": "2026-05-27T15:00:00Z"
+        },
+        {
+            "id": "LSN-PKSA-xyp7-8jsb-snn4",
+            "composer_package": "phpseclib/phpseclib",
+            "magento_module_name": "",
+            "cves": [],
+            "title": "Unauthenticated pre-KEX packets are replayed as authenticated post-NEWKEYS traffic",
+            "severity": "MEDIUM",
+            "cvss_score": 5.3,
+            "actively_exploited": false,
+            "vulnerable_version_range": "<=1.0.32|>=2.0.0,<=2.0.57|>=3.0.0,<=3.0.59|>=4.0.0,<=4.0.4",
+            "fixed_version": null,
+            "remediation_status": "UPGRADE_REQUIRED",
+            "mitigations": [
+                {
+                    "layer": "waf",
+                    "description": "Apply WAF inspection and restrict exposure of features relying on phpseclib/phpseclib until a fixed release is rolled out via your change-management process."
+                }
+            ],
+            "post_patch_hygiene": {
+                "required_if_exposed": false,
+                "steps": [
+                    "Inspect server access and exception logs for exploitation attempts targeting the affected component."
+                ]
+            },
+            "reference_urls": [
+                "https://github.com/phpseclib/phpseclib/security/advisories/GHSA-22wr-r4wq-4x22"
+            ],
+            "published_at": "2026-12-21T10:20:20Z"
         },
         {
             "id": "LSN-PKSA-y19g-qzpp-y38g",
@@ -6507,6 +6977,64 @@
             "published_at": "2024-11-06T08:00:00Z"
         },
         {
+            "id": "LSN-PKSA-ykkn-3xkm-sk2t",
+            "composer_package": "phpseclib/phpseclib",
+            "magento_module_name": "",
+            "cves": [],
+            "title": "CMS `SignedData::attach()` with a stream is ignored when the message has embedded content: `validateSignature()` returns true for an arbitrary file",
+            "severity": "MEDIUM",
+            "cvss_score": 5.3,
+            "actively_exploited": false,
+            "vulnerable_version_range": ">=4.0.0,<=4.0.4",
+            "fixed_version": null,
+            "remediation_status": "UPGRADE_REQUIRED",
+            "mitigations": [
+                {
+                    "layer": "waf",
+                    "description": "Apply WAF inspection and restrict exposure of features relying on phpseclib/phpseclib until a fixed release is rolled out via your change-management process."
+                }
+            ],
+            "post_patch_hygiene": {
+                "required_if_exposed": false,
+                "steps": [
+                    "Inspect server access and exception logs for exploitation attempts targeting the affected component."
+                ]
+            },
+            "reference_urls": [
+                "https://github.com/phpseclib/phpseclib/security/advisories/GHSA-6pfp-g9fq-c37p"
+            ],
+            "published_at": "2026-12-21T10:18:30Z"
+        },
+        {
+            "id": "LSN-PKSA-ymsc-rvsc-2znz",
+            "composer_package": "phpseclib/phpseclib",
+            "magento_module_name": "",
+            "cves": [],
+            "title": "ASN1::decodeBER() memory grows with the square of the nesting depth: 32 KB of DER exhausts 128 MB (X.509, keys, ECDSA/DSA signatures)",
+            "severity": "HIGH",
+            "cvss_score": 7.5,
+            "actively_exploited": false,
+            "vulnerable_version_range": ">=0.3.0,<=1.0.32|>=2.0.0,<=2.0.57|>=3.0.0,<=3.0.59",
+            "fixed_version": null,
+            "remediation_status": "UPGRADE_REQUIRED",
+            "mitigations": [
+                {
+                    "layer": "waf",
+                    "description": "Apply WAF inspection and restrict exposure of features relying on phpseclib/phpseclib until a fixed release is rolled out via your change-management process."
+                }
+            ],
+            "post_patch_hygiene": {
+                "required_if_exposed": false,
+                "steps": [
+                    "Inspect server access and exception logs for exploitation attempts targeting the affected component."
+                ]
+            },
+            "reference_urls": [
+                "https://github.com/phpseclib/phpseclib/security/advisories/GHSA-p7g3-qqpm-q8jh"
+            ],
+            "published_at": "2026-12-21T10:13:12Z"
+        },
+        {
             "id": "LSN-PKSA-ynsg-rb8d-7jb5",
             "composer_package": "webonyx/graphql-php",
             "magento_module_name": "",
@@ -6536,6 +7064,37 @@
             "published_at": "2026-12-03T12:13:54Z"
         },
         {
+            "id": "LSN-PKSA-z3tt-2wwq-j9dq",
+            "composer_package": "twig/twig",
+            "magento_module_name": "",
+            "cves": [
+                "CVE-2026-156286"
+            ],
+            "title": "CVE-2026-156286: Macros, and blocks defined in macros, ignore the strategy of an enclosing autoescape tag",
+            "severity": "LOW",
+            "cvss_score": 3.1,
+            "actively_exploited": false,
+            "vulnerable_version_range": ">=1.0.0,<2.0.0|>=2.0.0,<3.0.0|>=3.0.0,<3.32.1",
+            "fixed_version": "3.32.1",
+            "remediation_status": "UPGRADE_REQUIRED",
+            "mitigations": [
+                {
+                    "layer": "waf",
+                    "description": "Apply WAF inspection and restrict exposure of features relying on twig/twig until a fixed release is rolled out via your change-management process."
+                }
+            ],
+            "post_patch_hygiene": {
+                "required_if_exposed": false,
+                "steps": [
+                    "Inspect server access and exception logs for exploitation attempts targeting the affected component."
+                ]
+            },
+            "reference_urls": [
+                "https://symfony.com/cve-2026-156286"
+            ],
+            "published_at": "2026-12-21T07:59:51Z"
+        },
+        {
             "id": "LSN-PKSA-z5nx-dgqc-gmgs",
             "composer_package": "webonyx/graphql-php",
             "magento_module_name": "",
@@ -6563,6 +7122,35 @@
                 "https://github.com/webonyx/graphql-php/security/advisories/GHSA-49ch-qr58-h58v"
             ],
             "published_at": "2026-12-02T13:08:30Z"
+        },
+        {
+            "id": "LSN-PKSA-z6mm-tqxt-mynd",
+            "composer_package": "phpseclib/phpseclib",
+            "magento_module_name": "",
+            "cves": [],
+            "title": "enablePoly1305() without setPoly1305Key() on non-ChaCha/Salsa ciphers silently skips tag verification in decrypt() (GHSA-q4pw-cp3q-jxmp residual)",
+            "severity": "MEDIUM",
+            "cvss_score": 5.3,
+            "actively_exploited": false,
+            "vulnerable_version_range": ">=3.0.0,<=3.0.59|>=4.0.0,<=4.0.4",
+            "fixed_version": null,
+            "remediation_status": "UPGRADE_REQUIRED",
+            "mitigations": [
+                {
+                    "layer": "waf",
+                    "description": "Apply WAF inspection and restrict exposure of features relying on phpseclib/phpseclib until a fixed release is rolled out via your change-management process."
+                }
+            ],
+            "post_patch_hygiene": {
+                "required_if_exposed": false,
+                "steps": [
+                    "Inspect server access and exception logs for exploitation attempts targeting the affected component."
+                ]
+            },
+            "reference_urls": [
+                "https://github.com/phpseclib/phpseclib/security/advisories/GHSA-2r73-pjxp-chwm"
+            ],
+            "published_at": "2026-12-21T10:19:22Z"
         },
         {
             "id": "LSN-PKSA-z7t6-zt6p-wtng",
