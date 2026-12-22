@@ -299,7 +299,10 @@ async function main() {
         assert(!(await control(viewer, 'last-snapshot').innerText()).includes('Failed attempt'));
         await compare(viewer, true);
         const finding = await control(viewer, 'finding-row').innerText();
-        assert(finding.includes('LOCAL-1') && finding.includes('Observation gap'));
+        assert(finding.includes('LOCAL-1') && finding.includes('Duration unknown'));
+        const notice = await viewer.locator('.locksonar-dashboard .ls-alert-banner').innerText();
+        assert(notice.includes('A scan was interrupted or the evidence changed.'));
+        assert(notice.includes('we cannot count consecutive days'));
         console.log('Viewer recovery passed');
 
         if (mageOs) {
