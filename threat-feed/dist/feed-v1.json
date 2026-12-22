@@ -1,8 +1,8 @@
 {
     "schema_version": "1.0.0",
     "feed_id": "locksonar-community-v1",
-    "generated_at": "2026-12-22T13:18:50Z",
-    "sequence_number": 2026121630,
+    "generated_at": "2026-12-22T22:41:04Z",
+    "sequence_number": 2026121631,
     "branches": {
         "2.4.9": {
             "latest_base_release": "2.4.9",
@@ -4697,10 +4697,12 @@
             "id": "LSN-PKSA-kv5x-nfzp-zykx",
             "composer_package": "guzzlehttp/guzzle",
             "magento_module_name": "",
-            "cves": [],
+            "cves": [
+                "CVE-2026-147643"
+            ],
             "title": "Reparsed URI string can bypass host-based checks in guzzlehttp/guzzle",
             "severity": "MEDIUM",
-            "cvss_score": 5.3,
+            "cvss_score": 5.4,
             "actively_exploited": false,
             "vulnerable_version_range": ">=8.0.0,<8.5.5",
             "fixed_version": "8.5.5",
