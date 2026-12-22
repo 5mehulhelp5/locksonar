@@ -58,7 +58,9 @@ if (in_array($stage, ['queued', 'expire'], true)) {
         $raw['_comparison']['previous_at'] = $raw['_unobserved']['third_party:LOCAL-1']['last'] = gmdate('c', time() - 30 * 86400);
         $flags->saveFlag($flag, json_encode($raw, JSON_THROW_ON_ERROR));
         checkFixture($storage->getLastSnapshot()->getComparison() === null, 'Expired comparison visible');
-        $due = gmdate('Y-m-d H:i:s', time() - 3);
+        // Magento regenerates schedules starting with the current minute and removes
+        // mismatches. Queue the previous minute, still within the default job lifetime.
+        $due = gmdate('Y-m-d H:i:00', time() - 60);
         $schedule->setJobCode($job)->setStatus('pending')->setCreatedAt($due)->setScheduledAt($due)->save();
         file_put_contents('/tmp/ls-schedule.json', json_encode([$schedule->getId(), $raw], JSON_THROW_ON_ERROR));
         exit;
