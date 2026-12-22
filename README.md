@@ -6,7 +6,7 @@
 
 **Review Magento patch evidence, catalog matches and configuration checks.**
 
-Passive monitoring for Magento Open Source. Try the interactive demo with synthetic data or test the beta in a disposable store.
+Passive monitoring for Magento Open Source. Explore the demo with synthetic data or run your first scan in staging.
 
 [![Live Interactive Demo](https://img.shields.io/badge/Live%20Demo-Interactive%20Sandbox-0284C7?logo=githubpages&logoColor=white)](https://kadvora.github.io/locksonar/)
 [![Packagist Version](https://img.shields.io/packagist/v/kadvora/module-locksonar?label=Packagist&color=0F766E)](https://packagist.org/packages/kadvora/module-locksonar)
@@ -18,11 +18,11 @@ Passive monitoring for Magento Open Source. Try the interactive demo with synthe
 
 </div>
 
-## Try v2.0.0-beta.2
+## Get LockSonar v2.0.0
 
-**For isolated testing only.** Use Magento Open Source 2.4.8 or 2.4.9 with PHP 8.4 and synthetic data. Keep outbound alerts off. The demo needs no installation.
+Install [`kadvora/module-locksonar:2.0.0`](https://packagist.org/packages/kadvora/module-locksonar) with Composer. Start on a staging copy with alerts disabled. The reference environments are Magento Open Source 2.4.8 and 2.4.9 with PHP 8.4. Check your exact patch level, extensions and configuration before a production rollout.
 
-[Install and run your first scan](magento-module/OPERATIONS.md#try-the-beta) · [Changes since v1.0.1](magento-module/CHANGELOG.md) · [Tested environments](magento-module/COMPATIBILITY.md)
+[Install and run your first scan](magento-module/OPERATIONS.md#first-scan) · [Changes since v1.0.1](magento-module/CHANGELOG.md) · [Tested environments](magento-module/COMPATIBILITY.md)
 
 Upgrading from 1.x? Executive webhooks and executive Cloud Relay messages now use a smaller schema 2.0 payload. Check your receiver before enabling delivery.
 
@@ -67,7 +67,7 @@ Export ready-to-paste **Technical Briefs** (Markdown / JSON) for your dev team, 
 
 ## Contributor sandbox
 
-For a package installation, follow the [beta guide](magento-module/OPERATIONS.md#try-the-beta). The Docker sandbox runs the **checked-out source**. Use a fresh clone, Docker Compose and an empty `magento-env/src`. Keep the stack private. The installer uses development credentials, attempts to disable Admin 2FA, enables account sharing and uses HTTP for a local copy of the signed catalog. It changes existing sandbox settings on rerun.
+For a package installation, follow the [installation guide](magento-module/OPERATIONS.md#first-scan). The Docker sandbox runs the **checked-out source**. Use a fresh clone, Docker Compose and an empty `magento-env/src`. Keep the stack private. The installer uses development credentials, attempts to disable Admin 2FA, enables account sharing and uses HTTP for a local copy of the signed catalog. It changes existing sandbox settings on rerun.
 
 ```bash
 ./scripts/install-magento.sh
